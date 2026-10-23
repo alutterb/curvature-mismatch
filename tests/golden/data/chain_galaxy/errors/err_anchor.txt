@@ -1,0 +1,2 @@
+exit=1
+AssertionError: anchor draw differs from the stored geometry

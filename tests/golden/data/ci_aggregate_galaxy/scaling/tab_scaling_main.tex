@@ -1,0 +1,13 @@
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccccc}
+\toprule
+encoder & \multicolumn{2}{c}{mag\_r} & \multicolumn{2}{c}{photo\_z} & \multicolumn{2}{c}{smooth\_fraction} & \multicolumn{2}{c}{stellar\_mass} & var.\ expl. \\
+ & mism. & align. & mism. & align. & mism. & align. & mism. & align. & \\
+\midrule
+synth & $+0.18$ & $-0.14$ & $+0.02^{*}$ & $+0.09$ & $+0.03^{*}$ & $+0.10$ & $-0.71$ & $-0.06^{*}$ & 0.975 \\
+\bottomrule
+\end{tabular}
+\caption{Encoder scaling: rank-partial Spearman correlations of the mismatch and alignment with local $R^2$ under the multi-scale density control; $d=16$, decoder seed 0, device: cpu. $^{*}$ Not significant at 0.05; -- no record.}
+\label{tab:scaling_main}
+\end{table*}

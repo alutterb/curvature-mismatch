@@ -1,0 +1,2 @@
+exit=1
+RuntimeError: <FX>/embeddings.parquet: 3000 rows, expected 2999

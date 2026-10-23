@@ -1,0 +1,40 @@
+{
+ "frame": {
+  "mag_r_desi": [
+   17.5,
+   -99.0,
+   18.25,
+   19.0,
+   16.75
+  ],
+  "photo_z": [
+   0.1,
+   null,
+   0.3,
+   0.5,
+   0.25
+  ]
+ },
+ "masked_mag_r": [
+  17.5,
+  null,
+  18.25,
+  19.0,
+  16.75
+ ],
+ "urls": [
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00001-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00001-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet",
+  "hf://datasets/Smith42/galaxies@v2.0/data/test-00001-of-00002.parquet"
+ ],
+ "missing_column": "KeyError: \"load_label_table: column(s) ['no_such_column'] are absent from 'Smith42/galaxies' at revision='v2.0' (checked shard 0's schema: 'hf://datasets/Smith42/galaxies@v2.0/data/test-00000-of-00002.parquet').\"",
+ "row_count": "ValueError: assert_expected_rows: label table has n_seen=5 rows; expected n_expected=10. This is NOT the alignment proof (D9-05) -- it only catches a silently changed upstream file.",
+ "empty": "ValueError: load_label_table: concatenated read of 2 shards from 'Smith42/galaxies'@'v2.0' returned zero rows."
+}

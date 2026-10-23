@@ -1,0 +1,18 @@
+# Golden input: the manifest sweep.intrinsic_dim and sweep.embedding_duplicates read (fixtures qm9root).
+repo: golden
+snapshot: golden
+n_rows: 2000
+label_table: labels_molecule.parquet
+labels:
+- gap
+label_map: identity
+expected_rows: 2000
+encoders:
+- name: synth384
+  family: Synth
+  dim: 384
+  params: 1
+  params_source: golden fixture
+  in_paper: false
+  parquet_file: molecules/synth384.parquet
+  column: synth384_molecules

@@ -1,0 +1,12 @@
+# Golden input: a one-encoder galaxy manifest for sweep.aggregate on the ci_inputs records (tests/golden).
+repo: golden
+snapshot: golden
+n_rows: 3000
+label_table: labels_galaxy.parquet
+encoders:
+- name: synth
+  family: Synth
+  dim: 32
+  params: 1
+  params_source: golden fixture
+  in_paper: false

@@ -1,0 +1,2 @@
+exit=1
+threads 4 != the cf run's threads 8: the counterfactual guard compares at 1e-12, which needs the same BLAS thread count

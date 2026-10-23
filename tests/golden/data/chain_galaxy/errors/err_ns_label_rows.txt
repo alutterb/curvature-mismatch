@@ -1,0 +1,2 @@
+exit=1
+RuntimeError: label table has 2999 rows, expected 3000

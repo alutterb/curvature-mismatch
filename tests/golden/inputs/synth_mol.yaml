@@ -1,0 +1,21 @@
+# Golden input: a one-encoder molecule manifest for sweep.aggregate (QM9 report) on the ci_inputs records.
+repo: golden
+snapshot: golden
+n_rows: 3000
+label_table: labels_molecule.parquet
+labels:
+- gap
+- mu
+- alpha
+- cv
+label_map: identity
+expected_rows: 3000
+encoders:
+- name: synth
+  family: Synth
+  dim: 32
+  params: 1
+  params_source: golden fixture
+  in_paper: false
+  parquet_file: molecules/synth.parquet
+  column: synth_molecules

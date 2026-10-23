@@ -1,0 +1,2 @@
+{"case": "fx_partial_mostly_nan", "n_finite": 2, "raw_rho": NaN, "partial": NaN, "p": NaN, "p_display": "undefined", "undefined": true, "reason": "A rank correlation over fewer than three points is not a measurement."}
+{"case": "fx_partial_full", "n_finite": 64, "raw_rho": 0.05137362637362637, "partial": 0.05964647454916794, "p": 0.8571428571428571, "p_display": "0.857143", "undefined": false}

@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccccc}
+\toprule
+ & & \multicolumn{5}{c}{model normal $S$} & \multicolumn{2}{c}{random, $q$-matched} & sign test \\
+encoder & label & help & hurt & $\Delta R^2(+1)$ & $\Delta R^2(-1)$ & $t^{*}$ & help & hurt & $p_{\mathrm{help}}\le$ \\
+\midrule
+synth & mag\_r & 0.42 & 0.54 & $-0.002$ & $-0.001$ & -0.1 & 0.46 & 0.59 & $5\times 10^{-1}$ \\
+ & photo\_z & 0.24 & 0.75 & $-0.002$ & $-0.003$ & 0.0 & 0.29 & 0.78 & $5\times 10^{-1}$ \\
+ & smooth\_fraction & 0.18 & 0.78 & $-0.002$ & $-0.002$ & -0.0 & 0.16 & 0.78 & $10^{0}$ \\
+ & stellar\_mass & 0.53 & 0.54 & $+0.001$ & $-0.001$ & 3.8 & 0.46 & 0.47 & $10^{0}$ \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\caption{Encoder scaling: counterfactual normal scaling at $d=16$. Fraction of anchors where $t=1$ beats shape-flat (help) and where $t=-1$ is worse (hurt), median $\Delta R^2$ at $t=\pm1$, median $t^{*}$; the same for a random in-sphere normal direction rescaled to the same centred amplitude; one-sided sign-test upper bound on $p$ for help on a maximal anchor set with pairwise overlap at most 5\% of $k$.}
+\label{tab:scaling_cf}
+\end{table*}

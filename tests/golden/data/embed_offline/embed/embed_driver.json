@@ -1,0 +1,82 @@
+{
+ "choose_batch_size": [
+  8,
+  0.0,
+  false
+ ],
+ "choose_batch_size_fails_at_1": "batch invariance fails even at batch size 1: 1",
+ "choose_batch_size_fallback": [
+  1,
+  0.0,
+  true
+ ],
+ "label_table_sha_mismatch": "molecule table sha256 differs from the manifest: <CASE>/embed/inputs/molecules.parquet",
+ "masked_mean": [
+  [
+   0.2857142984867096,
+   0.4285714328289032,
+   0.5714285969734192,
+   0.7142857313156128
+  ],
+  [
+   1.7142857313156128,
+   1.8571428060531616,
+   2.0,
+   2.142857074737549
+  ]
+ ],
+ "sidecar_toy_a": {
+  "batch_invariance_fallback": false,
+  "batch_invariance_max_rel_diff": 0.0,
+  "batch_size": 8,
+  "checkpoint_params": 3776,
+  "determinism_rows": 2048,
+  "device": "cpu",
+  "dim": 16,
+  "dtype": "float32",
+  "encoder": "toy_a",
+  "gpu_name": null,
+  "hf_id": "toy/toy_a",
+  "label_table_sha256": "483c021f1c090365ce85a021dd1340d92fb80085cf5448219f686584d0a3cfcf",
+  "n_rows": 40,
+  "pad_is_eos": false,
+  "padding_side": "right",
+  "parquet_sha256": "b698a241c8b9bec01488fd8ce9ae1926c54d5a2afa4902eedcdc63e5c0f741a7",
+  "pooling": "masked mean of last_hidden_state over the attention mask (special tokens included)",
+  "prepend_bos_id": null,
+  "revision": "0000000000000000000000000000000000000000",
+  "smiles_sha256": "8bf04afecfe83579c659cb7a859a14b8ffa89b1c7731f6309db5298908272541",
+  "torch": "<VOLATILE>",
+  "transformers": "<VOLATILE>"
+ },
+ "sidecar_toy_b": {
+  "batch_invariance_fallback": false,
+  "batch_invariance_max_rel_diff": 0.0,
+  "batch_size": 8,
+  "checkpoint_params": 3760,
+  "determinism_rows": 2048,
+  "device": "cpu",
+  "dim": 16,
+  "dtype": "float32",
+  "encoder": "toy_b",
+  "gpu_name": null,
+  "hf_id": "toy/toy_b",
+  "label_table_sha256": "483c021f1c090365ce85a021dd1340d92fb80085cf5448219f686584d0a3cfcf",
+  "n_rows": 40,
+  "pad_is_eos": true,
+  "padding_side": "right",
+  "parquet_sha256": "50372692b13ea8dda5254a0c8b451b6c5257bdee21f41d3ce4894524067df48f",
+  "pooling": "masked mean of last_hidden_state over the attention mask (special tokens included)",
+  "prepend_bos_id": 1,
+  "revision": "0000000000000000000000000000000000000000",
+  "smiles_sha256": "8bf04afecfe83579c659cb7a859a14b8ffa89b1c7731f6309db5298908272541",
+  "torch": "<VOLATILE>",
+  "transformers": "<VOLATILE>"
+ },
+ "validate_embeddings": {
+  "nonfinite": "3 rows with a non-finite value (first [0, 1, 2])",
+  "ok": null,
+  "shape": "embeddings shape (3, 4), expected (3, 5)",
+  "zero": "1 all-zero rows (first [2])"
+ }
+}

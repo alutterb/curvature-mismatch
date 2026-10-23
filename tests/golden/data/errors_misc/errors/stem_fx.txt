@@ -1,0 +1,2 @@
+exit=1
+refusing to write to a Phase 9 production record path: <CASE>/09_instrument_adjudication_golden.jsonl

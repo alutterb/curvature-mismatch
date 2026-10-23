@@ -1,0 +1,30 @@
+pu_manifold.cache.CACHE_DIR	<TREE>/curvature-experiment/.cache
+pu_manifold.physics_curvature_probe.resolve_output_root()	<TREE>/curvature-experiment/.cache
+runners/09_fixture_probe_decodability_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_fixture_probe_decodability.jsonl
+runners/09_fixture_probe_facing_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_fixture_probe_facing.jsonl
+runners/09_fixture_probe_facing_split_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_fixture_probe_facing_split.jsonl
+runners/09_instrument_adjudication_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_instrument_adjudication.jsonl
+runners/09_physics_normal_scaling_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_physics_normal_scaling.jsonl
+runners/09_physics_probe_facing_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_physics_probe_facing.jsonl
+runners/09_physics_probe_facing_split_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/09_physics_probe_facing_split.jsonl
+runners/10_tensor_fidelity_report --out-dir default	<TREE>/curvature-experiment/results/tensor-fidelity
+runners/10_tensor_fidelity_report.DEFAULT_OUT	<TREE>/curvature-experiment/results/tensor-fidelity
+runners/10_tensor_fidelity_run.DEFAULT_RECORD_PATH	<TREE>/curvature-experiment/.cache/10_tensor_fidelity.jsonl
+runners/11_review_robustness_report --out-dir default	<TREE>/curvature-experiment/results/review-robustness
+runners/11_review_robustness_report.DEFAULT_OUT	<TREE>/curvature-experiment/results/review-robustness
+sweep.aggregate --d-file default	<TREE>/curvature-experiment/data/qm9/molecules_d.json
+sweep.aggregate --duplicates default	<TREE>/curvature-experiment/data/qm9/embedding_duplicates.json
+sweep.aggregate --id-synthetic default	<TREE>/curvature-experiment/data/qm9/id_synthetic.json
+sweep.aggregate --manifest default	<TREE>/curvature-experiment/encoders.yaml
+sweep.aggregate.HERE	<TREE>/curvature-experiment
+sweep.jobs --manifest default	<TREE>/curvature-experiment/encoders.yaml
+sweep.jobs --runners default	<TREE>/curvature-experiment/runners
+sweep.manifest.DEFAULT_PATH	<TREE>/curvature-experiment/encoders.yaml
+sweep.manifest.MOLECULES_PATH	<TREE>/curvature-experiment/molecules.yaml
+sweep.qm9_prepare --manifest default	<TREE>/curvature-experiment/molecules.yaml
+sweep.qm9_prepare --out-dir default	<TREE>/curvature-experiment/data/qm9
+sweep.qm9_prepare --work default	<TREE>/curvature-experiment/.cache/qm9/source
+sweep.qm9_prepare.HERE	<TREE>/curvature-experiment
+sweep.qm9_prepare.OUT_DIR	<TREE>/curvature-experiment/data/qm9
+sweep.run_queue --manifest default	<TREE>/curvature-experiment/encoders.yaml
+sweep.run_queue --runners default	<TREE>/curvature-experiment/runners

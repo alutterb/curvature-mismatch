@@ -1,0 +1,11 @@
+{
+ "numpy": "<VOLATILE>",
+ "synth384": {
+  "duplicate_groups": 10,
+  "largest_group": 2,
+  "n_rows": 2000,
+  "n_unique": 1990,
+  "parquet_sha256": "836dbf011e2950467435e6d57c2df1a2da7f17fc0984d2ea7c6c9fc0866bab4b",
+  "rows_in_duplicate_groups": 20
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "column": "vit_base_galaxies",
+  "expected_rows": 3000,
+  "normalization": "row_l2_via_subsample.l2_normalize applied to every embedding row before any statistic. The colleague's METHODS_FOR_PAPER.md \u00a71 records his own embeddings as row-L2-normalised too, so this is a match to his convention, not a departure.",
+  "normalize": true,
+  "source_url": "hf://datasets/UniverseTBD/pu-embeddings/physics/vit_base_test.parquet"
+}

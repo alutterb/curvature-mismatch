@@ -1,0 +1,30 @@
+repo: toy
+snapshot: toy
+n_rows: 40
+label_table: <CASE>/embed/inputs/molecules.parquet
+label_table_sha256: 483c021f1c090365ce85a021dd1340d92fb80085cf5448219f686584d0a3cfcf
+labels:
+- gap
+label_map: identity
+expected_rows: 40
+encoders:
+- name: toy_a
+  family: Toy
+  dim: 16
+  params: 1
+  params_source: test
+  in_paper: false
+  parquet_file: molecules/toy_a.parquet
+  column: toy_a_molecules
+  hf_id: toy/toy_a
+  revision: '0000000000000000000000000000000000000000'
+- name: toy_b
+  family: Toy
+  dim: 16
+  params: 1
+  params_source: test
+  in_paper: false
+  parquet_file: molecules/toy_b.parquet
+  column: toy_b_molecules
+  hf_id: toy/toy_b
+  revision: '0000000000000000000000000000000000000000'

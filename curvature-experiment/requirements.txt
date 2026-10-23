@@ -1,0 +1,69 @@
+# Notebook-only dependencies for the v1.1 PU Manifold Curvature milestone (Phase 1-4).
+#
+# This file is intended to fully provision a user-supplied venv on its own -- a reader
+# should be able to create a fresh virtualenv, run `pip install -r
+# requirements-notebooks.txt`, and have everything the notebooks need, without first
+# installing `effdim` from `pyproject.toml`. That is a deliberate, user-directed change
+# (recorded as a deviation in the Phase 1 plan 01-01 SUMMARY.md): it intentionally
+# duplicates numpy/scipy/scikit-learn/faiss-cpu against pyproject.toml's core
+# `dependencies` list, which stay UNPINNED there.
+#
+# Duplication is accepted; the tradeoff is stated so a future reader does not "fix" it
+# back to matching pyproject.toml's unpinned style. Pinning here does NOT weaken D-14's
+# cache-key contract: `config_key` hashes whatever versions are actually installed at
+# runtime (via `sklearn.__version__` etc., not the pins in this file), so pinning fixes
+# *which* versions this file installs but the cache key still reflects the installed
+# reality either way.
+#
+# torch is only needed by notebook 02 (Phase 3's decoder), but this single shared file
+# installs it for all three notebooks by design (D-03's accepted side effect): one
+# diffable place for versions, rather than splitting requirements per notebook.
+#
+# numpy, scipy, scikit-learn, and faiss-cpu are pinned to the exact versions the Phase 1
+# tracer (01-01) actually ran under -- numpy==2.5.1, scipy==1.18.0, scikit-learn==1.9.0,
+# faiss-cpu==1.14.3 below.
+#
+# joblib is pinned directly because `pu_manifold/cache.py` imported it directly for
+# `joblib_cache` (now archived); it also arrives transitively via scikit-learn. The pin is kept
+# so the environment the records were produced under is unchanged.
+#
+# pytest is pinned directly because this milestone ships
+# `curvature-experiment/tests/`, and a venv built from this file alone
+# must be able to run it. It is pulled in from pyproject.toml's
+# `[project.optional-dependencies] dev` extra -- ONLY pytest, not black/mypy/pytest-cov/docs.
+#
+# huggingface_hub and hf_xet arrive transitively via `datasets` and are not pinned directly
+# here. pandas and pyarrow are pinned directly below because
+# `curvature-experiment/runners/09_row_alignment_proof_run.py` imports both directly
+# (`import pandas`, `import pyarrow`), not only transitively via `datasets`.
+#
+# nbconvert and jupyter are pinned directly because the kept Swiss roll notebooks under
+# `curvature-experiment/notebooks/` are re-executed with `nbconvert --execute` as part of
+# this milestone's checks (see the paper-closure spec's Verification section); a venv built
+# from this file alone must be able to do that.
+#
+# The `+cpu` local-version specifier on torch is deliberate and must not be "fixed" to
+# plain `torch==2.13.0`: that suffix only exists on the PyTorch CPU wheel index below, so
+# pip is forced to resolve torch from there rather than pulling the multi-GB
+# CUDA-bundled PyPI wheel. This is what lets a single shared requirements file coexist
+# with the CPU-only requirement research recorded in STACK.md. If `+cpu` resolution ever
+# fails in a given environment, the documented fallback is STACK.md's two-cell install
+# pattern (index URL as a separate `%pip install --index-url ...` cell), with this file
+# remaining the source of the pins.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0+cpu
+PyYAML==6.0.3  # sweep/manifest.py (encoders.yaml)
+datasets==5.0.1
+matplotlib==3.11.1
+numpy==2.5.1
+scipy==1.18.0
+scikit-learn==1.9.0
+faiss-cpu==1.14.3  # effdim (src/effdim/geometry.py); setup_pod installs effdim with --no-deps
+joblib==1.5.3
+pytest==9.1.1
+pandas==3.0.5
+pyarrow==25.0.0
+nbconvert==7.17.1
+jupyter==1.1.1
+rdkit==2026.3.6  # sweep/qm9_prepare.py (canonical SMILES, heavy-atom counts); cp314 manylinux wheel on PyPI
+transformers==5.16.1  # sweep/embed.py (SMILES encoders); needs huggingface-hub>=1.5,<2 (datasets 5.0.1 allows it), tokenizers 0.23.x

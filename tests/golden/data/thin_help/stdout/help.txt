@@ -1,0 +1,17 @@
+usage: 09_physics_normal_scaling_thin_run.py [-h] --parquet-path PARQUET_PATH
+                                             --embedding-column EMBEDDING_COLUMN
+                                             --arrays-npz ARRAYS_NPZ --out OUT
+                                             [--threads THREADS]
+
+Thin the counterfactual's anchors to pairwise-disjoint neighbourhoods, for a
+sign test with independent units.
+
+options:
+  -h, --help            show this help message and exit
+  --parquet-path PARQUET_PATH
+  --embedding-column EMBEDDING_COLUMN
+  --arrays-npz ARRAYS_NPZ
+                        per-anchor arrays of the counterfactual run (anchor
+                        order check)
+  --out OUT
+  --threads THREADS

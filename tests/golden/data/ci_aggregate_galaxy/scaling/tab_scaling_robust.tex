@@ -1,0 +1,17 @@
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{mismatch} & \multicolumn{2}{c}{alignment} \\
+encoder & label & min--max & sign flips & min--max & sign flips \\
+\midrule
+synth & mag\_r & $[+0.18, +0.18]$ ($n=1$) & 0 & $[-0.14, -0.14]$ ($n=1$) & 0 \\
+ & photo\_z & $[+0.02, +0.02]$ ($n=1$) & 0 & $[+0.09, +0.09]$ ($n=1$) & 0 \\
+ & smooth\_fraction & $[+0.03, +0.03]$ ($n=1$) & 0 & $[+0.10, +0.10]$ ($n=1$) & 0 \\
+ & stellar\_mass & $[-0.71, -0.71]$ ($n=1$) & 0 & $[-0.06, -0.06]$ ($n=1$) & 0 \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\caption{Encoder scaling: range of the partial over the three decoder fits (seeds 0, 1, 2) and the number of fits whose sign differs from seed 0; $(n=\cdot)$ marks a range over fewer than three fits.}
+\label{tab:scaling_robust}
+\end{table}

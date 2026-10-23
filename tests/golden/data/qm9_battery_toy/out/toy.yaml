@@ -1,0 +1,21 @@
+repo: toy
+snapshot: toy
+n_rows: 4000
+label_table: <CASE>/out/toy_molecules.parquet
+label_table_sha256: f76d29a1c6f300c5a9704b08aed919a6c3c876dde5a5a9cb3b00f4e5c39abc88
+labels:
+- gap
+- mu
+- alpha
+- cv
+label_map: identity
+expected_rows: 4000
+encoders:
+- name: toy
+  family: Toy
+  dim: 64
+  params: 1
+  params_source: test
+  in_paper: false
+  parquet_file: molecules/toy.parquet
+  column: toy_molecules
