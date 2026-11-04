@@ -1,6 +1,6 @@
 """Probe-facing curvature on the sphere fixture: the local-residual theorem, term by term.
 
-PURPOSE. Supplement 03 and Supplement 04 § 8 measured the sealed Phase 9 statistic (controlled
+PURPOSE. Earlier fixture runs measured the local-R^2 statistic (controlled
 partial of ``||H_tan||`` against the local R^2 of a global ridge probe) on the adjudication fixture
 with exact curvature, and found a curve in the density-curvature coupling: −0.29 at coupling +0.80,
 a plateau near +0.22 for coupling below +0.15. Why an intrinsic-linear label reads POSITIVE at
@@ -22,8 +22,8 @@ EXACT GEOMETRY. The fixture generator is ``G(z) = Q v(z)/|v(z)|`` with ``v`` sup
 coordinates, so all geometry is computed in the unrotated R^(d+2) by central finite differences
 (J, second derivatives), and ``w`` is rotated into that frame by ``Q^T``. Christoffel symbols come
 from the tangential part of the second derivative, ``Gamma^k_ij = (g^{-1} J^T d_i d_j f)^k``, and
-``Hess_M y = d^2 y - Gamma . dy`` for a label given in the chart coordinates z. Supplement 03
-verified this finite-difference field against the sealed autodiff at rank 1.000000.
+``Hess_M y = d^2 y - Gamma . dy`` for a label given in the chart coordinates z.
+This finite-difference field matches the autodiff field at rank 1.000000.
 
 PER-ANCHOR COLUMNS (all exact): ``exact_H_tan`` (reference, the sealed verdict field),
 ``pf_curv`` = |<w_N, II>|_g, ``pf_trace_tan`` = <w_N, H_tan>, ``pf_trace_rad`` = -d <w, x0>,

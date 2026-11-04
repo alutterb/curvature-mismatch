@@ -1,4 +1,4 @@
-"""Run sweep jobs on free GPUs, one job per GPU, with done-markers so a pod restart only loses
+"""Run sweep jobs on free GPUs, one job per GPU, with done-markers so an interruption only loses
 the jobs that were in flight. Idempotent: rerunning skips jobs whose done-marker still matches."""
 
 # Moved from curvature-experiment/sweep/run_queue.py (P3 step 11), docstring verbatim (it is the --help description).
@@ -60,7 +60,7 @@ def is_done(job: JobSpec, lay: Layout) -> bool:
         rec = json.loads(m.read_text())
         outputs = rec["outputs"]
     except json.JSONDecodeError, KeyError, TypeError:
-        # a pod restart mid-write can leave a truncated/invalid marker; treat it as
+        # an interrupted write can leave a truncated/invalid marker; treat it as
         # not-done rather than crashing the queue, and let the job rerun.
         return False
     pruned = set(rec.get("pruned", []))

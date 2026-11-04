@@ -1,19 +1,19 @@
 """Probe-facing curvature on the Physics anchors: <w_N, II> from the decoder instrument against local R^2.
 
-PURPOSE. Supplement 05 showed, on the adjudication fixture with exact geometry, that the
+PURPOSE. ``09_fixture_probe_facing_run.py`` showed, on the adjudication fixture with exact geometry, that the
 curvature a global linear readout pays for is the second fundamental form seen from the probe's
 normal direction, ``<w_N, II>`` (the intrinsic Hessian of ``w.x`` restricted to the manifold), and
 that its sealed three-control partial against local R^2 is stable at -0.74 to -0.80 across
 samplings where ``||H_tan||``'s partial swings from -0.29 to +0.26. The production instrument
 does not output that quantity. This runner computes it on the real Physics anchors:
 
-  decoder    : II = P_N D^2F at the anchor's latent code, by autodiff of the Amendment 01
+  decoder    : II = P_N D^2F at the anchor's latent code, by autodiff of the
                sphere-projected decoder (the frozen fit protocol, one fit per d).
 
 Probe weights ``w`` are a whole-data ridge at the frozen alpha on the finite rows of each label;
 the outcome, anchors, k-NN panel, out-of-fold local R^2 and the three sealed controls are the
-production pipeline's own calls. Beside the sealed controls, the multi-scale radius control of
-Supplement 04 (log r_k at k in {16, 64, 256, 1024, 2048}, read from the same k=2048 panel) is
+production pipeline's own calls. Beside the sealed controls, the multi-scale radius control
+(log r_k at k in {16, 64, 256, 1024, 2048}, read from the same k=2048 panel) is
 reported.
 
 COLUMNS per anchor: ``H_tan_norm`` (sealed verdict field, reference), ``pf_curv_dec`` =

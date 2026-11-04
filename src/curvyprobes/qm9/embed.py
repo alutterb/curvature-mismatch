@@ -1,4 +1,4 @@
-"""Embed the QM9 molecule table with one SMILES encoder (pod GPU, outside the job queue).
+"""Embed the QM9 molecule table with one SMILES encoder (GPU, outside the job queue).
 
 float32; masked mean of the last hidden state over the attention mask (special tokens included, as the tokenizer adds
 them); right padding; pad = eos where the tokenizer has none; pinned model revisions; deterministic algorithms.

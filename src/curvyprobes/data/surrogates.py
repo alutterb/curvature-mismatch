@@ -1,4 +1,4 @@
-"""Test 1 surrogate residuals (docs/superpowers/specs/2026-10-14-test1-streamlined-design.md, Method 1-2): the
+"""Test 1 surrogate residuals: the
 near-OLS split y = beta.x + r, and smooth random fields A exp(-tau L) xi on a kNN graph of X, with their linear part
 removed and y's missingness mask copied. L is the random-walk Laplacian I - D^-1 W of the union-symmetrised graph."""
 

@@ -1,7 +1,5 @@
 """Bending intervention: does an information-preserving isometric bend damage affine readout of the galaxy labels?
 
-docs/superpowers/specs/2026-10-19-bending-intervention-design.md, from the handoff
-docs/superpowers/notes/2026-10-19-bending-intervention-handoff.md (binding; section numbers below are the handoff's).
 On the L2-normalised ViT-B embeddings: a frozen 80/20 development / held-out split of the rows with both mag_r and
 photo_z, mu and three principal directions v_j from the development rows, doses beta in {0, 0.5, 1, 2} (kappa_j =
 beta / sigma_j), the bend T of geometry/bending.py, exact OLS (SVD least squares, minimum norm) and inner-CV ridge.

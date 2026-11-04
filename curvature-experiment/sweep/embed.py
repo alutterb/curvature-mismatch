@@ -1,4 +1,4 @@
-"""Embed the QM9 molecule table with one SMILES encoder (pod GPU, outside the job queue); moved to curvyprobes.qm9.embed (P3 step 11).
+"""Embed the QM9 molecule table with one SMILES encoder; moved to curvyprobes.qm9.embed.
 
 This module is that module: importing it puts the package module in its place in sys.modules, and `python -m
 sweep.embed` runs its main.

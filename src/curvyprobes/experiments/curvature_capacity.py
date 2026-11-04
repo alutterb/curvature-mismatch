@@ -1,6 +1,6 @@
 """Test 1 (streamlined): does label curvature align with manifold bending beyond least squares?
 
-docs/superpowers/specs/2026-10-14-test1-streamlined-design.md. One label per run: the near-OLS split y = beta.x + r,
+One label per run: the near-OLS split y = beta.x + r,
 N surrogate labels beta.x + r_syn with r_syn a matched smooth random field, local quadratic Hessians on 5 frozen
 half-splits of each anchor's 2,048 neighbours, G = the cross-fitted share of traceless Hessian energy in the top-k
 right singular vectors of the in-sphere II, E = G_y / median(G_band) - 1 with a 32-block paired bootstrap, the Haar

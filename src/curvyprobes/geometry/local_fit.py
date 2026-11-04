@@ -1,4 +1,4 @@
-"""Test 1 geometry, numpy only (docs/superpowers/specs/2026-10-14-test1-streamlined-design.md): the frames of the
+"""Test 1 geometry, numpy only: the frames of the
 in-sphere second fundamental form, the analytic Hessian <v, II> of a linear label, and the batched local quadratic
 fit in each anchor's orthonormal tangent frame. Hessians are stored flattened by ``sym_flatten`` (m = d(d+1)/2)."""
 

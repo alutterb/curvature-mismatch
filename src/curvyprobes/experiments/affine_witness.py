@@ -1,6 +1,5 @@
 """Affine witness: does projected curvature mismatch carry label information no affine readout captures? (spec
-docs/superpowers/specs/2026-10-20-affine-witness-design.md, from the handoff
-docs/superpowers/notes/2026-10-20-affine-witness-handoff.md; section numbers below are the handoff's).
+the design notes, not published; section numbers below are theirs).
 
 Stages, each refusing to run without its predecessor's outputs: ``prepare`` (inputs, the seeded 50/20/30 split, the
 decoder refit on discovery features only, anchors, radii), ``controls`` (probes, the common operator, the frozen scores,

@@ -1,5 +1,5 @@
-"""The linear-floor calibration (docs/superpowers/specs/2026-10-17-linear-floor-split-design.md, Calibration): the
-handoff's arc F_kappa(t) = (sin(kappa t) / kappa, (1 - cos(kappa t)) / kappa), T ~ Uniform[-1, 1], embedded in R^768 by a
+"""The linear-floor calibration: the
+arc F_kappa(t) = (sin(kappa t) / kappa, (1 - cos(kappa t)) / kappa), T ~ Uniform[-1, 1], embedded in R^768 by a
 fixed random isometry, Y = T + label noise of known variance, at the paper's sample size; the global split of
 linear_floor must recover the truth: without noise in X the closed-form floor of the span {1, sin kappa t,
 cos kappa t}; with isotropic noise in X, m = E[T | X] and R_Bayes = sigma^2 + E[Var(T | X)] by quadrature over the

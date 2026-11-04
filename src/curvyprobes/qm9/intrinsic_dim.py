@@ -157,7 +157,7 @@ def duplicates_main() -> None:
     a.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
 
 
-DUPLICATES_DOC = """Exact duplicate rows in each molecule encoder's embeddings (pod CPU, after embed).
+DUPLICATES_DOC = """Exact duplicate rows in each molecule encoder's embeddings (after embed).
 
 A ChemBERTa-2 tokenizer maps some distinct molecules to one token sequence, so they share an embedding. This counts,
 per encoder, the rows whose embedding equals another row's exactly (np.unique over rows) and writes the counts that

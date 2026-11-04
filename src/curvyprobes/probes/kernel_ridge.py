@@ -1,5 +1,4 @@
-"""RBF kernel ridge with Nystroem features for the nonlinear-gain experiment
-(docs/superpowers/specs/2026-10-16-nonlinear-gain-design.md), numpy/scipy only.
+"""RBF kernel ridge with Nystroem features for the nonlinear-gain experiment, numpy/scipy only.
 
 The features are sklearn's Nystroem features Phi = K_nm N with N = U diag(1 / sqrt(max(s, 1e-12))) U^T from the
 eigendecomposition of K_mm (sklearn takes an SVD of the same symmetric matrix; for its positive eigenvalues the two

@@ -16,9 +16,7 @@ discipline the archived ``density_stratified_null.py`` documents at its own line
 
 **The constants below are frozen as of this commit (09-05, D9-18).** Every one was ``None``
 (scalar), ``()`` (tuple), ``""`` (rule string) or ``{}`` (mapping) until this single freeze
-commit filled them; see
-``.planning/phases/09-curvature-conditioned-label-decodability-physics-replication/09-PREREGISTRATION.md``
-for the transcription. :func:`assert_preregistered` raises ``RuntimeError`` on the first UNSET
+commit filled them. :func:`assert_preregistered` raises ``RuntimeError`` on the first UNSET
 constant it finds, in declaration order, so no Physics number could be computed against a build
 of this module that predated the freeze. A later edit to any of these constants after a Physics
 number exists anywhere in the tree is a pre-registration BREACH; the only remedy is a fresh

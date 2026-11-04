@@ -1,6 +1,6 @@
 """Counterfactual normal-scaling test: does the probe's normal component help or hurt, patch by patch?
 
-PURPOSE. The partials of Supplement 07/11 are rank correlations across anchors and cannot say whether
+PURPOSE. The split runner's partials are rank correlations across anchors and cannot say whether
 bending AWAY from the label's curvature hurts relative to a flat readout, because no anchor is flat.
 This runner asks that question at each anchor by intervening on the readout instead of the manifold.
 The fitted global ridge weight ``w`` is split at the anchor into a tangent part ``w_T = J g^-1 J^T w``,
