@@ -1,7 +1,7 @@
 # tools/animation/
 
-Toy illustrations of the paper's geometry: a linear readout restricted to a curved manifold `M`
-curves on `M` through `<w_N, II>`. Each `.py` script writes the matching `.html` (interactive,
+Toy illustrations of the paper's geometry. Restricted to a curved manifold `M`, a linear readout
+has intrinsic Hessian `<w_N, II>` on `M`. Each `.py` script writes the matching `.html` (interactive,
 plotly.js inlined, works offline) and, for the animations, an `.mp4`. Every number on screen is
 computed when the script runs.
 

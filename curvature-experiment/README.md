@@ -1,10 +1,10 @@
 # curvature-experiment/
 
 Runners that produced the records in `../paper/records/`. Each runner parses its arguments and
-calls `curvyprobes.experiments` (`../src/curvyprobes/`), where the computation lives.
+calls `curvyprobes.experiments` (`../src/curvyprobes/`), which does the computation.
 
-The instrument: a plain auto-encoder (three hidden layers, SiLU) is fit on the unit-normalized
-embeddings, and its decoder is projected onto the unit sphere (`F/||F||`). Autodiff of the
+The instrument is a plain auto-encoder (three hidden layers, SiLU) fit on the unit-normalized
+embeddings, with its decoder projected onto the unit sphere (`F/||F||`). Autodiff of the
 decoder gives the Jacobian `J`, the metric `g = J^T J` and the second fundamental form
 `II = P_N D^2F`, with `P_N = I - J g^-1 J^T`. The probe-facing curvature is `<w_N, II>` for a
 fitted ridge readout `w`. A label's own intrinsic Hessian is computed exactly on a known surface,
