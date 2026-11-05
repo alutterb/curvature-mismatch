@@ -5,9 +5,9 @@ Physical Sciences workshop, NeurIPS 2026).
 
 A linear readout `y = w.x` restricted to a curved embedding manifold has intrinsic Hessian
 `<w_N, II>`, the second fundamental form contracted with the normal part of `w`. The paper
-estimates this from a decoder, checks the estimate on a surface with known curvature, and shows on
-86,471 galaxy embeddings from five image encoders that the mismatch between `<w_N, II>` and the
-target's own intrinsic Hessian is associated with local readout accuracy.
+estimates this from a decoder and checks the estimate on a surface with known curvature. On 86,471
+galaxy embeddings from five image encoders, the mismatch between `<w_N, II>` and the target's own
+intrinsic Hessian is associated with local readout accuracy.
 
 ## Install
 
