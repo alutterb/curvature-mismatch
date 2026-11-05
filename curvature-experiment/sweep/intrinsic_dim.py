@@ -1,4 +1,4 @@
-"""Intrinsic dimension of each molecule encoder's embeddings, and the estimators' bias on unit spheres; moved to curvyprobes.qm9.intrinsic_dim (P3 step 11).
+"""Intrinsic dimension of each molecule encoder's embeddings, and the estimators' bias on unit spheres; moved to curvyprobes.qm9.intrinsic_dim.
 
 This module is that module: importing it puts the package module in its place in sys.modules, and `python -m
 sweep.intrinsic_dim` runs its main.

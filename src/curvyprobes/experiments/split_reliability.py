@@ -1,6 +1,6 @@
 """Reliability of the published per-anchor statistics across independent halves of the data.
 
-docs/superpowers/specs/2026-10-17-published-statistic-reliability-design.md. The published computation of
+The published computation of
 `experiments/probe_facing_split.py` (d = 16, alpha = 100), composed from the same library functions it calls
 (`oof_predictions_finite`, `local_r2_panel`, `global_probe`'s Ridge, `local_quadratics`, `split_columns`,
 `partial_row`), run once on all galaxies and checked against the stored record's summaries (a hard stop), then once on

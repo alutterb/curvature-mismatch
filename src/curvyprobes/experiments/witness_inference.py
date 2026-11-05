@@ -1,6 +1,4 @@
-"""Inference for the affine witness experiment (spec docs/superpowers/specs/2026-10-20-affine-witness-design.md; handoff
-docs/superpowers/notes/2026-10-20-affine-witness-handoff.md, sections 5, 6 and 8): the full-affine residualisation, the
-held-out witness coefficient with HC3 (eq. 9), the floor lower bound (eq. 10), the variance-fraction bound, binomial
+"""Inference for the affine witness experiment: the full-affine residualisation, the held-out witness coefficient with HC3 (eq. 9), the floor lower bound (eq. 10), the variance-fraction bound, binomial
 flags for the null controls, weighted local outcomes, the test-B row bootstrap, VIFs and the decision rows."""
 
 from dataclasses import dataclass

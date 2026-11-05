@@ -1,5 +1,5 @@
-"""Whitening and tangent-frame turning for the linear-floor experiment (docs/superpowers/specs/2026-10-17-linear-floor-
-split-design.md, "What geometry explains about G"): x -> A (x - mean) with A = (Sigma + eps I)^(-1/2), an invertible
+"""Whitening and tangent-frame turning for the linear-floor experiment:
+x -> A (x - mean) with A = (Sigma + eps I)^(-1/2), an invertible
 affine map that leaves every affine readout's predictions (and so the floor G) unchanged while it changes the
 geometric quantities; and the mean principal angle between neighbouring anchors' tangent spaces per unit chordal
 distance."""

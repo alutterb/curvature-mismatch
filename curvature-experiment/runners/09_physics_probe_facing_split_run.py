@@ -1,6 +1,6 @@
 """Probe-facing curvature on the Physics anchors, decomposed, with the label's intrinsic Hessian from data.
 
-PURPOSE. Supplement 06 computed ``pf_curv = |<w_N, II>|_g`` from the decoder's full second
+PURPOSE. ``09_physics_probe_facing_run.py`` computed ``pf_curv = |<w_N, II>|_g`` from the decoder's full second
 fundamental form. On the unit sphere that II contains the sphere's own radial part,
 ``<x_hat, II_ij> = -g_ij``, so ``<w_N, II> = <w_N, II_tan> - (w.x_hat) g``: the second term is the
 prediction level at the anchor times the metric, not the shape of the embedding manifold. This
@@ -15,7 +15,7 @@ the alignment ``cos_g(Hess_M y, <w_N, II>)`` are available on real data; the sam
 applied to the probe's own prediction ``w.x`` gives a data-side estimate of ``<w, II_data>`` that
 checks the decoder's II in the probe direction against the point cloud itself.
 
-Geometry at the anchors (J, D^2F, image, latent codes) is read from the npz Supplement 06 saved
+Geometry at the anchors (J, D^2F, image, latent codes) is read from the npz ``09_physics_probe_facing_run.py`` saved
 under ``<output root>/probe-facing/``; the decoder is not refit. Everything else (embeddings,
 labels, anchors, k-NN panel, out-of-fold probe, local R^2, controls, Freedman-Lane partial) is the
 production pipeline's own call, reached through ``09_physics_probe_facing_run.py`` unchanged.

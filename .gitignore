@@ -1,6 +1,4 @@
-# Record store: untracked absolute symlinks to the EffDim record store (DATA.md).
-# The slash-less lines are needed: git treats a symlink as a file, and a pattern
-# ending in "/" matches directories only.
+# Record store (may be a symlink, hence the slash-less lines).
 notebooks/.cache/
 curvature-experiment/.cache/
 notebooks/.cache
@@ -9,7 +7,6 @@ curvature-experiment/.cache
 __pycache__
 .ipynb_checkpoints/
 .pytest_cache
-# the frozen legacy pu_manifold's own cache directory (P3 step 15; EFFDIM_CACHE_DIR overrides it)
 legacy/.cache/
 
 # check.sh build previews

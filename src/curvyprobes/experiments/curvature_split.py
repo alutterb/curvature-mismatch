@@ -1,6 +1,6 @@
 """Curvature split: what no linear readout reaches, and what the fitted weights leave.
 
-docs/superpowers/specs/2026-10-16-curvature-split-design.md. For a label y and a ridge probe w, the probe residual's
+For a label y and a ridge probe w, the probe residual's
 curvature along the data manifold splits as H - B w = (H - B w_curv) + B (w_curv - w): U, the share no linear map
 removes, L, the share between the two maps, and X, their cross term, all as cross-fitted energies over a point
 partition (weights on one part, norms on the other), so label noise cancels. B_a is the data's local quadratic fit

@@ -1,4 +1,4 @@
-"""Exact duplicate rows in each molecule encoder's embeddings (pod CPU, after embed); moved to curvyprobes.qm9.intrinsic_dim (P3 step 11), whose duplicates command this is.
+"""Exact duplicate rows in each molecule encoder's embeddings; moved to curvyprobes.qm9.intrinsic_dim, whose duplicates command this is.
 
 `python -m sweep.embedding_duplicates` runs curvyprobes.qm9.intrinsic_dim.duplicates_main.
 """

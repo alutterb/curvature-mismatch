@@ -1,4 +1,4 @@
-# QM9 molecule manifest for C2 (docs/superpowers/specs/2026-10-01-c2-qm9-design.md).
+# QM9 molecule manifest.
 #
 # Loaded by sweep.manifest.load_manifest(MOLECULES_PATH). The molecule table data/qm9/qm9_molecules.parquet
 # (built by sweep/qm9_prepare.py from yairschiff/qm9 at `snapshot`) is both the label table and the SMILES

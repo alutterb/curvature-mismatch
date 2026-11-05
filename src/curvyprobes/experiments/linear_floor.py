@@ -1,8 +1,7 @@
 """The linear-readout error split: what least squares can remove, what no affine readout can, and what geometry
 explains about the rest.
 
-docs/superpowers/specs/2026-10-17-linear-floor-split-design.md (from the theory handoff
-docs/superpowers/notes/2026-10-17-linear-probe-geometry-theory-handoff.md). Per label, held-out mean squared errors
+Per label, held-out mean squared errors
 from a seeded 5-fold partition of the finite rows: R(f^) of the paper's ridge probe (alpha = 100) and of the tuned
 probe (alpha*); R_lin* = the smaller of near-OLS and ridge with alpha chosen by inner CV (the best affine readout), with
 a learning curve fitted by a + b/(n - p - 1); R_flex = the smallest of near-OLS plus a flexible model of its residual
@@ -947,7 +946,7 @@ def main(argv: Optional[Sequence[str]] = None, prog: Optional[str] = None) -> No
     knn10 = knn_indices(inp.X, 10)
     dist10 = np.linalg.norm(inp.X - inp.X[knn10[:, -1]], axis=1)
 
-    def partial(stage: str, rec: Dict[str, Any]) -> None:  # plan review F3: kept if the pod restarts
+    def partial(stage: str, rec: Dict[str, Any]) -> None:  # kept if the run is interrupted
         (out / f"floor_{a.label}_partial.json").write_text(json.dumps({**rec, "stage": stage}, indent=1) + "\n")
 
     row, arrays = run_label(

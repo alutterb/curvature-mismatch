@@ -1,6 +1,4 @@
-"""The common local quadratic operator of the affine witness experiment (spec
-docs/superpowers/specs/2026-10-20-affine-witness-design.md; handoff docs/superpowers/notes/2026-10-20-affine-witness-
-handoff.md, sections 2-4). numpy, scipy and sklearn only.
+"""The common local quadratic operator of the affine witness experiment. numpy, scipy and sklearn only.
 
 At anchor a: u = Q_a^T (x - x_a) in the orthonormal frame of the decoder tangent, the basis phi_a = quad_design(u / r_a)
 (the 1/r_a scaling is for conditioning; E2 and E1 map back, so the Hessian block is H of 0.5 u^T H u in unscaled u),

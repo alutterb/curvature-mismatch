@@ -1,6 +1,6 @@
 """Nonlinear gain: does the probe's residual curvature mark where a nonlinear readout helps?
 
-docs/superpowers/specs/2026-10-16-nonlinear-gain-design.md. For a label y, per anchor: features from point part P_e
+For a label y, per anchor: features from point part P_e
 (the cross-fitted residual curvature sqrt xf(r_w, r_w) of the alpha = 100 probe fitted on P_e, and baselines), readouts
 fitted on P_(1-e)^j (the alpha = 100 probe, and the probe plus RBF kernel ridge on its residual), the target ΔR² of the
 kernel readout over the probe on the anchor's neighbours in P_(1-e)^(j'): three disjoint label sets per direction,

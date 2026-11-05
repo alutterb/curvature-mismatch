@@ -14,7 +14,7 @@ from curvyprobes.config import prereg_labels, prereg_stats
 
 
 MULTISCALE_KS: Tuple[int, ...] = (16, 64, 256, 1024, 2048)
-"""The multi-scale radius control of Supplement 04 (runners/09_physics_probe_facing_run.py MULTISCALE_KS)."""
+"""The multi-scale radius control (runners/09_physics_probe_facing_run.py MULTISCALE_KS)."""
 
 
 @dataclass(frozen=True, slots=True)

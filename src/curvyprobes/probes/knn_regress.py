@@ -1,5 +1,4 @@
-"""k-nearest-neighbour regression for the linear-floor experiment (docs/superpowers/specs/2026-10-17-linear-floor-split-
-design.md, Estimation 3): the mean of each target column over a query's k nearest reference rows (sklearn's
+"""k-nearest-neighbour regression for the linear-floor experiment: the mean of each target column over a query's k nearest reference rows (sklearn's
 brute-force search, Euclidean or cosine), k chosen per column by an inner cross-validation on the reference rows. The
 neighbour search is done once for all columns (the residual and the pure version share it)."""
 

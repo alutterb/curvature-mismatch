@@ -1,5 +1,5 @@
 """Aggregate the scaling-sweep records into LaTeX tables, figures and a computed report; moved to curvyprobes.sweep.aggregate (tables, figures, orchestration) and
-curvyprobes.sweep.report (the two reports) (P3 step 11).
+curvyprobes.sweep.report (the two reports).
 
 This module re-exports the public names of both; `python -m sweep.aggregate` runs the aggregate main.
 """

@@ -1,5 +1,5 @@
-"""The isometric bend of one coordinate (handoff docs/superpowers/notes/2026-10-19-bending-intervention-handoff.md,
-sections 2-3 and 11): T(x) = (r + a(s) v, b(s)) with s = v.(x - mu), r = (I - v v^T)(x - mu), a = asinh(kappa s) / kappa,
+"""The isometric bend of one coordinate:
+T(x) = (r + a(s) v, b(s)) with s = v.(x - mu), r = (I - v v^T)(x - mu), a = asinh(kappa s) / kappa,
 b = kappa s^2 / (sqrt(1 + kappa^2 s^2) + 1); its inverse, its first and second derivatives, the composed decoder
 geometry T o F by the chain rule, the second fundamental form by equation (4) and the added curvature of equation (5).
 kappa = 0 is the identity with a zero coordinate appended. numpy only (layer 2)."""
