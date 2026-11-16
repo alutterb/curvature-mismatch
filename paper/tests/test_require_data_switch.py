@@ -19,7 +19,8 @@ def _run(tmp_path, require):
 
 def test_data_skip_is_a_skip_without_the_switch(tmp_path):
     r = _run(tmp_path, require=False)
-    assert r.returncode == 0 and "1 skipped" in r.stdout, r.stdout
+    # both generator tests read the paper's records (the floor table's split-cosine row too), so both skip
+    assert r.returncode == 0 and "2 skipped" in r.stdout, r.stdout
 
 
 def test_data_skip_is_a_failure_with_the_switch(tmp_path):

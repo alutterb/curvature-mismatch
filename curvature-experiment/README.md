@@ -169,10 +169,9 @@ Notes:
   later commits.
 - Every paper table uses `hess_mismatch_dec`, the paper's mismatch `Hess_M y - <w_N, II>`. The
   records also carry `hess_mismatch_emp`, a data-side check that no table uses.
-- `paper/generate/appendix_gen.py` computes the independent anchor set for the sign tests from the
-  `_thin.npz` overlap matrices; it is not stored in the records.
-- Appendix E's mean-bending trace range (−0.24 to +0.27 across five encoders) is not produced by
-  any code in this repository.
+- The `_thin.npz` overlap matrices fed the thinned-anchor sign tests of an earlier draft;
+  `paper/generate/counterfactual_gen.py` computes the independent anchor set from them. The camera-ready does not
+  print those tests.
 
 ## Published edits
 

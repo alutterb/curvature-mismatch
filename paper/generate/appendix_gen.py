@@ -316,16 +316,99 @@ $^{*}$ Not significant at 0.05.}
     return out
 
 
+def _d16(path):
+    return {lab: r for (d, lab), r in by_d_label(path).items() if d == 16}
+
+
+def camera_ready_assoc():
+    """The camera-ready's Appendix A block (between the APPENDIX AUTOGEN markers): the "Penalties and encoders"
+    paragraph and Table tab:xenc, mismatch, alignment and sphere partials for five encoders at alpha = 100 and alpha*,
+    the mismatch marked with its 32-block bootstrap interval and counted per label against the claim bar."""
+    er = {(n, lab): r for n, stem in ENCODERS for lab, r in _d16(split_path(stem)).items()}
+    es = {(n, lab): r for n, stem in ENCODERS for lab, r in _d16(split_path(stem, star=True)).items()}
+    br = _boot_rows()
+    names = [n for n, _ in ENCODERS]
+    claim(all((n, lab) in er and (n, lab) in es for n in names for lab in LABELS), "every encoder and label has both probes")
+    stars = sorted({f"{es[(n, lab)]['alpha']:.2g}" for n in names for lab in LABELS}, key=float)
+    claim(stars == ["0.1", "0.32"], f"alpha* is 0.1 or 0.32 in every cell (found {stars})")
+    claim(all(part(src[(n, lab)], DEC)["partial"] < 0 for src in (er, es) for n in names for lab in ("mag_r", "photo_z")),
+          "the mismatch is negative for magnitude and redshift in all five encoders at both penalties")
+
+    def dagger(n, lab, mode, v):
+        r = br.get((n, lab, mode))
+        claim(r is not None, f"bootstrap row for {n} {lab} {mode}")
+        b, pv = r["bootstrap"]["32"][DEC], r["partials"]["published_controls"][DEC]
+        claim(abs(pv["partial"] - v["partial"]) < 5e-3, f"bootstrap row partial equals the split record's ({n} {lab} {mode})")
+        return bool(b["excludes_zero"])
+
+    def mark(v, dag=False):
+        marks = ("*" if v["p"] > 0.05 else "") + (r"\dagger" if dag else "")
+        return f"${v['partial']:+.2f}" + (f"^{{{marks}}}" if marks else "") + "$"
+
+    out = [r"""\paragraph{Penalties and encoders.}
+Tables~\ref{tab:xenc} and~\ref{tab:floor} give the probe at the pre-registered
+$\alpha=100$ and at the tuned $\alpha^{*}$, chosen
+per encoder and label by nested five-fold
+cross-validation (one-standard-error rule) before
+any geometry was computed at it; $\alpha^{*}$ is """ + " or ".join(stars) + r""" in every cell.
+Table~\ref{tab:xenc} holds the ViT-B analysis at $d=16$
+and repeats it with four further encoders from the Platonic Universe release:
+DINOv3 ViT-B/16, CLIP ViT-B, ConvNeXt-B and
+ViT-L (widths 768, 512, 1{,}024 and 1{,}024;
+all unit-normalized), each with a decoder of the same architecture and training
+protocol (seed 0).
+For magnitude and redshift the mismatch is
+negatively associated with local $R^2$
+in all """ + word(len(names)) + r""" encoders at both penalties; most of this association is the label-Hessian noise floor (Appendix~B).
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.3pt}
+\begin{tabular}{ll*{""" + str(2 * len(names)) + r"""}{c}@{\hspace{5pt}}cc}
+\toprule
+ & & """ + pair_header(names + [r"$^{\dagger}$ count"])[0] + r""" \\
+""" + cmid(3, len(names) + 1) + r"""
+label & quantity & """ + pair_header(names + [""])[1] + r""" \\
+\midrule"""]
+    for lab in LABELS:
+        mm, cnt = [], []
+        for mode, src in (("published", er), ("alpha_star", es)):
+            neg = pos = 0
+            for n in names:
+                v = part(src[(n, lab)], DEC)
+                dag = dagger(n, lab, mode, v)
+                neg += dag and v["partial"] < 0
+                pos += dag and v["partial"] > 0
+            cnt.append(f"{neg}/{pos}")
+        for n in names:
+            for mode, src in (("published", er), ("alpha_star", es)):
+                v = part(src[(n, lab)], DEC)
+                mm.append(mark(v, dagger(n, lab, mode, v)))
+        out.append(f"{LAB_TEX[lab]} & mismatch & " + " & ".join(mm + cnt) + r" \\")
+        for qn, qc in (("alignment", ALIGN), ("sphere", "pf_rad")):
+            cells = [mark(part(src[(n, lab)], qc)) for n in names for src in (er, es)]
+            out.append(f" & {qn} & " + " & ".join(cells) + r" & & \\")
+        out.append(r"\addlinespace[2pt]")
+    out[-1] = r"\bottomrule"
+    out.append(r"""\end{tabular}
+\caption{Across encoders, $d=16$, 512 anchors: rank-partial Spearman correlation with local $R^2$, under the
+multi-scale density control, of the mismatch $\norm{\Delta}_g$, the alignment $\langle H,K_S\rangle_g/(\norm{H}_g\norm{K_S}_g)$ and the size $\norm{K_{\mathrm{sph}}}_g=\sqrt d\,|\hat y-b_0|$ of the sphere term. """ + PAIR_NOTE + r"""
+$^{*}$ Not significant at 0.05. $^{\dagger}$ For the mismatch, the 95\% percentile interval of a cluster bootstrap excludes zero (the anchors cut into 32 blocks by average-linkage clustering on neighbourhood overlap, 2{,}000 resamples). The last pair counts the encoders whose mismatch partial is negative ($-$), and positive ($+$), with $^{\dagger}$. Before any $\alpha^{*}$ mismatch was computed we fixed the bar for a claim at three negatives of five.}
+\label{tab:xenc}
+\end{table}""")
+    return out
+
+
 def main():
-    out = appendix_a() + appendix_b() + appendix_c()
-    mc, abl = meancurv(), ablation()
+    """Splice the camera-ready's Appendix A block into main.tex. The earlier appendices (appendix_a, appendix_b,
+    appendix_c, meancurv, ablation) are kept for their guard tests; the camera-ready condensed them away."""
     path = PAPER / "latex" / "main.tex"
     s = path.read_text()
-    s = splice(s, "% BEGIN APPENDIX AUTOGEN", "% END APPENDIX AUTOGEN", "\n".join(out) + "\n", "\\end{document}")
-    s = splice(s, "% BEGIN MEANCURV AUTOGEN", "% END MEANCURV AUTOGEN", "\n".join(mc) + "\n")
-    s = splice(s, "% BEGIN ABLATION AUTOGEN", "% END ABLATION AUTOGEN", "\n".join(abl) + "\n", "\\end{document}")
+    out = camera_ready_assoc()
+    s = splice(s, "% BEGIN APPENDIX AUTOGEN", "% END APPENDIX AUTOGEN", "\n".join(out) + "\n")
     path.write_text(s)
-    print("appendix spliced:", len(out) + len(mc) + len(abl), "lines")
+    print("appendix spliced:", len(out), "lines")
 
 
 if __name__ == "__main__":

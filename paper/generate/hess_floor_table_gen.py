@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ENCODERS, LAB_TEX, LABELS, PAIR_NOTE, PAPER, A100, ASTAR, cmid, splice  # noqa: E402
+from common import (ENCODERS, LAB_TEX, LABELS, PAIR_NOTE, PAPER, RECORDS, A100, ASTAR, by_d_label, claim, cmid,  # noqa: E402
+                    pair_header, split_path, splice, xfit_star_path)
 
 DENOISE = Path(os.environ.get("HESS_DENOISE_DIR")
                or PAPER.parent / "curvature-experiment" / "results" / "hess-denoise" / "records").resolve()
@@ -109,14 +110,66 @@ def check_lines(data):
                       f"partials: " + " ".join(f"{p['partial']:+.2f}" for p in cells))
 
 
+# The camera-ready table: the two floor-free columns, rows per label, encoders as column pairs, and the label
+# Hessian's split-half cosine (a property of the label, the same for both probes).
+CR_ROWS = COLS[1:3]
+
+
+def split_cos():
+    """{(encoder, label): median split-half cosine of the label Hessian} from the d = 16 cross-fit rows at alpha = 100,
+    checked against the alpha* cross-fit rows where they exist."""
+    out = {}
+    for enc, stem in ENCODERS:
+        src = RECORDS / "09_physics_probe_facing_split_xfit.jsonl" if stem == "vit_base" else split_path(stem)
+        a100 = {lab: r for (d, lab), r in by_d_label(src, "xfit").items() if d == 16}
+        star = {lab: r for (d, lab), r in by_d_label(xfit_star_path(stem), "xfit").items() if d == 16}
+        for lab, r in a100.items():
+            v = r["hessian_split_half_cos_p25_p50_p75"][1]
+            if lab in star:
+                claim(abs(star[lab]["hessian_split_half_cos_p25_p50_p75"][1] - v) < 5e-3,
+                      f"the split cosine does not depend on the probe ({enc} {lab})")
+            out[(enc, lab)] = v
+    return out
+
+
+def camera_ready_table(data, cos):
+    names = [enc for enc, _ in ENCODERS]
+    claim(all((enc, probe, lab) in data for enc in names for probe, _ in PROBES for lab in LABELS),
+          "every encoder, probe and label has a denoise row")
+    claim(all((enc, lab) in cos for enc in names for lab in LABELS), "every encoder and label has a split cosine")
+    out = [r"\begin{table}[h]", r"\centering\scriptsize\setlength{\tabcolsep}{1.3pt}",
+           r"\begin{tabular}{ll*{" + str(2 * len(names)) + r"}{c}@{\hspace{5pt}}cc}", r"\toprule",
+           " & & " + pair_header(names + [r"$^{\dagger}$ count"])[0] + r" \\", cmid(3, len(names) + 1),
+           "label & quantity & " + pair_header(names + [""])[1] + r" \\", r"\midrule"]
+    for lab in LABELS:
+        for i, (title, get) in enumerate(CR_ROWS):
+            cells = [cell(get(data[(enc, probe, lab)])) for enc in names for probe, _ in PROBES]
+            cnt = [counts([get(data[(enc, probe, lab)]) for enc in names]).replace(" ", "") for probe, _ in PROBES]
+            out.append((LAB_TEX[lab] if i == 0 else "") + f" & {title} & " + " & ".join(cells + cnt) + r" \\")
+        out.append(r" & split cos & " + " & ".join(r"\multicolumn{2}{c}{" + f"${cos[(enc, lab)]:+.2f}$" + "}"
+                                                     for enc in names) + r" & & \\")
+        out.append(r"\addlinespace[2pt]")
+    out[-1] = r"\bottomrule"
+    out += [r"\end{tabular}",
+            r"\caption{Association with local $R^2$ once the noise floor is removed, $d=16$, 512 anchors, multi-scale "
+            r"density control: rank-partial Spearman of the label-Hessian norm less its HC2 floor, "
+            r"$\norm{H}_g^2-\widehat{\mathrm{floor}}$, and of the cross-fit product $\langle H_A,H_B\rangle_g$ of the two "
+            r"half-patch fits. Split cos is the median cosine between $H_A$ and $H_B$; it does not depend on the probe. "
+            r"Column pairs, marks, counts and the bar as in Table~\ref{tab:xenc}.}",
+            r"\label{tab:floor}", r"\end{table}"]
+    return out
+
+
 def main():
+    """`--check` prints the counts the main text cites; otherwise splice the camera-ready table into main.tex. The
+    earlier five-column layout (`table`) is kept for reference."""
     data = load_all()
     if "--check" in sys.argv:
         check_lines(data)
         return
     path = PAPER / "latex" / "main.tex"
     s = path.read_text()
-    out = table(data)
+    out = camera_ready_table(data, split_cos())
     s = splice(s, "% BEGIN HESSFLOOR AUTOGEN", "% END HESSFLOOR AUTOGEN", "\n".join(out) + "\n", "\\end{document}")
     path.write_text(s)
     print("hess floor table spliced:", len(out), "lines from", len(data), "cells")

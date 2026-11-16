@@ -1,8 +1,9 @@
-# ViT-B local-chart arrays behind the paper's Appendix H figure
+# ViT-B local-chart arrays: the label's residual variance per anchor
 
 `vitb_localchart_arrays.npz` holds, per label (`mag_r`, `photo_z`, `smooth_fraction`, `stellar_mass`) and per anchor
-(512 anchors, ViT-B, d = 16, the paper's alpha = 100 out-of-fold ridge probe, 2,048-neighbour patches), the columns the
-figure `paper/latex/figures/figH_floor_bound.pdf` reads:
+(512 anchors, ViT-B, d = 16, the paper's alpha = 100 out-of-fold ridge probe, 2,048-neighbour patches), the columns that
+an earlier draft's floor-bound figure read and that `../../review-checks/neighbourhood_thirds.py` reads now (the
+residual share in the paper's "where the probe fits worst"):
 
 - `<label>:n` finite neighbours in the patch (the design rows of the local quadratic),
 - `<label>:s2q` the label's residual variance after its local quadratic fit, stored as RSS/(n − p) with p = 153; the
@@ -23,7 +24,7 @@ documents how the arrays were made rather than running as is.
 The inequality check it prints (holds at 0.994 of anchors for mag_r, 1.000 for the other three labels) is what the
 figure shows.
 
-What runs from this repository (review C, fix 9): the figure script, `paper/latex/figures/make_fig_floor.py`, redraws
-the figure from the committed `vitb_localchart_arrays.npz` alone. The arrays themselves cannot be regenerated here:
+The camera-ready does not include the floor-bound figure, so its script is not in this repository. The arrays
+themselves cannot be regenerated here:
 `vitb_localchart.py` reads `panel_vitb.npz` and `labels_vitb.npz` from a session scratch directory that was deleted
 (the per-galaxy labels are not part of this repository), so the script is left as it ran.

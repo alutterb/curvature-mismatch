@@ -39,20 +39,16 @@
   \texttt{rmhslutterbach@gmail.com}
   \And
   Angus Hoy\\
-  EleutherAI, UniverseTBD\\
-  \TBD{email}
+  RocketBoots
   \And
-  Jasper Chong\\
-  EleutherAI, UniverseTBD\\
-  \TBD{email}
-  \AND
   Aman Kumar\\
-  EleutherAI, UniverseTBD\\
-  \TBD{email}
+  IUCAA
+  \AND
+  Jasper Chong\\
+  The University of Queensland
   \And
-  Mike Smith\\
-  EleutherAI, UniverseTBD\\
-  \TBD{email}
+  Michael J. Smith\\
+  Harvard University
 }
 
 \begin{document}
@@ -60,565 +56,285 @@
 \maketitle
 
 \begin{abstract}
-Linear readouts are commonly used to evaluate learned representations and infer physical quantities for objects without direct measurements. However, their global predictive performance does not reveal where individual predictions are locally reliable or how the geometry of the learned representation contributes to their errors. Here we identify a geometric source of local readout error. Although a linear readout is affine in the ambient space, its restriction to a curved embedding manifold has a nonzero intrinsic Hessian given by $\langle w_N,\mathrm{II}\rangle$, the manifold's bending contracted with the probe's normal component. We turn this classical identity into a per-object measurement on galaxy embeddings from five encoders, using a decoder-based estimate of the second fundamental form validated on a synthetic surface of known curvature. Comparing this probe-facing curvature with the intrinsic Hessian of the physical target, we find that their mismatch predicts local readout accuracy for magnitude and photometric redshift, robustly under cross-fitting and across encoders. A counterfactual intervention on a local second-order surrogate further shows that reversing the probe-facing bending reduces local accuracy at nearly every anchor, whereas randomly oriented bending of matched strength does not exhibit the same asymmetry. The resulting tensor mismatch provides a geometric diagnostic of local linear-readout reliability and helps identify which physical quantities exhibit geometry-associated variation in prediction accuracy.
+Linear probes are widely used to evaluate learned representations and infer physical quantities from unlabelled data. The probe's predictions are from an affine function in ambient space restricted to the underlying representation, and consequently, even a representation that has complete information needed to predict a target can produce systematic probe errors when that information is encoded in a form inaccessible to the linear probe. Here we share that some of this probing error is due to the innate geometry of the manifold. Linear probes, when evaluated on a curved manifold, generally have a nonzero intrinsic Hessian (what we colloquially call ``probe-facing curvature'') given by $\langle w_N,\mathrm{II}\rangle$, the manifold's second fundamental form dotted with the probe's normal component. We fit linear probes to galaxy embeddings from five pretrained encoders and intervene on this curvature term to evaluate its contribution to the probe performance. We find that keeping this inherited curvature improves the local fit where it matches the label's curvature, as it does in most neighbourhoods. Removing it wins more often where it does not, and correcting it in every neighbourhood raises held-out local $R^2$ by 0.006 to 0.010 on galaxies, gaining more where the two curvatures disagree. Because the manifold bends along directions of little variance, a strong ridge penalty shrinks this bend most, so the penalty should be tuned when probing curved embeddings.
 \end{abstract}
 
 \section{Introduction}
 
-Linear readouts evaluate learned representations by measuring how accurately targets can be recovered from frozen embeddings~\citep{alain2017probes}. Their global performance, however, does not reveal where individual predictions are reliable or how representation geometry contributes to their errors. Local reliability matters in physical science, where probes infer quantities without direct measurements. For galaxy images, linear readouts predict catalogue quantities such as magnitude, redshift and stellar mass~\citep{smith2024astropt}, but offer no local reliability diagnostic. We show that an ambient affine probe inherits curvature from the embedding manifold in its normal direction. The mismatch between this probe-facing curvature and the target's intrinsic Hessian captures a local source of prediction error.
+Linear probes evaluate learned representations by measuring how accurately targets can be recovered from frozen embeddings~\citep{alain2017probes}. Local reliability matters in physical science, where probes infer quantities without direct measurements. For galaxy images, linear probes predict catalogue quantities such as magnitude, redshift and stellar mass~\citep{smith2024astropt}, but aggregate scores alone do not characterize local prediction errors or explain their geometric origin~\citep{eyuboglu2022domino}. We show that the inherited curvature from the evaluated representation can impact the performance of the linear probe and captures a local source of prediction error.
 
-We contribute (i) a decoder-based pointwise estimate of the second fundamental form, validated on a synthetic surface of known curvature; (ii) the application of the classical identity $\operatorname{Hess}_M(w\cdot x)=\langle w_N,\mathrm{II}\rangle$ to a fitted probe, with a residual expansion identifying its second-order approximation error; and (iii) evidence from 86{,}471 galaxies and five encoders that curvature mismatch predicts local readout accuracy for magnitude and redshift, supported by an intervention on a local second-order surrogate with a matched random-direction control.
+We contribute (i) an implementation and synthetic validation of decoder-based second-fundamental-form estimation for local probe analysis; (ii) the application of probe-facing curvature $\operatorname{Hess}_M(w\cdot x)=\langle w_N,\mathrm{II}\rangle$ to a fitted probe, with a residual expansion identifying its second-order approximation error; (iii) evidence from 86{,}471 galaxies and five encoders that embedding curvature can positively impact the probe performance in ``lucky'' geometry-alignment scenarios and hinder it when misalignment occurs; and (iv) a bend correction that lets the probe's weight follow the manifold's bending in each neighbourhood, raising held-out local $R^2$ more where that bending is misaligned with the label. Code, records and notebooks are at \url{https://github.com/alutterb/galaxy-curvature}.
 
 
 \section{Pointwise curvature from a decoder}
 \label{sec:instr}
 
-\paragraph{Data.} 86{,}471 galaxies from the AstroPT galaxy set~\citep{smith2024astropt} with catalogue labels ($r$-band magnitude, photometric redshift, smooth fraction, stellar mass), embedded by a supervised ImageNet-21k ViT-B/16 (``ViT-B'' below) and by four further encoders (Section~\ref{sec:real}); embeddings from the Platonic Universe release~\citep{duraphe2025platonic}. We unit-normalize embeddings (data on $S^{D-1}$; $D=768$ for ViT-B).
+\paragraph{Data.} 86{,}471 galaxies from the AstroPT galaxy set~\citep{smith2024astropt} with catalogue labels ($r$-band magnitude, photometric redshift, smooth fraction, stellar mass), embedded by a supervised ImageNet-21k ViT-B/16 (``ViT-B'' below) and by four further encoders (Appendix~A); embeddings from the Platonic Universe release~\citep{duraphe2025platonic}. We unit-normalize embeddings (data on $S^{D-1}$; $D=768$ for ViT-B).
 
-\paragraph{Instrument.} Let $F:\mathbb{R}^d\to\mathbb{R}^{D}$ be the decoder of a plain auto-encoder (three hidden layers of width 250, SiLU), fit on 80\% of rows; we evaluate curvature on held-out rows. With $J = DF(z)$, metric $g = J^{\top}J$, normal projector $P_N = I - Jg^{-1}J^{\top}$ and second fundamental form $\mathrm{II} = P_N D^2F(z)$, all by automatic differentiation (cf.~\citep{lee2023curvature,acosta2023extrinsic}) at points where $DF$ has full column rank $d$. We differentiate the projected decoder $F/\norm{F}$, whose image lies on the unit sphere, so that $\mathrm{II}$ splits exactly into the sphere's universal radial part and an in-sphere shape part (Eq.~\eqref{eq:split}; Appendix~E).
+\paragraph{Instrument.} Let $F:\mathbb{R}^d\to\mathbb{R}^{D}$ be the decoder of a plain auto-encoder (three hidden layers of width 250, SiLU), fit on 80\% of rows; we evaluate curvature on held-out rows. We compute $J = DF(z)$, metric $g = J^{\top}J$, normal projector $P_N = I - Jg^{-1}J^{\top}$ and second fundamental form $\mathrm{II} = P_N D^2F(z)$, all by automatic differentiation \citep[cf.][]{lee2023curvature,acosta2023extrinsic} at points where $DF$ has full column rank $d$. We differentiate the projected decoder $F/\norm{F}$, whose image lies on the unit sphere, so that $\mathrm{II}$ splits exactly into the sphere's universal radial part and an in-sphere shape part (Eq.~\eqref{eq:split}).
 
-\paragraph{Validation.} On a synthetic in-sphere surface at $D=768$ with closed-form $\mathrm{II}$ (Appendix~E), the decoder's estimate matches the true trace of $\mathrm{II}$ in direction (cosine 0.999), magnitude (ratio 1.00) and rank across points (0.94).
+\paragraph{Validation.} On a synthetic in-sphere surface at $D=768$ with closed-form $\mathrm{II}$ (Appendix~A), the decoder's estimate matches the true in-sphere trace $\Htan$ of $\mathrm{II}$ in direction (cosine 0.999), magnitude (ratio 1.00) and rank across points (0.94); the full tensor $K_S$ has median cosine 0.96 (Appendix~A).
 
-\section{What a linear readout sees on a curved manifold}
+\section{Setup and notation}
+\label{sec:notation}
+
+We assume the manifold hypothesis~\citep{fefferman2016testing}, that the embeddings lie near a smooth low-dimensional manifold. 
+
+\paragraph{Notation.} Symbols used in the rest of the paper:
+\begingroup\setlength{\leftmargini}{1em}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item \emph{Manifold.} $M\subset S^{D-1}\subset\mathbb{R}^D$ is a smooth $d$-dimensional \textbf{manifold} ($d<D$) with \textbf{anchor} $x_0$, orthonormal \textbf{tangent frame} $J$ and \textbf{normal coordinates} $u$ (the chart), so $x(u)=x_0+Ju+\tfrac12\mathrm{II}(u,u)+O(\|u\|^3)$~\citep{lee2018riemannian}, where $\mathrm{II}$ is the normal-valued \textbf{second fundamental form}. On the sphere $\mathrm{II}=\mathrm{II}^S-g\,x$, with in-sphere \textbf{shape part} $\mathrm{II}^S\perp x$ and \textbf{trace} $\Htan$. Numerically $J=DF$, $g=J^\top J$ ($g=I$ in the orthonormal frame) and $u=g^{-1}J^\top(x-x_0)$.
+\item \emph{Probe.} $\hat y=w\cdot x+b_0$ with \textbf{ridge penalty} $\alpha$ ($\alpha=100$ \textbf{pre-registered}, $\alpha^{*}$ \textbf{tuned}); $w=w_T+w_N$ (\textbf{tangent}, \textbf{normal}) and $w_N=w_S+w_{\mathrm{rad}}$, with $w_S\perp x$ and $w_{\mathrm{rad}}=(w\cdot x)\,x$.
+\item \emph{Curvatures.} $H=\operatorname{Hess}_M y$ for a smooth \textbf{target} $y$; $K=\operatorname{Hess}_M\hat y=\langle w_N,\mathrm{II}\rangle$, the \textbf{probe's curvature} (Eq.~\eqref{eq:hess}), which splits as $K=K_S+K_{\mathrm{sph}}$ (Eq.~\eqref{eq:split}) into the \textbf{shape term} $K_S=\langle w_S,\mathrm{II}^S\rangle$, set by how $M$ bends inside the sphere, and the \textbf{sphere term} $K_{\mathrm{sph}}=-(\hat y-b_0)\,g$, which every probe on the sphere carries and which depends only on the prediction; the \textbf{mismatch} $\Delta=H-K$; $R=H-K_{\mathrm{sph}}$, the part of $H$ left for $K_S$ to reproduce: with $K_{\mathrm{sph}}$ fixed, $\Delta=R-K_S$; and the \textbf{gain} $\Gamma=2\langle H,K\rangle_g-\|K\|_g^2=\|H\|_g^2-\|\Delta\|_g^2$, positive when the probe's bending lowers the curvature part of local error.
+\item \emph{Inner product.} $\langle A,B\rangle_g=g^{ia}g^{jb}A_{ij}B_{ab}$ and $\|A\|_g^2=\langle A,A\rangle_g$ for symmetric 2-tensors, the metric's version of the Frobenius inner product.
+\item \emph{Patch and intervention.} On a \textbf{patch} $u\sim N(0,s^2I_d)$, $\bar c$ is the mean of $y-\hat y$ and $\delta=(dy-d\hat y)_J$ the \textbf{slope mismatch}. $\hat y_t=(w_T+w_{\mathrm{rad}})\cdot x+\tfrac t2K_S(u,u)+c$ scales $K_S$ by $t$ and refits $c$; over the neighbours, $q_c$ is the centred $\tfrac12K_S(u_i,u_i)$, $r_0$ the centred \textbf{residual} at $t=0$, and $t^{*}=\langle r_0,q_c\rangle/\|q_c\|^2$.
+\end{itemize}
+\endgroup
+
+\section{Linear probe on a curved manifold}
 \label{sec:theory}
 
-
-\paragraph{Notation.}
-Let $M\subset\mathbb{R}^D$ be a $d$-dimensional
-smooth embedded manifold, $d<D$, with anchor
-$x_0\in M$. Let $J$ be an orthonormal tangent
-frame at $x_0$ and $u$ normal coordinates in
-this frame, so that locally
-$x(u)=x_0+Ju+\tfrac12\mathrm{II}(u,u)
-+O(\|u\|^3)$~\citep{lee2018riemannian}, where $\mathrm{II}$ is the
-normal-valued second fundamental form. In
-the numerical estimates, $J=DF$ is the
-decoder Jacobian, with metric $g=J^\top J$,
-and tangent-projected coordinates are used.
-A probe weight decomposes as $w=w_T+w_N$
-into tangent and normal components. On the
-unit sphere, $\mathrm{II}=\mathrm{II}^S-g\,x$
-separates the in-sphere shape from the
-universal radial bending, and $w_S$ is
-the component of $w_N$ orthogonal to $x$.
-Let $y$ be a smooth target on $M$ and
-$\hat y=w\cdot x+b_0$ a global affine probe.
-Tensor norms and inner products use
-$\langle A,B\rangle_g
-=g^{ia}g^{jb}A_{ij}B_{ab}$.
-
-Three facts follow. First, although the
+With this setup, we know three things. First, although the
 probe is affine in the ambient space, its
 restriction to $M$ is generally nonlinear
 in intrinsic coordinates:
 \begin{equation}
 (d\hat y)_J=J^\top w,\qquad
 \operatorname{Hess}_M\hat y
-=\langle w_N,\mathrm{II}\rangle=:K.
+=\langle w_N,\mathrm{II}\rangle=:K,
 \label{eq:hess}
 \end{equation}
-We call $K$ the probe-facing curvature.
+where $K$ is the probe-facing curvature, a classical identity~\citep{milnor1963morse,chern1957total}.
 Second, on the unit sphere it splits into
 an in-sphere shape term and a radial term:
 \begin{equation}
-K=
-\underbrace{\langle w_S,\mathrm{II}^S
-\rangle}_{K_S}
-+
-\underbrace{[-(\hat y-b_0)g]}_{K_{\mathrm{sph}}}.
+K=K_S+K_{\mathrm{sph}},\qquad K_S=\langle w_S,\mathrm{II}^S\rangle,\qquad K_{\mathrm{sph}}=-(\hat y-b_0)g.
 \label{eq:split}
 \end{equation}
-An ambient affine readout therefore
+Thus, the probe
 inherits intrinsic curvature from the
 geometry of the representation.
 
-Third, consider an isotropic Gaussian
-patch $u\sim N(0,s^2I_d)$ in the
-orthonormal tangent frame. For sufficiently
-smooth embedding and target functions,
-with controlled higher derivatives, let
-$\bar c=\mathbb E_{\mathrm{patch}}[y-\hat y]$
-be the patch-mean residual,
-$\delta=(dy-d\hat y)_J$ the differential
-mismatch, and
-$\Delta=\operatorname{Hess}_M y-K$
-the Hessian mismatch. Then
+Third, on a patch of scale $s$, for sufficiently
+smooth embedding and target functions
+with controlled higher derivatives (Appendix~A),
 \begin{equation}
-\begin{aligned}
-\mathbb E_{\mathrm{patch}}
-[(y-\hat y)^2]
-={}&\bar c^{\,2}
-+s^2\|\delta\|^2\\
-&+\tfrac12s^4\|\Delta\|_g^2
-+O(s^4\|\delta\|)+O(s^6).
-\end{aligned}
+\mathbb E_{\mathrm{patch}}[(y-\hat y)^2]=\bar c^{\,2}+s^2\|\delta\|^2+\tfrac12s^4\|\Delta\|_g^2+O(s^4\|\delta\|)+O(s^6).
 \label{eq:resid}
 \end{equation}
 The Hessian mismatch therefore determines
 the quadratic residual's contribution
-to centered local error under this model.
-Its contribution is smaller than at
-$K=0$ iff
-$2\langle\operatorname{Hess}_M y,K
-\rangle_g>\|K\|_g^2$, so the probe-facing
-curvature must bend toward the target's
-curvature without overshooting it.
-With the sphere term fixed, the
-corresponding condition for the shape
-term is
-$2\langle R,K_S\rangle_g>\|K_S\|_g^2$,
-where
-$R=\operatorname{Hess}_M y-K_{\mathrm{sph}}$.
+to centred local error under this model.
+Relative to the zero-Hessian baseline \(K=0\), the probe reduces the quadratic contribution to local error if and only if $\Gamma>0$. Hence $K$
+must bend toward the target's
+curvature, that is, lie closer to $H$ than $K=0$ does.
+With $K_{\mathrm{sph}}$ fixed, the
+corresponding condition for $K_S$
+is
+$2\langle R,K_S\rangle_g>\|K_S\|_g^2$.
 Section~\ref{sec:real} tests this
 relationship. Since the quadratic
 contribution scales as $s^4$, our
 empirical analysis controls for
-variation in local neighborhood scale.
+variation in local neighbourhood scale.
 
-\section{Probe-facing curvature and local accuracy on galaxies}
+We study the curvature term $\tfrac12 s^4\|\Delta\|_g^2$ because it is the only one that sees the full tensor $K$: $\delta$ is a first-derivative
+mismatch, and the bending reaches $\bar{c}$ only through the trace of $\Delta$. However, it is not the largest: at $\alpha = 100$ the
+label's residual after a local quadratic fit holds $0.69$--$0.79$ of local error, and the constant, linear and
+quadratic parts of the mismatch hold $0.01$--$0.05$, $0.09$--$0.22$ and $0.10$--$0.15$ (Appendix~B).
+
+\section{Experiments}
 \label{sec:real}
 
-We fit a five-fold out-of-fold ridge probe~\citep{alain2017probes} at the pre-registered $\alpha=100$ from embedding to label, score local $R^2$ inside each of 512 anchors' 2{,}048-neighbourhoods, and compute the rank-partial Spearman against local $R^2$ with Freedman--Lane $p$-values~\citep{freedman1983permutation}, controlling for log patch radius, local label variance and count and, stronger, log radius at five scales.
+We fit a five-fold out-of-fold ridge probe~\citep{alain2017probes} at the pre-registered $\alpha=100$ from embedding to label, score local $R^2$ inside each of 512 anchors' 2{,}048-neighbourhoods, and compute each curvature quantity's rank-partial Spearman against local $R^2$ with Freedman--Lane $p$-values~\citep{freedman1983permutation}, controlling for log patch radius, local label variance and count and, stronger, log radius at five scales. We also report the tuned $\alpha^{*}$ (Appendix~A).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_intervention.pdf}
-\caption{Bending toward the label helps, bending away hurts. At each of 512 anchors the readout's in-sphere shape quadratic $\tfrac t2\langle w_S,\mathrm{II}^S\rangle(u,u)$ is scaled by $t$ in a local second-order surrogate at a fixed manifold; lines are the median over anchors of the change in local $R^2$ relative to shape-flat ($t=0$). $t=1$ is the manifold's own bending seen from the readout's normal direction, $t=-1$ its reversal. Blue: the decoder's shape term, one line per run (five encoders at $d=16$, ViT-B also at $d=20$). Grey dashed: a random in-sphere normal direction with matched quadratic amplitude $\norm{q_c}$. Fractions of anchors helped and hurt, and sign tests on anchors whose neighbourhoods overlap by at most 5\%, in Appendix~D.}
+\includegraphics[width=0.8\textwidth]{figures/fig1_intervention.pdf}
+\caption{Keeping the bend the probe inherits from the manifold raises local $R^2$ (blue, $t=1$ above $t=0$); a random bend of the same size lowers it either way (grey). At each of 512 anchors $K_S$ is scaled by $t$ ($\hat y_t$, Section~\ref{sec:notation}) in a local second-order surrogate at a fixed manifold; lines are the median over anchors of the change in local $R^2$ relative to $t=0$. $t=1$ keeps $K_S$, $t=-1$ reverses it. Probe at $\alpha=100$. Blue: the decoder's shape term, one line per run (five encoders at $d=16$, ViT-B also at $d=20$). Grey dashed: a random in-sphere normal direction with matched quadratic amplitude $\norm{q_c}$.}
 \label{fig:main}
 \end{figure}
 
-\paragraph{Galaxies.}
-We estimate $\operatorname{Hess}_M y$ at each
-anchor by fitting a least-squares quadratic
-to the labels of its 2{,}048 neighbours in
-tangent-projected coordinates
-$u=g^{-1}J^\top(x-x_0)$. These decoder-based
-Monge coordinates have vanishing Christoffel
-symbols at the anchor, so the quadratic
-coefficient estimates the covariant Hessian
-in the small-neighbourhood limit. For
-magnitude and redshift, the mismatch
-$\|\Delta\|_g$ is negatively associated with
-local $R^2$ ($-0.30$ to $-0.39$), while
-alignment
-$\cos_g(\operatorname{Hess}_M y,K_S)$
-is positively associated with it
-($+0.24$ to $+0.43$). These relationships
-persist under cross-fitting (Appendix~B).
-Smooth fraction exhibits weaker associations,
-while stellar mass shows no significant
-mismatch or alignment signal in this
-experiment (Table~\ref{tab:real}; decoder
-ablations, Appendix~A). Across five encoders, mismatch remains negatively associated with local accuracy for magnitude and redshift, while alignment is positive and significant for magnitude across all five and redshift across four (Appendix~C).
+\paragraph{Results on galaxies.}
+Across anchors a larger mismatch $\|\Delta\|_g$ goes with lower local $R^2$ for magnitude and redshift, but most of this is noise in the estimate of $H$; once it is removed only redshift keeps the association, and only at $\alpha=100$ (Appendix~B).
+\paragraph{Keeping, removing or correcting the probe's bending.}
+We then ask what the probe's bending does for its local fit. Holding the manifold and $(w_T+w_{\mathrm{rad}})\cdot x$ fixed, we score each anchor's 2{,}048 neighbours with $\hat y_t$ (Section~\ref{sec:notation}). So $t=1$ keeps the $K_S$ the probe inherits from the manifold and $t=0$ removes it.
 
-The shape term closely tracks the magnitude
-of the total probe-facing curvature on
-galaxies (rank correlation $0.96$--$0.99$),
-but its association with local accuracy
-varies across targets. This is consistent
-with Eq.~\eqref{eq:resid}, where the shape
-term's contribution to the quadratic
-mismatch depends on both its magnitude and
-its alignment with the remaining target
-curvature. The sphere term is negatively
-associated with local accuracy for all four
-targets in the main ViT-B experiment,
-although its association is sensitive to
-probe regularization for some targets
-(Appendix~E). Applying the same local
-quadratic regression to the probe predictions
-provides a decoder-independent estimate of
-$K$, with median tensor cosine
-$0.55$--$0.65$ relative to the
-decoder's shape term $K_S$.
+Because $c$ is refit, the local error is a parabola in $t$: $\mathrm{SSE}(t)=\|r_0-t\,q_c\|^2$, minimised at $t^{*}$, and $t=1$ beats $t=0$ exactly when $2\langle r_0,q_c\rangle>\|q_c\|^2$. Across encoders and labels (Figure~\ref{fig:main}), $t=1$ beats $t=0$ at 79--99\% of anchors, while a random in-sphere normal direction of the same amplitude does so at 22--36\%; with the tuned probe the shares are 93--100\% and 5--12\%. With the same weight, the anchor's own bending also beats a distant anchor's bending of the same size at 82--99\% of anchors.
 
-\paragraph{Relation to prior work.}
-The identity in Eq.~\eqref{eq:hess} is
-classical~\citep{milnor1963morse,chern1957total};
-related work derives a curvature-dependent
-normal weight for least-squares regression
-on hypersurfaces~\citep{liu2023linear}
-and documents the effects of curved
-representations on linear
-decoding~\citep{jurewicz2024irrational}.
-Other approaches study manifold
-capacity~\citep{chung2016linear,slatton2026linear},
-representation flattening~\citep{psenka2024flattening},
-curvature regularization~\citep{ma2023curvature},
-latent geometry~\citep{kaufman2023latent},
-local-regression bias~\citep{cheng2013local},
-and geometric indicators of
-generalization~\citep{chou2026diagnosing}.
-Our contribution is to estimate the
-pointwise probe-facing curvature tensor
-on a learned manifold, compare it with
-the target's intrinsic Hessian, and test
-its contribution to local readout accuracy
-through a controlled second-order intervention.
+Removing the bend wins at some anchors, 1--21\% at $\alpha=100$, as often on galaxies the probe never saw, and more often where the bend and the label's curvature disagree. Ranking anchors by the cosine of $R$ and $K_S$ on one half of each neighbourhood and scoring the other half, the most misaligned fifth prefers removal more often than the best aligned fifth, by 0.038 of anchors $[0.010, 0.070]$ at $\alpha^{*}$ (ViT-B; Appendix~B).
 
-\paragraph{Bending toward helps, bending away hurts.}
-To isolate the contribution of probe-facing
-shape curvature, we intervene on the
-in-sphere quadratic term of a local
-second-order surrogate while keeping the
-manifold, tangent readout, and sphere term
-fixed. Each anchor's 2{,}048 neighbours
-are scored by
-$\hat y_t=(w_T+w_{\mathrm{rad}})\cdot x+\tfrac t2K_S(u,u)+c$,
-the probe's tangent and sphere readout on the data
-plus the decoder's shape quadratic, with $c$ refit for each $t$.
-Here $t=1$ retains the estimated shape
-quadratic of the original readout,
-$t=-1$ reverses its sign, and $t=0$
-removes it.
+The median best scale $t^*$ is 1.5 to 3.6 at $\alpha=100$ and near 1 at $\alpha^{*}$ (0.96--1.50). We read $t^*>1$ as shrinkage. The penalty shrinks $w_N$, which alone sets $K$, more than $w_T$~\citep{hoerl1970ridge,little2017multiscale}: at $\alpha=100$, $w_N$ is 5.5 to 6.0 times smaller than at $\alpha^{*}$, $w_T$ only 1.3 to 1.7 (ViT-B). A second test agrees. Adding the decoder's quadratic back to the whole probe, with a coefficient per neighbourhood fitted on other folds, raises held-out local $R^2$ by 0.009 to 0.023 at $\alpha=100$ but at most 0.0025 at $\alpha^{*}$, so the tuned probe has almost nothing left to add along its own bend. 	
 
-Under the isotropic Gaussian quadratic
-model, $t=1$ improves upon $t=0$ iff
-$2\langle R,K_S\rangle_g>\|K_S\|_g^2$.
-On the actual neighbours, let $r_0$ be
-the centred shape-flat residual and
-$q_c$ the centred quadratic contribution
-$\tfrac12K_S(u_i,u_i)$. After refitting
-the intercept, the exact finite-sample
-criterion is
-$2\langle r_0,q_c\rangle>\|q_c\|^2$,
-with optimum
-$t^*=\langle r_0,q_c\rangle/\|q_c\|^2$
-(Appendix~D).
+The tuned probe can still gain from a weight that changes from one neighbourhood to the next. In each neighbourhood we fit a bend correction on half of the neighbours, a small ridge fit that moves the tuned probe's weight along the decoder's 136 bending directions (from $\mathrm{II}^S$; Appendix~C) with the slope held fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. Under half of that gain is curvature, and that part is larger where the probe's bend is less aligned with the label's curvature (rank-partial Spearman $-0.17$ to $-0.28$ for three of four labels). Appendix~C applies the same correction to molecules.
 
-Across five encoders and all four labels
-(Figure~\ref{fig:main}), $t=1$ improves
-local $R^2$ relative to the shape-flat
-surrogate at 79--99\% of anchors, while
-$t=-1$ reduces it at 97--100\%.
-A random in-sphere normal direction with
-matched centred quadratic amplitude shows
-no comparable directional asymmetry and
-is typically harmful under either sign
-($t=1$ improves upon shape-flat at
-22--36\% of anchors; Appendix~D).
+\paragraph{Application to physical sciences.}
+The curvature locates weak spots in a catalogue by neighbourhood; per galaxy it is too noisy to use. For catalogue work we suggest two rules. Tune the ridge penalty. At $\alpha=100$, refitting an affine readout removes 30--32\% of the held-out error, and once the penalty is tuned it removes none (ViT-B; Appendix~B). An over-shrunk probe also shows in its curvature, with $t^*$ well above 1. And remove the noise floor before reading a label's local curvature. We also group anchors by the catalogue values of their 2{,}048 neighbours, averaged: $r$-band magnitude (larger means dimmer galaxies), redshift and smooth fraction. The probe captures up to a tenth more of a label's curvature in neighbourhoods of dimmer and smoother galaxies, and less of redshift's at high redshift. In the third of neighbourhoods with the dimmest galaxies, the labels are noisier and local $R^2$ is up to 0.22 lower (Appendix~B).
 
-Thus, the probe-selected shape quadratic
-is locally error-reducing within the
-second-order surrogate. Under the quadratic
-Gaussian model, this is the signature of
-bending toward the target's remaining
-intrinsic curvature. This within-anchor
-comparison differs from the cross-anchor
-associations in Table~\ref{tab:real}
-and can hold even where the latter show
-no significant signal, as for stellar mass.
-The optimum $t^*$ lies between 1.5 and
-3.6 across runs, indicating that further
-amplification of the shape term reduces
-local surrogate error. 
 
 \section{Discussion}
 
-Our results identify a geometric source of local linear-readout error, the mismatch $\Delta=\operatorname{Hess}_M y-\langle w_N,\mathrm{II}\rangle$ between the target's intrinsic Hessian and the curvature induced by the probe. We estimate this mismatch using a decoder-based second fundamental form, validated on a synthetic surface and showing moderate agreement with a decoder-independent estimate on galaxy embeddings. Across five encoders, mismatch tracks local accuracy for magnitude and redshift, with weaker evidence for smooth fraction. A counterfactual intervention on the local second-order surrogate shows that the probe-selected shape term reduces error at most anchors, while reversing it generally increases error. Manifold curvature can therefore help linear decoding when it bends toward the target's curvature.
+A linear probe on a curved embedding inherits a bend from the manifold, and we have shown that this curvature can help the probe's performance when it aligns with the estimated label curvature and hinder it otherwise. We have also shown that when a probe is trained globally, the manifold fixes the probe's bend in each local neighbourhood, and when the label's curvature differs from that bend, it contributes to the probe's local error. 
 
-The mismatch can be estimated from labelled neighbours without knowing an object's target value, providing a local diagnostic of predictions that may warrant further scrutiny. It is not yet a calibrated per-object uncertainty estimate. For stellar mass, mismatch does not consistently track local accuracy despite the beneficial shape contribution, showing that a locally useful geometric effect need not explain variation in overall readout accuracy.
+These findings lead to three particular use cases: ensure the ridge penalty is tuned, as a strong penalty shrinks the probe's bend most and keeps it from matching the label's curvature; read accuracy by neighbourhood rather than globally, since the probe fits neighbourhoods of dim galaxies worst; and where a decoder is available, refine the probe's estimates locally with the bend correction.
 
 \emph{Limitations.}
-We study one galaxy sample, four targets and five encoders. The label Hessian is estimated from finite neighbourhoods; its norm is reliably ranked (split-half $\rho=0.91$--$0.94$), but its direction is only moderately recovered (tensor cosine $0.19$--$0.35$). The synthetic surface does not independently corroborate the alignment association because its target has insufficient intrinsic curvature. The intervention modifies a local surrogate, not the encoder or manifold. Mismatch and alignment were specified after the pre-registered mean-curvature analysis (Appendix~E) and are our primary hypotheses; the intervention and the other analyses are exploratory. Overlapping neighbourhoods introduce anchor dependence that may affect permutation-test validity.
+We study one galaxy sample, four targets and five encoders. The label Hessian is estimated from finite neighbourhoods; its norm is reliably ranked (split-half $\rho=0.91$--$0.94$ on ViT-B), but half of what is ranked is the noise floor (Appendix~B), and the floor alone holds the cosine between two half-patch fits to $0.19$--$0.35$. The synthetic surface does not independently corroborate the alignment association of Table~\ref{tab:xenc} because its target has insufficient intrinsic curvature. The intervention modifies a local surrogate, not the encoder or manifold; on the actual patches its local $R^2$ at $t=1$ is within a median 0.035--0.093 of the probe's at $\alpha=100$ and 0.10--0.28 at $\alpha^{*}$. Mismatch and alignment were specified after the pre-registered mean-curvature analysis; the intervention and the other analyses are exploratory, except the pre-registered linear-floor test of Appendix~B. Overlapping neighbourhoods introduce anchor dependence that may affect permutation-test validity. We relate curvature to galaxy types only by neighbourhood (Appendix~B); per-anchor residual curvature cannot rank single objects (split-half $\rho\approx0.33$).
 
+% Reviewer response page (camera-ready extra page), written by the owner; skeleton in response.tex.
+\input{response}
 \bibliographystyle{unsrtnat}
 {\small
 \bibliography{references}
 }
 
 \appendix
+% Owner's Overleaf note for the former intervention appendix, answered by the Neighbourhoods paragraph of Appendix A:
+% TODO: Add distance metric for choosing neighbors
+\section*{Appendix A: association results on ViT-B and across encoders}
+\label{app:assoc}
+\paragraph{Neighbourhoods and the label Hessian.} We draw the 512 anchors from the rows the decoder never saw; each anchor's $k=2{,}048$ neighbours are its nearest among all 86{,}471 galaxies by Euclidean distance between unit-normalized embeddings, that is, by cosine similarity. We estimate $H=\operatorname{Hess}_M y$ at each anchor by fitting a least-squares quadratic to the neighbours' labels in the tangent-projected coordinates $u=g^{-1}J^\top(x-x_0)$, whose Christoffel symbols vanish at the anchor, so the quadratic coefficient estimates the covariant Hessian in the small-neighbourhood limit.
+
+\paragraph{Validation on a known surface.} At $D=768$ the in-sphere surface $G(z) = Q\,\mathrm{normalize}([\phi(z);\allowbreak\,0.8\,h(z);\allowbreak\,0\ldots])$ ($\phi$ inverse stereographic $\mathbb{R}^{16}\to S^{16}$, $h$ four Gaussian bumps, $Q$ a rotation) has closed-form curvature. The decoder's in-sphere trace $\Htan$ of $\mathrm{II}$ gives rank 0.94 against the true $\norm{\Htan}$, direction cosine 0.999 and magnitude ratio 1.00. With six labels of known Hessian on the same surface ($d=16$, $n=86{,}471$), the median tensor cosine of the decoder's $K_S$ with the truth is 0.963--0.965 without noise and 0.67--0.84 with isotropic off-surface noise whose size is a quarter of the median patch radius. Mean curvature, the scalar usually reported, keeps only the trace of $\mathrm{II}$ and fails accordingly, since its association with readout accuracy changes sign with the sampling on the known surface and with the latent dimension on galaxies.
+
+% Hand-edited 2026-11-15 (cp-appendix-condense): the APPENDIX and HESSFLOOR blocks below no longer match appendix_gen.py or
+% hess_floor_table_gen.py, and the ABLATION markers are gone; do not rerun either generator until it emits this layout.
 % BEGIN APPENDIX AUTOGEN
-\section*{Appendix A: decoder ablations}
-Table~\ref{tab:ablate} repeats the four quantities of Tables~\ref{tab:real} and~\ref{tab:meancurv} at $d=16$ under the multi-scale density control for two further decoder initialisation seeds and for a decoder of width $400^3$ instead of $250^3$ (all fits reach variance explained 0.952). Every significant sign of the main table is retained.
-\begin{table}[h]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llcccc}
-\toprule
-label & quantity & seed 0 & seed 1 & seed 2 & $400^3$ \\
-\midrule
-mag\_r & shape & $+0.12$ & $+0.05^{*}$ & $+0.12$ & $+0.05^{*}$ \\
- & sphere & $-0.26$ & $-0.26$ & $-0.27$ & $-0.26$ \\
- & mismatch & $-0.30$ & $-0.29$ & $-0.28$ & $-0.28$ \\
- & alignment & $+0.35$ & $+0.31$ & $+0.37$ & $+0.41$ \\
-\addlinespace[2pt]
-photo\_z & shape & $-0.06^{*}$ & $-0.09^{*}$ & $-0.09$ & $-0.06^{*}$ \\
- & sphere & $-0.33$ & $-0.35$ & $-0.34$ & $-0.35$ \\
- & mismatch & $-0.39$ & $-0.36$ & $-0.34$ & $-0.33$ \\
- & alignment & $+0.26$ & $+0.24$ & $+0.25$ & $+0.25$ \\
-\addlinespace[2pt]
-smooth\_fraction & shape & $+0.07^{*}$ & $+0.20$ & $+0.15$ & $+0.10$ \\
- & sphere & $-0.13$ & $-0.15$ & $-0.14$ & $-0.11$ \\
- & mismatch & $-0.09^{*}$ & $-0.04^{*}$ & $-0.08^{*}$ & $-0.05^{*}$ \\
- & alignment & $+0.19$ & $+0.14$ & $+0.09$ & $+0.10$ \\
-\addlinespace[2pt]
-stellar\_mass & shape & $+0.00^{*}$ & $-0.06^{*}$ & $+0.05^{*}$ & $+0.09$ \\
- & sphere & $-0.35$ & $-0.35$ & $-0.35$ & $-0.35$ \\
- & mismatch & $+0.00^{*}$ & $+0.07^{*}$ & $+0.04^{*}$ & $+0.07^{*}$ \\
- & alignment & $+0.01^{*}$ & $-0.02^{*}$ & $+0.03^{*}$ & $-0.02^{*}$ \\
-\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\caption{Decoder ablations, $d=16$, 512 anchors, multi-scale density control. $^{*}$ not significant at 0.05.}
-\label{tab:ablate}
-\end{table}
-\section*{Appendix B: sensitivity of the mismatch and sphere columns}
-Cross-fitting: each 2{,}048-patch is split at random into halves; $\operatorname{Hess}_M y$ is fitted on one half and local $R^2$ scored on the other (both directions shown), so the Hessian estimate and the outcome share no rows. The split-half cosine between the two Hessian estimates is the reliability of the estimate. Weak ridge: the probe refit at $\alpha=1$ instead of 100 (global out-of-sample $R^2$ rises by 0.14 to 0.16), which substantially reduces the shrinkage of extreme predictions; the sphere term is recomputed from that probe.
-\begin{table}[h]
-\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llcccccc}
-\toprule
- & & \multicolumn{2}{c}{mismatch, cross-fit} & \multicolumn{2}{c}{alignment, cross-fit} & Hess.\ split cos & sphere, $\alpha=1$ \\
-label & $d$ & fit A/score B & fit B/score A & fit A/score B & fit B/score A & p50 & (main: $\alpha=100$) \\
-\midrule
-mag\_r & 16 & $-0.38$ & $-0.34$ & $+0.33$ & $+0.31$ & +0.35 & $-0.21$ ($-0.26$) \\
-mag\_r & 20 & $-0.43$ & $-0.40$ & $+0.39$ & $+0.37$ & +0.24 & $-0.22$ ($-0.26$) \\
-photo\_z & 16 & $-0.42$ & $-0.36$ & $+0.23$ & $+0.20$ & +0.32 & $+0.05^{*}$ ($-0.33$) \\
-photo\_z & 20 & $-0.42$ & $-0.42$ & $+0.22$ & $+0.22$ & +0.20 & $+0.03^{*}$ ($-0.36$) \\
-smooth\_fraction & 16 & $-0.10$ & $-0.17$ & $+0.17$ & $+0.19$ & +0.33 & $-0.12$ ($-0.13$) \\
-smooth\_fraction & 20 & $-0.15$ & $-0.21$ & $+0.05^{*}$ & $+0.03^{*}$ & +0.23 & $-0.13$ ($-0.15$) \\
-stellar\_mass & 16 & $+0.01^{*}$ & $-0.04^{*}$ & $-0.03^{*}$ & $+0.06^{*}$ & +0.31 & $-0.02^{*}$ ($-0.35$) \\
-stellar\_mass & 20 & $-0.06^{*}$ & $-0.07^{*}$ & $+0.01^{*}$ & $-0.00^{*}$ & +0.19 & $-0.02^{*}$ ($-0.35$) \\
-\bottomrule
-\end{tabular}
-\caption{Cross-fitted mismatch and alignment partials (multi-scale control), split-half reliability of the label Hessian, and the sphere-term partial under a weak-ridge probe.}
-\label{tab:sens}
-\end{table}
-
-\section*{Appendix C: Main and cross-encoder results}
-
-\paragraph{Main results.}
-Table~\ref{tab:real} reports the associations
-between geometric mismatch, alignment and local
-readout accuracy for ViT-B at $d=16$ and $d=20$.
-Results use 512 anchors, $k=2{,}048$ neighbours
-and the multi-scale density control.
-
-\begin{table}[h]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{lcccc}
-\toprule
- & \multicolumn{2}{c}{mismatch $\norm{\Delta}_g$}
- & \multicolumn{2}{c}{alignment $\cos_g(\operatorname{Hess}_M y, K_S)$} \\
-label & $d{=}16$ & $d{=}20$ & $d{=}16$ & $d{=}20$ \\
-\midrule
-mag\_r & $-0.30$ & $-0.35$ & $+0.35$ & $+0.43$ \\
-photo\_z & $-0.39$ & $-0.39$ & $+0.26$ & $+0.24$ \\
-smooth\_fraction & $-0.09^{*}$ & $-0.17$ & $+0.19$ & $+0.07^{*}$ \\
-stellar\_mass & $+0.00^{*}$ & $-0.05^{*}$ & $+0.01^{*}$ & $+0.02^{*}$ \\
-\bottomrule
-\end{tabular}
-\caption{ViT-B: rank-partial Spearman correlations
-with local $R^2$ under the multi-scale density
-control. $^{*}$ Not significant at 0.05.
-Shape, sphere and mean-curvature results
-are reported in Appendix~E.}
-\label{tab:real}
-\end{table}
-
-\paragraph{Across encoders.}
-We repeat the geometric diagnostic at $d=16$
-on the same 86{,}471 galaxies using four further
-encoders from the Platonic Universe release:
+\paragraph{Penalties and encoders.}
+Tables~\ref{tab:xenc} and~\ref{tab:floor} give the probe at the pre-registered
+$\alpha=100$ and at the tuned $\alpha^{*}$, chosen
+per encoder and label by nested five-fold
+cross-validation (one-standard-error rule) before
+any geometry was computed at it; $\alpha^{*}$ is 0.1 or 0.32 in every cell.
+Table~\ref{tab:xenc} holds the ViT-B analysis at $d=16$
+and repeats it with four further encoders from the Platonic Universe release:
 DINOv3 ViT-B/16, CLIP ViT-B, ConvNeXt-B and
 ViT-L (widths 768, 512, 1{,}024 and 1{,}024;
-all unit-normalized).
-A decoder of the same architecture and training
-protocol is fitted per encoder (seed 0;
-variance explained 0.966, 0.985, 0.965 and
-0.968, respectively). All analyses use
-512 anchors, $k=2{,}048$ and the multi-scale
-density control.
-
-For magnitude and redshift, mismatch is
+all unit-normalized), each with a decoder of the same architecture and training
+protocol (seed 0).
+For magnitude and redshift the mismatch is
 negatively associated with local $R^2$
-across all five encoders ($-0.29$ to $-0.60$;
-cross-fitted $-0.28$ to $-0.62$).
-Alignment is positive and significant for
-magnitude across all five ($+0.13$ to $+0.53$)
-and for redshift across four.
-Shape-term associations vary by encoder and
-target, while smooth fraction shows less
-consistent mismatch and alignment signals.
-For stellar mass, alignment is nonsignificant
-across encoders and mismatch significant in
-only one main comparison. Thus, the
-cross-anchor mismatch association varies by
-target, even where the shape term improves
-the local surrogate.
-
-Table~\ref{tab:xenc} reports the full
-cross-encoder results, including global
-out-of-sample probe $R^2$ in the first row
-for each label. Table~\ref{tab:xencx}
-reports cross-fitted mismatch and alignment
-associations and split-half reliability of
-the estimated label Hessian.
+in all five encoders at both penalties; most of this association is the label-Hessian noise floor (Appendix~B).
 
 \begin{table}[h]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llccccc}
+\scriptsize
+\setlength{\tabcolsep}{1.3pt}
+\begin{tabular}{ll*{10}{c}@{\hspace{5pt}}cc}
 \toprule
-label & quantity & ViT-B & DINOv3 & CLIP-B & ConvNeXt-B & ViT-L \\
+ & & \multicolumn{2}{c}{ViT-B} & \multicolumn{2}{c}{DINOv3} & \multicolumn{2}{c}{CLIP-B} & \multicolumn{2}{c}{ConvNeXt-B} & \multicolumn{2}{c}{ViT-L} & \multicolumn{2}{c}{$^{\dagger}$ count} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+label & quantity & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ \\
 \midrule
-mag\_r & global $R^2$ & 0.52 & 0.57 & 0.50 & 0.52 & 0.52 \\
- & shape & $+0.12$ & $-0.11$ & $+0.16$ & $+0.16$ & $-0.21$ \\
- & sphere & $-0.26$ & $-0.23$ & $-0.40$ & $-0.24$ & $-0.08^{*}$ \\
- & mismatch & $-0.30$ & $-0.58$ & $-0.29$ & $-0.33$ & $-0.45$ \\
- & alignment & $+0.35$ & $+0.53$ & $+0.32$ & $+0.21$ & $+0.13$ \\
+mag\_r & mismatch & $-0.30^{\dagger}$ & $-0.24$ & $-0.58^{\dagger}$ & $-0.58^{\dagger}$ & $-0.29$ & $-0.34^{\dagger}$ & $-0.33$ & $-0.16$ & $-0.45^{\dagger}$ & $-0.49^{\dagger}$ & 3/0 & 3/0 \\
+ & alignment & $+0.35$ & $+0.34$ & $+0.53$ & $+0.54$ & $+0.32$ & $+0.53$ & $+0.21$ & $+0.31$ & $+0.13$ & $+0.33$ & & \\
+ & sphere & $-0.26$ & $-0.23$ & $-0.23$ & $-0.31$ & $-0.40$ & $-0.26$ & $-0.24$ & $-0.34$ & $-0.08^{*}$ & $+0.17$ & & \\
 \addlinespace[2pt]
-photo\_z & global $R^2$ & 0.51 & 0.56 & 0.49 & 0.49 & 0.51 \\
- & shape & $-0.06^{*}$ & $-0.05^{*}$ & $-0.17$ & $+0.29$ & $-0.16$ \\
- & sphere & $-0.33$ & $-0.21$ & $-0.29$ & $-0.46$ & $-0.44$ \\
- & mismatch & $-0.39$ & $-0.60$ & $-0.42$ & $-0.46$ & $-0.44$ \\
- & alignment & $+0.26$ & $+0.33$ & $+0.06^{*}$ & $+0.22$ & $+0.14$ \\
+photo\_z & mismatch & $-0.39^{\dagger}$ & $-0.45^{\dagger}$ & $-0.60^{\dagger}$ & $-0.62^{\dagger}$ & $-0.42^{\dagger}$ & $-0.41^{\dagger}$ & $-0.46^{\dagger}$ & $-0.34$ & $-0.44^{\dagger}$ & $-0.49^{\dagger}$ & 5/0 & 4/0 \\
+ & alignment & $+0.26$ & $+0.25$ & $+0.33$ & $+0.39$ & $+0.06^{*}$ & $+0.09$ & $+0.22$ & $+0.50$ & $+0.14$ & $+0.41$ & & \\
+ & sphere & $-0.33$ & $+0.04^{*}$ & $-0.21$ & $+0.01^{*}$ & $-0.29$ & $+0.21$ & $-0.46$ & $+0.03^{*}$ & $-0.44$ & $+0.12$ & & \\
 \addlinespace[2pt]
-smooth\_fraction & global $R^2$ & 0.53 & 0.59 & 0.49 & 0.56 & 0.55 \\
- & shape & $+0.07^{*}$ & $-0.08^{*}$ & $+0.20$ & $+0.24$ & $+0.06^{*}$ \\
- & sphere & $-0.13$ & $-0.06^{*}$ & $+0.05^{*}$ & $-0.15$ & $-0.11$ \\
- & mismatch & $-0.09^{*}$ & $-0.29$ & $-0.24$ & $-0.19$ & $+0.01^{*}$ \\
- & alignment & $+0.19$ & $-0.02^{*}$ & $+0.24$ & $+0.04^{*}$ & $+0.14$ \\
+smooth\_fraction & mismatch & $-0.09^{*}$ & $-0.13$ & $-0.29$ & $-0.38^{\dagger}$ & $-0.24$ & $-0.34$ & $-0.19$ & $-0.11$ & $+0.01^{*}$ & $-0.20$ & 0/0 & 1/0 \\
+ & alignment & $+0.19$ & $+0.27$ & $-0.02^{*}$ & $+0.22$ & $+0.24$ & $+0.27$ & $+0.04^{*}$ & $+0.26$ & $+0.14$ & $+0.38$ & & \\
+ & sphere & $-0.13$ & $-0.10$ & $-0.06^{*}$ & $-0.22$ & $+0.05^{*}$ & $-0.24$ & $-0.15$ & $-0.19$ & $-0.11$ & $-0.03^{*}$ & & \\
 \addlinespace[2pt]
-stellar\_mass & global $R^2$ & 0.48 & 0.54 & 0.50 & 0.49 & 0.49 \\
- & shape & $+0.00^{*}$ & $-0.15$ & $-0.10$ & $-0.11$ & $-0.13$ \\
- & sphere & $-0.35$ & $-0.26$ & $-0.38$ & $-0.40$ & $-0.38$ \\
- & mismatch & $+0.00^{*}$ & $+0.04^{*}$ & $-0.12$ & $-0.03^{*}$ & $-0.02^{*}$ \\
- & alignment & $+0.01^{*}$ & $-0.05^{*}$ & $-0.01^{*}$ & $+0.07^{*}$ & $-0.03^{*}$ \\
-\addlinespace[2pt]
+stellar\_mass & mismatch & $+0.00^{*}$ & $+0.03^{*}$ & $+0.04^{*}$ & $-0.09$ & $-0.12$ & $-0.03^{*}$ & $-0.03^{*}$ & $-0.12$ & $-0.02^{*}$ & $-0.19$ & 0/0 & 0/0 \\
+ & alignment & $+0.01^{*}$ & $+0.12$ & $-0.05^{*}$ & $+0.07^{*}$ & $-0.01^{*}$ & $-0.06^{*}$ & $+0.07^{*}$ & $+0.33$ & $-0.03^{*}$ & $+0.14$ & & \\
+ & sphere & $-0.35$ & $-0.01^{*}$ & $-0.26$ & $-0.11$ & $-0.38$ & $+0.06^{*}$ & $-0.40$ & $+0.02^{*}$ & $-0.38$ & $-0.04^{*}$ & & \\
 \bottomrule
 \end{tabular}
-\caption{Cross-encoder results at $d=16$:
-global probe $R^2$ and rank-partial Spearman
-correlations with local $R^2$ under the
-multi-scale density control.
-$^{*}$ Not significant at 0.05.}
+\caption{Across encoders, $d=16$, 512 anchors: rank-partial Spearman correlation with local $R^2$, under the
+multi-scale density control, of the mismatch $\norm{\Delta}_g$, the alignment $\langle H,K_S\rangle_g/(\norm{H}_g\norm{K_S}_g)$ and the size $\norm{K_{\mathrm{sph}}}_g=\sqrt d\,|\hat y-b_0|$ of the sphere term. Each column pair gives the probe at the pre-registered $\alpha=100$, then at the tuned $\alpha^{*}$.
+$^{*}$ Not significant at 0.05. $^{\dagger}$ For the mismatch, the 95\% percentile interval of a cluster bootstrap excludes zero (the anchors cut into 32 blocks by average-linkage clustering on neighbourhood overlap, 2{,}000 resamples). The last pair counts the encoders whose mismatch partial is negative ($-$), and positive ($+$), with $^{\dagger}$. Before any $\alpha^{*}$ mismatch was computed we fixed the bar for a claim at three negatives of five.}
 \label{tab:xenc}
-\end{table}
-
-\begin{table}[h]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{llccccc}
-\toprule
- & & \multicolumn{2}{c}{mismatch, cross-fit}
- & \multicolumn{2}{c}{alignment, cross-fit}
- & Hess.\ split cos \\
-encoder & label & fit A/score B & fit B/score A
-& fit A/score B & fit B/score A & p50 \\
-\midrule
-\addlinespace[2pt]
-DINOv3 & mag\_r & $-0.60$ & $-0.62$ & $+0.50$ & $+0.50$ & +0.35 \\
- & photo\_z & $-0.56$ & $-0.59$ & $+0.28$ & $+0.27$ & +0.24 \\
- & smooth\_fraction & $-0.32$ & $-0.29$ & $-0.03^{*}$ & $-0.02^{*}$ & +0.31 \\
- & stellar\_mass & $+0.03^{*}$ & $+0.02^{*}$ & $-0.03^{*}$ & $-0.07^{*}$ & +0.22 \\
-\addlinespace[2pt]
-CLIP-B & mag\_r & $-0.28$ & $-0.35$ & $+0.28$ & $+0.29$ & +0.31 \\
- & photo\_z & $-0.41$ & $-0.40$ & $+0.08^{*}$ & $+0.06^{*}$ & +0.25 \\
- & smooth\_fraction & $-0.22$ & $-0.24$ & $+0.15$ & $+0.20$ & +0.28 \\
- & stellar\_mass & $-0.14$ & $-0.13$ & $-0.04^{*}$ & $+0.01^{*}$ & +0.19 \\
-\addlinespace[2pt]
-ConvNeXt-B & mag\_r & $-0.36$ & $-0.34$ & $+0.19$ & $+0.21$ & +0.29 \\
- & photo\_z & $-0.46$ & $-0.45$ & $+0.18$ & $+0.19$ & +0.30 \\
- & smooth\_fraction & $-0.15$ & $-0.19$ & $-0.02^{*}$ & $+0.03^{*}$ & +0.32 \\
- & stellar\_mass & $-0.05^{*}$ & $-0.01^{*}$ & $+0.14$ & $-0.03^{*}$ & +0.29 \\
-\addlinespace[2pt]
-ViT-L & mag\_r & $-0.46$ & $-0.49$ & $+0.09^{*}$ & $+0.15$ & +0.30 \\
- & photo\_z & $-0.44$ & $-0.42$ & $+0.09^{*}$ & $+0.13$ & +0.24 \\
- & smooth\_fraction & $-0.03^{*}$ & $-0.04^{*}$ & $+0.11$ & $+0.07^{*}$ & +0.30 \\
- & stellar\_mass & $-0.06^{*}$ & $+0.01^{*}$ & $-0.04^{*}$ & $-0.03^{*}$ & +0.21 \\
-\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\caption{Cross-fitted mismatch and alignment
-partials under the multi-scale density
-control, with median split-half tensor
-cosine for the estimated label Hessian.
-$^{*}$ Not significant at 0.05.}
-\label{tab:xencx}
-\end{table}
-\section*{Appendix D: intervening on the readout's normal component}
-The partials of Table~\ref{tab:real} compare anchors with one another and cannot say whether reversing the probe-facing shape term hurts relative to removing it, since no anchor is flat. Here we score a counterfactual local second-order surrogate of the readout at a fixed manifold. At each anchor the fitted ridge weight is split into tangent, radial and in-sphere normal parts $w = w_T + w_{\mathrm{rad}} + w_S$; we score the anchor's 2{,}048 neighbours by the data-side tangent-plus-sphere readout $(w_T + w_{\mathrm{rad}})\cdot x$ plus $t\,q$ with the local intercept refit, where $q = \tfrac12\langle w_S,\mathrm{II}^S\rangle(u,u)$ is the decoder's in-sphere second-order term in the anchor's chart coordinates: $t=1$ is the manifold's bending as seen in the readout's normal direction, $t=-1$ its sign reversal, $t=0$ shape-flat (the sphere term $-(w\!\cdot\!\hat x)g$ is kept in the base). Because the intercept is refit for every $t$, the local sum of squares is exactly $\mathrm{SSE}(t) = \norm{r_0 - t\,q_c}^2$ with $r_0$ the centred residual of the shape-flat predictor and $q_c = q - \bar q\mathbf 1$ the centred quadratic on the anchor's neighbours; hence $t^{*} = \langle r_0,q_c\rangle/\norm{q_c}^2$ and $t=1$ beats shape-flat iff $2\langle r_0,q_c\rangle > \norm{q_c}^2$. This is the finite-sample counterpart of the tensor-level condition $2\langle R,K_S\rangle_g > \norm{K_S}_g^2$ of Section~\ref{sec:theory}, not the same quantity: the tensor version needs the estimated label Hessian, the empirical one does not. Columns: fraction of anchors where $t=1$ beats shape-flat (help) and where $t=-1$ is worse than shape-flat (hurt), the median change in local $R^2$ at $t=\pm1$, the median $t^{*}$; then the same for a random in-sphere normal direction $v$ whose quadratic is rescaled to the same centred amplitude on the actual neighbours, $\norm{q_{v,c}} = \norm{q_c}$ (matching $\norm{v}$ to $\norm{w_S}$ instead leaves the contracted tensor at a fraction of the fitted one, since $\mathrm{II}^S$ spans at most $d(d+1)/2$ of the $\sim 750$ normal directions; matching $\norm{\langle v,\mathrm{II}^S\rangle}_g$ gives the same picture, help $22$--$37\%$ and hurt $62$--$81\%$). The anchors' neighbourhoods overlap (each point lies in about twelve of them), so the fractions are not counts of independent trials; a maximal set of anchors whose pairwise overlap is at most 5\% of $k$ has 19--21 members per run, on which $t=1$ beats shape-flat at 81--100\% (one-sided sign test $p \le 4\times 10^{-3}$ in every cell) and $t=-1$ is worse at 95--100\% ($p \le 3\times 10^{-5}$).
-\begin{table}[h]
-\centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccccc|cccc}
-\toprule
- & & \multicolumn{5}{c|}{decoder in-sphere shape term} & \multicolumn{4}{c}{random orientation, matched $\norm{q_c}$} \\
-run & label & help & hurt & $\Delta R^2(+1)$ & $\Delta R^2(-1)$ & $t^{*}$ & help & hurt & $\Delta R^2(+1)$ & $\Delta R^2(-1)$ \\
-\midrule
-ViT-B, $d=16$ & mag\_r & 0.97 & 1.00 & $+0.030$ & $-0.051$ & 2.3 & 0.26 & 0.80 & $-0.009$ & $-0.009$ \\
- & photo\_z & 0.99 & 0.99 & $+0.028$ & $-0.038$ & 3.0 & 0.33 & 0.68 & $-0.005$ & $-0.006$ \\
- & smooth\_fraction & 0.90 & 1.00 & $+0.021$ & $-0.040$ & 1.7 & 0.24 & 0.78 & $-0.008$ & $-0.010$ \\
- & stellar\_mass & 0.96 & 0.99 & $+0.026$ & $-0.040$ & 2.6 & 0.29 & 0.70 & $-0.006$ & $-0.006$ \\
-\addlinespace[2pt]
-ViT-B, $d=20$ & mag\_r & 0.99 & 1.00 & $+0.031$ & $-0.049$ & 2.6 & 0.24 & 0.78 & $-0.007$ & $-0.008$ \\
- & photo\_z & 0.99 & 1.00 & $+0.029$ & $-0.038$ & 3.6 & 0.36 & 0.71 & $-0.004$ & $-0.005$ \\
- & smooth\_fraction & 0.90 & 1.00 & $+0.020$ & $-0.035$ & 1.9 & 0.22 & 0.77 & $-0.007$ & $-0.008$ \\
- & stellar\_mass & 0.97 & 1.00 & $+0.027$ & $-0.038$ & 3.1 & 0.32 & 0.72 & $-0.005$ & $-0.005$ \\
-\addlinespace[2pt]
-DINOv3, $d=16$ & mag\_r & 0.92 & 0.99 & $+0.018$ & $-0.031$ & 2.0 & 0.29 & 0.71 & $-0.007$ & $-0.006$ \\
- & photo\_z & 0.96 & 0.99 & $+0.020$ & $-0.030$ & 2.6 & 0.29 & 0.71 & $-0.006$ & $-0.004$ \\
- & smooth\_fraction & 0.93 & 1.00 & $+0.024$ & $-0.055$ & 1.5 & 0.22 & 0.78 & $-0.014$ & $-0.013$ \\
- & stellar\_mass & 0.95 & 1.00 & $+0.016$ & $-0.028$ & 2.1 & 0.26 & 0.74 & $-0.005$ & $-0.005$ \\
-\addlinespace[2pt]
-CLIP-B, $d=16$ & mag\_r & 0.95 & 0.99 & $+0.018$ & $-0.031$ & 2.2 & 0.30 & 0.68 & $-0.006$ & $-0.005$ \\
- & photo\_z & 0.99 & 1.00 & $+0.019$ & $-0.026$ & 3.4 & 0.36 & 0.64 & $-0.003$ & $-0.003$ \\
- & smooth\_fraction & 0.92 & 0.99 & $+0.014$ & $-0.027$ & 1.7 & 0.25 & 0.69 & $-0.006$ & $-0.005$ \\
- & stellar\_mass & 0.97 & 1.00 & $+0.020$ & $-0.028$ & 2.8 & 0.35 & 0.68 & $-0.004$ & $-0.005$ \\
-\addlinespace[2pt]
-ConvNeXt-B, $d=16$ & mag\_r & 0.92 & 1.00 & $+0.018$ & $-0.031$ & 2.0 & 0.26 & 0.73 & $-0.007$ & $-0.007$ \\
- & photo\_z & 0.99 & 1.00 & $+0.018$ & $-0.026$ & 2.9 & 0.28 & 0.64 & $-0.004$ & $-0.003$ \\
- & smooth\_fraction & 0.88 & 0.98 & $+0.016$ & $-0.036$ & 1.6 & 0.23 & 0.75 & $-0.009$ & $-0.008$ \\
- & stellar\_mass & 0.99 & 1.00 & $+0.022$ & $-0.032$ & 3.1 & 0.29 & 0.65 & $-0.005$ & $-0.003$ \\
-\addlinespace[2pt]
-ViT-L, $d=16$ & mag\_r & 0.96 & 0.99 & $+0.022$ & $-0.034$ & 2.6 & 0.32 & 0.74 & $-0.005$ & $-0.006$ \\
- & photo\_z & 0.97 & 0.99 & $+0.018$ & $-0.025$ & 3.2 & 0.34 & 0.67 & $-0.004$ & $-0.003$ \\
- & smooth\_fraction & 0.79 & 0.97 & $+0.013$ & $-0.029$ & 1.6 & 0.25 & 0.77 & $-0.006$ & $-0.008$ \\
- & stellar\_mass & 0.98 & 1.00 & $+0.022$ & $-0.032$ & 2.9 & 0.30 & 0.67 & $-0.004$ & $-0.004$ \\
-\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\caption{Counterfactual scaling of the in-sphere shape term in a local second-order surrogate of the readout, 512 anchors per run. The manifold's bending as seen in the readout's normal direction helps at a large majority of anchors, its sign reversal hurts at nearly every anchor, a random orientation of the same centred quadratic amplitude shows no such asymmetry and is typically harmful under either sign; $t^{*}>1$ throughout, consistent with the globally ridge-regularized probe under-using a locally beneficial term.}
-\label{tab:cf}
 \end{table}
 % END APPENDIX AUTOGEN
 
-% Appendix E is hand-written (not generated); numbers are the same record-verified values that stood in the main text until 2026-09-18.
-\section*{Appendix E: the shape and sphere terms, and mean curvature}
-\label{app:meancurv}
-The mean-curvature vector of the decoder surface is $H = \operatorname{tr}_g \mathrm{II}$ (unnormalized trace; some authors divide by $d$). Alongside Eq.~\eqref{eq:hess}, $\Delta_M (w\!\cdot\! x) = \langle w, H\rangle$; the Laplacian of a linear readout sees only the trace of $\mathrm{II}$ and its Hessian the whole tensor, so $\norm{H}$ need not track $\langle w_N,\mathrm{II}\rangle$. On the unit sphere the Euclidean mean-curvature vector of every $d$-submanifold has the universal radial component $-d\,\hat x$, which says nothing about shape; differentiating the projected decoder $F/\norm{F}$ splits $H = -d\,\hat x + \Htan$ exactly (radial part $-d$ to $10^{-14}$), and $\Htan$ is the non-radial mean-curvature component used below.
+\paragraph{Weak ridge.} The plain associations do not need an underfitting probe: at $\alpha=1$ (ViT-B; global $R^2$ up from 0.51 to 0.66) magnitude and redshift keep sign and significance (mismatch $-0.25$ to $-0.50$, alignment $+0.26$ to $+0.47$), and the tuned $\alpha^{*}$ agrees (Table~\ref{tab:xenc}).
 
-\emph{Validation surface.} At $D=768$ the in-sphere surface $G(z) = Q\,\mathrm{normalize}([\phi(z);\,0.8\,h(z);\,0\ldots])$ ($\phi$ inverse stereographic $\mathbb{R}^{16}\to S^{16}$, $h$ four Gaussian bumps, $Q$ a rotation) has closed-form curvature; the decoder's $\Htan$ gives rank 0.94 against the true $\norm{\Htan}$, direction cosine 0.999, magnitude ratio 1.00. Resampling this surface with weight $\norm{\Htan}^\gamma$ (Figure~\ref{fig:meancurv}a) moves the density-controlled $\norm{\Htan}$ partial against local $R^2$ from $-0.29$ to $+0.26$, while $\norm{\langle w_N,\mathrm{II}\rangle}_g$ holds at $-0.74$ to $-0.80$, dominated by the sphere term of Eq.~\eqref{eq:split}; the mismatch partial reproduces there, the alignment partial has no stable sign.
+\paragraph{Derivation of Eq.~\eqref{eq:resid}.} In the orthonormal frame ($g=I$ at $x_0$) write the residual $e=y-\hat y$ along $M$ as $e(u)=e_0+\delta^\top u+\tfrac12u^\top\Delta u+\rho(u)$. The quadratic coefficient is $\Delta$ because normal coordinates have vanishing Christoffel symbols at $x_0$ and $\operatorname{Hess}_M\hat y=K$ (Eq.~\eqref{eq:hess}); the controlled higher derivatives give $\rho(u)=O(\norm{u}^3)$. Exactly, $\mathbb E[e^2]=\bar c^{\,2}+\operatorname{Var}(e)$. For $u\sim N(0,s^2I_d)$ the linear and quadratic parts are uncorrelated (odd moments vanish), $\operatorname{Var}(\delta^\top u)=s^2\norm{\delta}^2$ and $\operatorname{Var}(\tfrac12u^\top\Delta u)=\tfrac12s^4\norm{\Delta}^2$. The covariance of the linear part with the cubic part of $\rho$ is $O(s^4\norm{\delta})$, and every other term is $O(s^6)$, which gives Eq.~\eqref{eq:resid}.
 
-\emph{Shape and sphere terms on galaxies.} Table~\ref{tab:meancurv} gives the density-controlled partials of the two terms of Eq.~\eqref{eq:split} against local $R^2$ (Figure~\ref{fig:meancurv}b). The shape term dominates the probe-facing Hessian on galaxies (rank $0.96$--$0.99$ with $\norm{K}_g$) and is label-signed, positive for magnitude and smooth fraction, null to weakly negative for redshift and null for stellar mass. The sphere term is negative on every label and both $d$ ($-0.13$ to $-0.36$) under the $\alpha=100$ probe; with a weak-ridge probe ($\alpha=1$, Appendix~B) it stays negative for magnitude and smooth fraction ($-0.21$, $-0.12$) and vanishes for redshift and stellar mass, so part of it is ridge shrinkage of extreme predictions rather than geometry.
+\section*{Appendix B: the label-Hessian noise floor (additional analyses)}
+\label{app:floor}
+Since $\Delta$ is the Hessian of the residual $y-\hat y$, some association with local accuracy is expected by construction (Eq.~\eqref{eq:resid}), but much of it is fitting noise. The probe's $K$ barely enters it: over the 40 encoder, label and penalty cells at $d=16$, the partials of $\norm{\Delta}_g$ and of the label-Hessian norm $\norm{\hat H}_g$ differ by a median 0.016 and correlate at 0.988.
 
-\clearpage
+\paragraph{The floor.}
+The label Hessian $\hat H$ is a least-squares quadratic on $n$ noisy labels. Conditional on the neighbours, let the label noise $\varepsilon$ have mean zero and diagonal covariance $\Sigma$, and let $A$ be the $n\times p$ local quadratic design, $C=(A^{\top}A)^{-1}$ with quadratic block $C_{hh}$, $W$ the Gram matrix of $\norm{\cdot}_g$ on quadratic coefficients and $\bar H$ the noise-free Hessian. The fitted quadratic coefficients are $\hat h=\bar h+[CA^{\top}\varepsilon]_h$, so $\mathbb E\hat H=\bar H$ but
+\begin{equation}
+\mathbb E\norm{\hat H}_g^2=\norm{\bar H}_g^2+\operatorname{tr}(WV),\qquad V=[CA^{\top}\Sigma AC]_{hh}
+\label{eq:floor}
+\end{equation}
+($\sigma^2\operatorname{tr}(WC_{hh})$ for homoscedastic noise). For $K$ fixed given the neighbours, $\norm{\hat H-K}_g^2$ carries the same term and $\langle\hat H,K\rangle_g$ has none, so the gain $\Gamma=2\langle\hat H,K\rangle_g-\norm{K}_g^2$ is floor-free. The upward bias of a squared estimate and its removal by products across independent halves are standard~\citep{hall1987integrated,walther2016reliability}. We estimate the floor from the single fit's residuals with the HC2 sandwich estimator of~\citet{mackinnon1985some}, or cancel it with the cross-fit product $\langle\hat H_A,\hat H_B\rangle_g$ of fits on two random halves of the patch. The same noise lowers local accuracy. With $P_A$ the projector onto the columns of $A$, $\hat\sigma_q^2=\norm{(I-P_A)y}^2/n$ and $\mathrm{lv}$ the patch variance of $y$, any probe quadratic in the chart on the patch has $1-R^2\ge\hat\sigma_q^2/\mathrm{lv}$, with equality iff it equals the label's local quadratic fit, since $y-\hat y=(I-P_A)y+(P_Ay-\hat y)$ with the two parts orthogonal. Noisier labels thus raise $\norm{\hat H}$ and $\norm{\hat H-K}$ and lower $R^2$ before any geometry enters.
 
-\emph{Mean curvature on galaxies.} The $\norm{\Htan}$ partial changes sign with the latent dimension for magnitude and is null for stellar mass. Across the five encoders of Appendix~C the quadratic-chart mean-bending trace has density-controlled associations with the magnitude probe's local $R^2$ of both signs ($-0.24$ to $+0.27$), as Eq.~\eqref{eq:hess} allows. Mean curvature, the scalar usually reported, keeps only the trace of $\mathrm{II}$ and fails accordingly, since its association with readout accuracy changes sign with the sampling on the known surface and with the latent dimension and the encoder on galaxies.
+\paragraph{On galaxies.}
+The cross-fit product puts the floor at 45--66\% of $\norm{\hat H}_g^2$ (the median over anchors of $1-\langle\hat H_A,\hat H_B\rangle_g/\norm{\hat H}_g^2$; median 0.51 over the 20 encoder-label cells), and the HC2 correction agrees with it (median ratio 0.95--1.04). $\hat\sigma_q^2$ is negatively associated with local $R^2$, interval excluding zero, in 40 of 40 cells, and the bound holds at 98--100\% of anchors at $\alpha=100$, where the probe is locally quadratic to within 1--4\% of its error (not at $\alpha^{*}$). With the floor removed (Table~\ref{tab:floor}), magnitude keeps its association in no encoder, and redshift keeps it in three of five at $\alpha=100$ and in at most two at $\alpha^{*}$. The cross-fit mismatch $\langle\hat H_A-K,\hat H_B-K\rangle_g$ reads the same way: magnitude zero of five at both probes, redshift four of five at $\alpha=100$ and two at $\alpha^{*}$. These nulls are the floor cancelling, not a loss of power, since the half-patch norm's partial is more negative than the full patch's in 38 of 40 cells. Both estimators count what the chart quadratic does not fit as floor.
+
+Splitting the probe's local error exactly, $\norm{y-\hat y}^2=\norm{(I-P_A)y}^2+\norm{(I-P_A)\hat y}^2-2\langle(I-P_A)y,(I-P_A)\hat y\rangle+\norm{P_A(y-\hat y)}^2$, with the last term split by the constant, linear and quadratic blocks of $A$, gives at $\alpha=100$ median shares of 0.69--0.79 for the label's residual after its local quadratic, 0.01--0.04 for the probe's off-quadratic part, $-0.14$ to $-0.04$ for their cross term, and 0.01--0.05, 0.09--0.22 and 0.10--0.15 for the constant, linear and quadratic parts of the mismatch; the last is an upper bound, because the fitted label quadratic carries noise. Floor-free, $K$ captures a median 0.11 ($\alpha=100$) and 0.28 ($\alpha^{*}$) of the corrected $\norm{\hat H}_g^2$; we call this ratio, $\Gamma/(\norm{\hat H}_g^2-\widehat{\mathrm{floor}})$, the capture. It cannot reach 1 here, because it sets the decoder's $K$ against a Hessian fitted from data.
+
+% BEGIN HESSFLOOR AUTOGEN
 \begin{table}[h]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccccc}
+\centering\scriptsize\setlength{\tabcolsep}{1.3pt}
+\begin{tabular}{ll*{10}{c}@{\hspace{5pt}}cc}
 \toprule
- & \multicolumn{2}{c}{shape $\norm{\langle w_S,\mathrm{II}^S\rangle}$} & \multicolumn{2}{c}{sphere $\sqrt d\,|\hat y-b_0|$} & \multicolumn{2}{c}{$\norm{\Htan}$} \\
-label & $d{=}16$ & $d{=}20$ & 16 & 20 & 16 & 20 \\
+ & & \multicolumn{2}{c}{ViT-B} & \multicolumn{2}{c}{DINOv3} & \multicolumn{2}{c}{CLIP-B} & \multicolumn{2}{c}{ConvNeXt-B} & \multicolumn{2}{c}{ViT-L} & \multicolumn{2}{c}{$^{\dagger}$ count} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+label & quantity & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ & 100 & $\alpha^{*}$ \\
 \midrule
-mag\_r & $+0.12$ & $+0.19$ & $-0.26$ & $-0.26$ & $+0.25$ & $-0.17$ \\
-photo\_z & $-0.06^{*}$ & $-0.12$ & $-0.33$ & $-0.36$ & $+0.28$ & $+0.13$ \\
-smooth\_fraction & $+0.07^{*}$ & $+0.16$ & $-0.13$ & $-0.15$ & $+0.21$ & $+0.15$ \\
-stellar\_mass & $+0.00^{*}$ & $+0.03^{*}$ & $-0.35$ & $-0.35$ & $-0.02^{*}$ & $-0.00^{*}$ \\
+mag\_r & $\norm{H}^2{-}\mathrm{floor}$ & $+0.06^{*}$ & $+0.16^{\dagger}$ & $-0.05^{*}$ & $+0.02^{*}$ & $-0.07^{*}$ & $+0.14$ & $-0.08^{*}$ & $+0.14$ & $-0.08^{*}$ & $+0.01^{*}$ & 0/0 & 0/1 \\
+ & $\langle H_A,H_B\rangle$ & $+0.09$ & $+0.17^{\dagger}$ & $-0.06^{*}$ & $+0.02^{*}$ & $-0.05^{*}$ & $+0.13^{\dagger}$ & $-0.00^{*}$ & $+0.15^{\dagger}$ & $-0.08^{*}$ & $+0.01^{*}$ & 0/0 & 0/3 \\
+ & split cos & \multicolumn{2}{c}{$+0.35$} & \multicolumn{2}{c}{$+0.35$} & \multicolumn{2}{c}{$+0.31$} & \multicolumn{2}{c}{$+0.29$} & \multicolumn{2}{c}{$+0.30$} & & \\
+\addlinespace[2pt]
+photo\_z & $\norm{H}^2{-}\mathrm{floor}$ & $-0.22$ & $-0.24$ & $-0.35^{\dagger}$ & $-0.36^{\dagger}$ & $-0.20^{\dagger}$ & $-0.16$ & $-0.29^{\dagger}$ & $-0.12$ & $-0.09$ & $-0.02^{*}$ & 3/0 & 1/0 \\
+ & $\langle H_A,H_B\rangle$ & $-0.22^{\dagger}$ & $-0.26^{\dagger}$ & $-0.27^{\dagger}$ & $-0.27^{\dagger}$ & $-0.14$ & $-0.13$ & $-0.27^{\dagger}$ & $-0.12$ & $-0.06^{*}$ & $+0.02^{*}$ & 3/0 & 2/0 \\
+ & split cos & \multicolumn{2}{c}{$+0.32$} & \multicolumn{2}{c}{$+0.24$} & \multicolumn{2}{c}{$+0.25$} & \multicolumn{2}{c}{$+0.30$} & \multicolumn{2}{c}{$+0.24$} & & \\
+\addlinespace[2pt]
+smooth\_fraction & $\norm{H}^2{-}\mathrm{floor}$ & $+0.14$ & $+0.22$ & $-0.16$ & $-0.13$ & $-0.11$ & $-0.05^{*}$ & $-0.14$ & $+0.06^{*}$ & $+0.26$ & $+0.36$ & 0/0 & 0/0 \\
+ & $\langle H_A,H_B\rangle$ & $+0.11$ & $+0.20$ & $-0.13$ & $-0.09^{*}$ & $-0.06^{*}$ & $-0.02^{*}$ & $-0.13$ & $+0.04^{*}$ & $+0.21$ & $+0.28$ & 0/0 & 0/0 \\
+ & split cos & \multicolumn{2}{c}{$+0.33$} & \multicolumn{2}{c}{$+0.31$} & \multicolumn{2}{c}{$+0.28$} & \multicolumn{2}{c}{$+0.32$} & \multicolumn{2}{c}{$+0.30$} & & \\
+\addlinespace[2pt]
+stellar\_mass & $\norm{H}^2{-}\mathrm{floor}$ & $+0.13$ & $+0.25^{\dagger}$ & $-0.00^{*}$ & $-0.03^{*}$ & $-0.05^{*}$ & $+0.09$ & $+0.03^{*}$ & $+0.08^{*}$ & $+0.05^{*}$ & $+0.02^{*}$ & 0/0 & 0/1 \\
+ & $\langle H_A,H_B\rangle$ & $+0.14^{\dagger}$ & $+0.22^{\dagger}$ & $+0.04^{*}$ & $+0.01^{*}$ & $-0.02^{*}$ & $+0.11^{\dagger}$ & $-0.01^{*}$ & $+0.08^{*}$ & $+0.08^{*}$ & $+0.04^{*}$ & 0/1 & 0/2 \\
+ & split cos & \multicolumn{2}{c}{$+0.31$} & \multicolumn{2}{c}{$+0.22$} & \multicolumn{2}{c}{$+0.19$} & \multicolumn{2}{c}{$+0.29$} & \multicolumn{2}{c}{$+0.21$} & & \\
 \bottomrule
 \end{tabular}
-\caption{Galaxies, 512 anchors, $k=2{,}048$, multi-scale density control: rank-partial Spearman against local $R^2$ of the shape term, the sphere term and the scalar $\norm{\Htan}$. $^{*}$ not significant at 0.05.}
-\label{tab:meancurv}
+\caption{Association with local $R^2$ once the noise floor is removed, $d=16$, 512 anchors, multi-scale density control: rank-partial Spearman of the label-Hessian norm less its HC2 floor, $\norm{H}_g^2-\widehat{\mathrm{floor}}$, and of the cross-fit product $\langle H_A,H_B\rangle_g$ of the two half-patch fits. Split cos is the median cosine between $H_A$ and $H_B$; it does not depend on the probe. Column pairs, marks, counts and the bar as in Table~\ref{tab:xenc}.}
+\label{tab:floor}
 \end{table}
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/figF_mean_curvature.pdf}
-\caption{(a) Known surface, linear label, exact geometry: three-control partial vs local $R^2$ as the density--curvature coupling is set by construction ($\gamma$ from $-1$ to $1$). (b) Galaxies, 512 anchors, $k=2{,}048$, multi-scale control: the decoder's $\norm{\Htan}$ (filled squares), shape term (open circles), sphere term (open triangles).}
-\label{fig:meancurv}
-\end{figure}
+% END HESSFLOOR AUTOGEN
+
+\paragraph{The linear floor on ViT-B.}
+On ViT-B at $d=16$ we split the held-out error of each probe into what refitting an affine readout removes, what a flexible residual readout (near-OLS plus a kernel ridge fitted to its residual) removes beyond it, and the rest. Refitting removes 0.303--0.323 of the error of the $\alpha=100$ probe and $-0.000$ to $+0.001$ of the error of a probe tuned by leave-one-out cross-validation ($\alpha=0.1$ or $0.001$ by label, not the nested $\alpha^{*}$ of Appendix~A). The flexible readout removes a further 0.124--0.179 of the tuned probe's error, an estimate of the linear floor, not a bound. A pre-registered test asked whether the probe's curvature predicts where that floor is largest: over a rank model on local label variance, log patch radius, count and density, the whitened $\norm{K}_g$ of the best affine readout adds $\Delta\rho=-0.011$ $[-0.032,+0.011]$ for magnitude (no added value) and $-0.002$ $[-0.078,+0.025]$ for redshift (inconclusive); the intervals run from the 1.25th to the 98.75th percentile of a 32-block bootstrap.
+
+\paragraph{Misalignment, held out.} On ViT-B we measure on one half of each neighbourhood the cosine between $R$ and $K_S$, with the noise floor of $\|R\|_g^2$ removed, and ask on the other half whether $t=0$ wins. Among the fifth of anchors with the lowest cosine, removal wins more often than among the fifth with the highest: by $+0.066$ at $\alpha=100$ (interval $-0.001$ to $+0.122$) and $+0.038$ at $\alpha^{*}$ ($+0.010$ to $+0.070$), pooled over labels; for magnitude by $+0.070$ and $+0.100$ (at $\alpha^{*}$ the only label whose interval excludes zero). A random bend of the same size shows no such contrast ($-0.025$ and $-0.005$).
+
+\paragraph{Neighbourhood types.} For each ViT-B anchor we average the catalogue's magnitude, redshift and smooth fraction over its neighbours and compare the top and bottom thirds of anchors, post hoc. The neighbourhoods are mixed, so the thirds differ little: the cuts sit at 18.16 and 18.37 in magnitude, 0.180 and 0.206 in redshift, and 0.724 and 0.786 in smooth fraction. The probe captures more of magnitude's curvature in fainter neighbourhoods ($+0.104$ at $\alpha=100$), more of magnitude's, smooth fraction's and stellar mass's in smoother ones ($+0.067$ to $+0.098$ at $\alpha=100$), and less of redshift's at high redshift ($-0.036$ at $\alpha=100$, $-0.057$ at $\alpha^{*}$). Fainter and higher-redshift neighbourhoods are also noisier, and with 24 comparisons per quantity one or two intervals could exclude zero by chance. The probe fits faint neighbourhoods worst. In the faintest third its local $R^2$ is lower than in the brightest third by 0.13 for magnitude, 0.14 for redshift and 0.22 for smooth fraction at $\alpha=100$, and by 0.07, 0.10 and 0.22 at $\alpha^{*}$ (every interval excludes zero except magnitude's at $\alpha^{*}$); stellar mass does not follow ($+0.04$ and $+0.00$). The labels are noisier there relative to their spread: the residual share $\hat\sigma_q^2/\mathrm{lv}$, read in the 16 leading principal components of each neighbour cloud, without the decoder, is higher by 0.19, 0.11 and 0.18, and by the bound that alone lowers local $R^2$ at $\alpha=100$. The bending strength $\norm{\mathrm{II}^S}$, the norm of the in-sphere second fundamental form at the anchor, needs no label. It does not change with the neighbourhood's magnitude or redshift (rank correlation $-0.03$ and $-0.06$ across anchors) and is larger in smoother neighbourhoods ($+0.30$, interval $+0.05$ to $+0.51$).
+
+\section*{Appendix C: the bend correction on molecular embeddings}
+\label{app:qm9}
+We repeated the bend correction of Section~\ref{sec:real} on QM9~\citep{ramakrishnan2014qm9}: 130{,}744 molecules embedded by MoLFormer-XL~\citep{ross2022molformer}, with four quantum-chemistry labels (the HOMO--LUMO gap, the dipole moment $\mu$, the isotropic polarisability and the heat capacity $c_v$). The setup matches ViT-B: a seed-0 decoder at $d=16$, 512 anchors with 2{,}048 neighbours each, and the probe at its tuned penalty. In each neighbourhood we refit the probe's curvature on one half of the neighbours and score it on the other half. Table~\ref{tab:qm9} sets the two datasets side by side.
+
+\paragraph{The bend correction.} At $d=16$ a quadratic shape in the chart has 136 independent components, and the decoder's $\mathrm{II}^S$ at the anchor sends each to a direction in the embedding. We take its 136 singular directions $n_k$: moving the probe's weight along $n_k$ bends the probe in the $k$th shape, and a neighbour's coordinate along it is $n_k\cdot(x-x_0)$. On one half of the neighbours we fit a ridge correction to the tuned probe's residual on these 136 coordinates, after removing the part of them that is constant or linear in the chart, so the correction changes the probe's curvature and not its slope. Its penalty is chosen by leave-one-out on that half, with no correction as one choice, and we score the corrected probe on the other half. The corrected probe stays linear in the embedding, with a weight that changes from one neighbourhood to the next.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & QM9, MoLFormer-XL & galaxies, ViT-B \\
+\midrule
+curved share of a neighbourhood's held-out variance & 0.12--0.15 & 0.06--0.08 \\
+curvature the tuned probe leaves unread (read low) & 0.025--0.080 & 0.006--0.016 \\
+gain of a free quadratic in the chart & 0.023--0.041 & 0.0015--0.0039 \\
+gain of the bend correction & 0.044--0.049 & 0.0059--0.0095 \\
+\bottomrule
+\end{tabular}
+\caption{The bend correction of Section~\ref{sec:real} on two datasets, tuned probe, $d=16$, 512 anchors. Shares and gains are in held-out local $R^2$; each range runs over the four labels.}
+\label{tab:qm9}
+\end{table}
+
+The bend correction removes 18 to 22\% of the tuned probe's local error for the gap, the polarisability and $c_v$, and 8\% for $\mu$, whose probe fits least well (local $R^2$ 0.35, against 0.74 to 0.80 for the others). The tuned probe reads about the same share of each label's curvature on both datasets: 0.40 to 0.69 here, 0.58 to 0.64 on ViT-B. This share is the regression coefficient of the probe's fitted chart Hessian on the label's, both fitted from the data on two halves of each neighbourhood, multiplied across the halves and pooled over anchors. So it does not carry the decoder-to-data gap of the ratio in Appendix~B. The molecular labels have about twice as much curvature to read, and the part the probe misses is three to five times larger, and a refit on half a neighbourhood recovers more of it (0.56 to 0.99 of the unread curvature here, against 0.26 to 0.33 on ViT-B). Our estimator reads these unread amounts low on both datasets. For each label's own linear fit, which the probe reproduces, it reports $-0.11$ to $-0.15$ of the curvature unread here and $-0.21$ to $-0.26$ on ViT-B, where the truth is near 0. So the unread row of Table~\ref{tab:qm9} and the ratios built on it are rough. The gains are differences between two fits and do not carry this bias.
+
+Two limits apply. The bend correction ran on one encoder and one decoder. And here the decoder misses some structure. Held out, a free quadratic in the chart explains 0.19 to 0.36 of each normal coordinate, while the decoder's own bending explains 0.005 to 0.16; on ViT-B the decoder explained more than the free quadratic. So part of the molecular gain may come from how the decoder fits at $d=16$, above the encoder's estimated intrinsic dimension of 11. The bend correction's gain is also about half curvature (0.020 to 0.029) and half structure off the chart (0.019 to 0.026), and its curved part reaches 0.70 to 0.88 of what the free quadratic recovers, where on ViT-B it matched it. On ViT-B the curved part is 0.0022 to 0.0039 of the 0.0059 to 0.0095, and the rest is structure off the chart.
+
+\paragraph{Prior work.} Letting a linear readout's weight change from one neighbourhood to the next, as the bend correction of Section~\ref{sec:real} does, is a varying-coefficient model~\citep{hastie1993varying}. The SDSS DR12 photometric redshifts are fitted this way, linearly on each galaxy's neighbours in colour space~\citep{beck2016photometric}. On Earth-observation embeddings, linear probes fitted locally point in other directions than a global one~\citep{rahman2026alphaearth}. We measure what such a local change is worth held out.
+
 \end{document}
