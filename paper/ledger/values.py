@@ -15,10 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GROUPS = ("settings", "section2", "intervention", "noise_floor", "review", "additive", "bend", "qm9",
           "linear_floor", "limitations", "tables", "linear_floor_test")
-FAST_STAND_IN = {"linear_floor_test": "linear_floor"}
+FAST_STAND_IN = {"linear_floor_test": "linear_floor"}  # the stand-in's module also holds the slow computation
 
 
 def values(group):
+    if group in FAST_STAND_IN:
+        return getattr(importlib.import_module(f"g_{FAST_STAND_IN[group]}"), "slow_values")()
     return importlib.import_module(f"g_{group}").values()
 
 

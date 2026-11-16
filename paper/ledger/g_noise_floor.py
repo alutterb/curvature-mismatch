@@ -58,10 +58,16 @@ def values():
                      str(_count(c[k], lab, lambda r: r["xfit"]["partials"]["xfit_mismatch_sq"]))),
                     (f"nf.count.plain.{lab}.{k}",
                      str(_count(c[k], lab, lambda r: r["plain_partials"]["hess_mismatch_dec"])))]
+    for key, get in (("hc2", lambda r: r["floor"]["partials"]["hess_sq_hc2"]),
+                     ("xfit_mismatch", lambda r: r["xfit"]["partials"]["xfit_mismatch_sq"])):
+        out.append((f"nf.count.{key}.mag_r", f"{_count(c['100'], 'mag_r', get)} at alpha = 100, "
+                                            f"{_count(c['star'], 'mag_r', get)} at alpha*"))
+    out.append(("nf.count.xfit_mismatch.photo_z.100.k",
+                _count(c["100"], "photo_z", lambda r: r["xfit"]["partials"]["xfit_mismatch_sq"]).split()[0]))
     half = sum(r["half"]["partials"]["half_hess_mean"]["partial"] < r["plain_partials"]["hess_label"]["partial"]
                for r in allc)
     out.append(("nf.half_more_negative", f"{half} of {len(allc)}"))
-    plain_neg = {lab: sum(r["plain_partials"]["hess_mismatch_dec"]["partial"] < 0 for k in c
-                          for (_, lab_), r in c[k].items() if lab_ == lab) for lab in LABELS}
-    out.append(("nf.plain_negative", "; ".join(f"{lab} {n} of 10" for lab, n in plain_neg.items())))
+    plain = {lab: [r["plain_partials"]["hess_mismatch_dec"]["partial"] < 0 for k in c
+                   for (_, lab_), r in c[k].items() if lab_ == lab] for lab in LABELS}
+    out.append(("nf.plain_negative", "; ".join(f"{lab} {sum(v)} of {len(v)}" for lab, v in plain.items())))
     return out

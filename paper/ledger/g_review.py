@@ -6,7 +6,13 @@ the held-out misalignment test (owner_test), the shrinkage of w_N and w_T (part4
 neighbourhood type (physics). `neighbourhood_thirds.py` gives where the probe fits worst, at full precision.
 """
 from _lib import CE, LABELS, load_module, num, rng
+import inspect
+import re
+
+from curvyprobes.experiments.review_checks_summary import NEIGHBOURHOOD as MEANS
+from curvyprobes.experiments.review_checks_summary import PENALTIES as PENS
 from curvyprobes.experiments.review_checks_summary import build
+from curvyprobes.experiments.review_checks_summary import summary as summary_fn
 
 RC = CE / "review-checks"
 
@@ -17,8 +23,6 @@ def _ci(s, signed=True):
 
 
 def _pcs():
-    import re
-
     src = (CE / "hess-denoise" / "localchart" / "vitb_localchart.py").read_text()
     return f"{re.search(r'^d = (\d+);', src, re.M).group(1)} leading principal components of each neighbour cloud"
 
@@ -45,15 +49,18 @@ def values():
             ("rv.shrink.tangent", rng(f["tan_ratio_p50"] for f in dec))]
     ph = d["physics"]
     cap = lambda var, pen, lab: ph[var][pen][lab]["capture"]["top_minus_bottom"]  # noqa: E731
-    n_cmp = sum(1 for v in ("mag_r", "photo_z", "smooth_fraction") for p in ("fixed", "tuned") for lab in LABELS)
+    n_cmp = len(LABELS) * len(MEANS) * len(PENS)
+    lo, hi = (float(q) for q in re.search(r"percentile\(v\[1:\], \[([0-9., ]+)\]", inspect.getsource(summary_fn)).group(1).split(","))
+    width = hi - lo
     out += [("rv.type.faint.mag_r.100", f"{cap('mag_r', 'fixed', 'mag_r')['value']:+.6f}"),
             ("rv.type.smooth.100", rng(cap("smooth_fraction", "fixed", lab)["value"]
                                        for lab in ("mag_r", "smooth_fraction", "stellar_mass"))),
             ("rv.type.highz.photo_z", ", ".join(f"{cap('photo_z', p, 'photo_z')['value']:+.6f}" for p in ("fixed", "tuned"))),
-            ("rv.type.comparisons", f"{n_cmp} per quantity (4 labels x 3 neighbourhood means x 2 "
+            ("rv.type.comparisons", f"{n_cmp} per quantity ({len(LABELS)} labels x {len(MEANS)} neighbourhood means x "
+                                    f"{len(PENS)} "
                                     f"penalties); intervals excluding zero {ph['intervals_excluding_zero_of_24']}"),
-            ("rv.type.chance", f"{n_cmp * 0.05:g} of {n_cmp} intervals expected to exclude zero by chance at the 5% "
-                               "level (95% intervals)"),
+            ("rv.type.chance", f"{n_cmp * (1 - width / 100):g} of {n_cmp} intervals expected to exclude zero by chance "
+                               f"({width:g}% intervals)"),
             ("rv.type.up_to", num(max(abs(cap(v, p, lab)["value"]) for v in ("mag_r", "photo_z", "smooth_fraction")
                                       for p in ("fixed", "tuned") for lab in LABELS)))]
     nt = load_module(RC / "neighbourhood_thirds.py", "neighbourhood_thirds").compute(digits=6)

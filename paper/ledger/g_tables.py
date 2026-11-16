@@ -15,6 +15,7 @@ import tempfile
 from pathlib import Path
 
 from _lib import ALPHA_STAR, CE, PAPER, RECORDS, jsonl, rng
+from common import sig
 
 BLOCKS = {"xenc": ("appendix_gen.py", "APPENDIX"), "floor": ("hess_floor_table_gen.py", "HESSFLOOR")}
 
@@ -58,8 +59,8 @@ def values():
             ("weak.r2.100", rng(r["global_oof_r2"] for r in a100)), ("weak.r2.1", rng(r["global_oof_r2"] for r in a1)),
             ("weak.mismatch", rng(ms(r, "hess_mismatch_dec")["partial"] for r in a1)),
             ("weak.alignment", rng(ms(r, "align_cos_tan")["partial"] for r in a1)),
-            ("weak.significant", f"{sum(ms(r, c)['p'] <= 0.05 for r in a1 for c in ('hess_mismatch_dec', 'align_cos_tan'))}"
-                                 f" of {2 * len(a1)} partials at p <= 0.05")]
+            ("weak.significant", f"{sum(sig(ms(r, c)) for r in a1 for c in ('hess_mismatch_dec', 'align_cos_tan'))}"
+                                 f" of {2 * len(a1)} partials significant (common.sig)")]
     out.append(("tab.sphere", _sphere()))
     return out
 
@@ -74,8 +75,8 @@ def _sphere():
         for star in (False, True):
             rs = [r for _, stem in ENCODERS for r in jsonl(split_path(stem, star))
                   if r.get("row") == "result" and r.get("label") == lab and r.get("d") == 16]
-            n[star] = sum(sig(r["columns"]["pf_rad"]["multiscale"]) for r in rs)
-        out.append(f"{lab} {n[False]} of 5 at alpha = 100, {n[True]} at alpha*")
+            n[star] = (sum(sig(r["columns"]["pf_rad"]["multiscale"]) for r in rs), len(rs))
+        out.append(f"{lab} {n[False][0]} of {n[False][1]} at alpha = 100, {n[True][0]} of {n[True][1]} at alpha*")
     return "; ".join(out)
 
 

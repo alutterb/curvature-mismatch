@@ -11,6 +11,7 @@ import alpha_star_table_gen as ast_gen
 import common
 from curvyprobes.config import prereg_stats as ps
 from curvyprobes.config.schema import MULTISCALE_KS
+from curvyprobes.experiments.real_r1_inputs import QM9_LABELS
 from curvyprobes.experiments import review_robustness as rr
 from paper_numbers import RUNS
 
@@ -26,7 +27,7 @@ def values():
                      if r.get("row") == "result"})
     folds = {len(r["fold_alphas"]) for enc in ENCS for r in jsonl(ALPHA_STAR / f"12_alpha_select_{enc}.jsonl")
              if r.get("row") == "result"}
-    d = 16
+    (d,) = {v for enc in ENCS[1:] for v in _env(RECORDS / f"09_physics_probe_facing_split_{enc}.jsonl")["d_values"]}
     import pandas as pd
 
     qm9 = pd.read_parquet(REPO / "curvature-experiment" / "data" / "qm9" / "qm9_molecules.parquet")
@@ -34,7 +35,7 @@ def values():
         ("set.n_galaxies", str(sorted({e["n"] for e in envs.values()} | {split["n"]}))),
         ("set.encoders", f"{len(ENCS)}: {', '.join(ENCS)}"),
         ("set.encoders.further", f"{len(ENCS) - 1} besides vit_base: {', '.join(ENCS[1:])}"),
-        ("set.fig_runs", f"{len(RUNS)} runs, 1 line per run: {len(ENCS)} encoders at d = 16, vit_base also at d = 20"),
+        ("set.fig_runs", _fig_runs()),
         ("set.labels", f"{len(LABELS)}: {', '.join(LABELS)}"),
         ("set.widths", ", ".join(f"{enc} {envs[enc]['in_dim']}" for enc in ENCS)),
         ("set.decoder", f"{len(ps.AE_HIDDEN)} hidden layers {ps.AE_HIDDEN}, activation {ps.AE_ACTIVATION}, "
@@ -59,9 +60,6 @@ def values():
     ]
 
 
-QM9_LABELS = ("gap", "mu", "alpha", "cv")
-
-
 def _qm9_run():
     """Seed, d, anchors and neighbours of the QM9 bend correction, from its record's environment row."""
     e = _env(CE / "qm9-local-probes" / "records" / "local_probes_molformer_xl_d16.jsonl")
@@ -77,8 +75,18 @@ def _scope():
             "QM9": CE / "qm9-local-probes" / "records" / "local_probes_molformer_xl_d16.jsonl"}
     encs = {k: sorted({r["encoder"] for r in jsonl(p) if r.get("encoder")}) for k, p in runs.items()}
     decs = [line.split()[1] for line in (REPO / "curvature-experiment" / "decoders" / "SHA256SUMS").read_text().splitlines()]
-    return "; ".join(f"{k}: {len(e)} encoder ({', '.join(e)})" for k, e in encs.items()) + \
-        f"; {len(decs)} decoders, 1 per dataset: {', '.join(decs)}"
+    per = {k: [x for x in decs if ("molformer" in x) == (k == "QM9")] for k in runs}  # the QM9 decoder carries its encoder
+    return "; ".join(f"{k}: {len(encs[k])} encoder ({', '.join(encs[k])}), {len(per[k])} decoder ({', '.join(per[k])})"
+                     for k in runs)
+
+
+def _fig_runs():
+    """Figure 1's runs (paper_numbers.RUNS, one line each), grouped by the d in each run's name."""
+    by_d = {}
+    for run in RUNS:
+        enc, d = re.fullmatch(r"(.+)_d(\d+)", run).groups()
+        by_d.setdefault(int(d), []).append(enc)
+    return f"{len(RUNS)} runs: " + "; ".join(f"{len(e)} encoders at d = {d} ({', '.join(e)})" for d, e in sorted(by_d.items()))
 
 
 def _literal(func, pattern):

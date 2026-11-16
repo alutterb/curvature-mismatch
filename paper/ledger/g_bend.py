@@ -24,5 +24,5 @@ def values():
         ("bend.curved", rng(cur)),
         ("bend.curved_share", rng(c / t for c, t in zip(cur, tot))),
         ("bend.h3.partials", "; ".join(f"{lab} {marks[lab]['value'][0]:+.6f} ({marks[lab]['result']})" for lab in LABELS)),
-        ("bend.h3.held", f"{len(held)} of {len(LABELS)}: " + rng(marks[lab]["value"][0] for lab in held)),
+        ("bend.h3.held", rng(marks[lab]["value"][0] for lab in held) + f" for {len(held)} of {len(LABELS)} labels"),
     ]

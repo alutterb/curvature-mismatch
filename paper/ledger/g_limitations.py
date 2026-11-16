@@ -38,6 +38,13 @@ def floor_ceiling():
             f"Spearman {num(spearmanr(ceil, seen)[0])}")
 
 
+def _label_tables():
+    """The galaxy label tables the encoder records were run on (their label_table_sha256), as 12-character prefixes."""
+    envs = [next(r for r in jsonl(RECORDS / f"09_physics_normal_scaling_{stem}_d16.jsonl") if r.get("row") == "environment")
+            for _, stem in ENCODERS]
+    return sorted({e["label_table_sha256"][:12] for e in envs})
+
+
 def values():
     xfit = jsonl(RECORDS / "09_physics_probe_facing_split_xfit.jsonl")
     rho = {d: [r["rho_hess_norm_A_B"] for r in xfit if r.get("row") == "xfit" and r["d"] == d] for d in (16, 20)}
@@ -50,5 +57,6 @@ def values():
         ("lim.surrogate.100", rng(c["surr_100"]["median_abs_diff"] for c in cs)),
         ("lim.surrogate.star", rng(c["surr_star"]["median_abs_diff"] for c in cs)),
         ("lim.nlgain_rho", "; ".join(f"{lab} {num(_nlgain(lab))}" for lab in ("mag_r", "photo_z"))),
-        ("lim.scope", f"1 galaxy sample, {len(LABELS)} targets"),
+        ("lim.scope", f"{len(_label_tables())} galaxy sample (label table sha256 {', '.join(_label_tables())}), "
+                      f"{len(LABELS)} targets"),
     ]

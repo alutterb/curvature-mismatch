@@ -7,7 +7,7 @@ The shares are recomputed from the held-out errors of the global split in result
 (R_lin - R_flex) / R_lin. The pre-registered test's Delta rho is recomputed from the committed per-anchor arrays
 (floor_<label>_arrays.npz: predictors of one part, the floor target of the other) and the frozen halvings
 (results/ksplit/ksplit_<label>_arrays.npz) with the run's own `geometry_test`, 1,000 block-bootstrap draws, in the
-slow group `linear_floor_test` (about 3 minutes); this group reads the same values from the committed record field
+slow group `linear_floor_test` (`slow_values`, about 3 minutes); this group reads the same values from the committed record field
 (geometry.tests.K_star_w).
 """
 import numpy as np

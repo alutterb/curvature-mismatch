@@ -15,6 +15,7 @@ WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
          "twice", "third", "thirds", "quarter", "fifth", "tenth", "double", "triple")
 TOKEN = re.compile(r"(?<![\w.])(\d+(?:\{,\}\d{3})*(?:\.\d+)?)(?![\w])|\b(" + "|".join(WORDS) + r")\b", re.IGNORECASE)
 COMMENT = re.compile(r"(?<!\\)%.*$")
+GLUED = re.compile(r"\\[A-Za-z]+(?=\d)")  # a control word written against a number, as in \approx0.33
 
 
 @lru_cache(maxsize=None)
@@ -30,7 +31,8 @@ def text_lines(name):
 
 def tokens(name):
     """(line, start, end, token) for every token in latex/<name>."""
-    return [(n, m.start(), m.end(), m.group(0)) for n, s in text_lines(name) for m in TOKEN.finditer(s)]
+    blank = lambda m: " " * len(m.group(0))  # noqa: E731  (same length, so the token offsets stay those of the line)
+    return [(n, m.start(), m.end(), m.group(0)) for n, s in text_lines(name) for m in TOKEN.finditer(GLUED.sub(blank, s))]
 
 
 if __name__ == "__main__":

@@ -25,7 +25,8 @@ WORD_NUM = {w: i for i, w in enumerate(("zero", "one", "two", "three", "four", "
                                         "ten", "eleven", "twelve"))}
 EXPONENT = re.compile(r"R\^2|\^\{[^}]*\}|\^\d|_\{[^}]*\}|_\d")
 SETTINGS = re.compile(r"\\alpha\s*=\s*[\d.]+|\b[dknt]\s*=\s*-?[\d{},]+")
-NUM = re.compile(r"[-+−]?\d+(?:\{,\}\d{3}|,\d{3})*(?:\.\d+)?|\b(?:" + "|".join(WORD_NUM) + r")\b", re.IGNORECASE)
+# a digit glued to a letter or underscore (dinov3_vitb16, seed0, d16) is part of a name, not a number
+NUM = re.compile(r"(?<![A-Za-z_\d.])[-+−]?\d+(?:\{,\}\d{3}|,\d{3})*(?:\.\d+)?|\b(?:" + "|".join(WORD_NUM) + r")\b", re.IGNORECASE)
 
 
 def _cells(line):
@@ -76,14 +77,29 @@ def _clean(s):
     return s.replace("$", "").replace("--", " to ").replace("−", "-")
 
 
+def _number(t):
+    return float(WORD_NUM[t.lower()]) if t.lower() in WORD_NUM else float(re.sub(r"\{,\}|,", "", t))
+
+
+def tokens(s):
+    """(text, number) pairs in order of appearance; the two ends of each 'a to b' range in ascending order, so a range
+    printed high to low pairs with a value printed low to high."""
+    s = _clean(s).replace("\\,", "")
+    ms = list(NUM.finditer(s))
+    out = [(m.group(0), _number(m.group(0))) for m in ms]
+    i = 0
+    while i < len(ms) - 1:
+        if re.fullmatch(r"\s*to\s*", s[ms[i].end():ms[i + 1].start()]):
+            out[i:i + 2] = sorted(out[i:i + 2], key=lambda x: x[1])
+            i += 2
+        else:
+            i += 1
+    return out
+
+
 def numbers(s):
     """Numbers in a printed LaTeX snippet or a value string, number words as integers."""
-    s = _clean(s).replace("\\,", "")
-    out = []
-    for m in NUM.finditer(s):
-        t = m.group(0)
-        out.append(float(WORD_NUM[t.lower()]) if t.lower() in WORD_NUM else float(re.sub(r"\{,\}|,", "", t)))
-    return out
+    return [n for _, n in tokens(s)]
 
 
 def _decimals(t):
@@ -99,17 +115,16 @@ def _round(v, d):
 
 def rounding(printed, value):
     """Problems with a `round` row: each printed number is a value rounded to the printed precision (percent when the
-    printed text has \\%), pairing the sorted lists; a single printed number stands for every value."""
+    printed text has \\%), pairing them in order of appearance; a single printed number stands for every value."""
     printed = SETTINGS.sub(" ", EXPONENT.sub(" ", printed))
-    pr = [m.group(0) for m in NUM.finditer(_clean(printed))]
-    pv, vv = numbers(printed), numbers(value)
+    pt, vv = tokens(printed), numbers(value)
     scale = 100.0 if "\\%" in printed else 1.0
-    if len(pv) == 1 and len(vv) > 1:
-        pr, pv = pr * len(vv), pv * len(vv)
-    if len(pv) != len(vv):
-        return [f"{len(pv)} numbers printed, {len(vv)} in the value"]
+    if len(pt) == 1 and len(vv) > 1:
+        pt = pt * len(vv)
+    if len(pt) != len(vv):
+        return [f"{len(pt)} numbers printed, {len(vv)} in the value"]
     bad = []
-    for (t, p), v in zip(sorted(zip(pr, pv), key=lambda x: x[1]), sorted(x * scale for x in vv)):
+    for (t, p), v in zip(pt, (x * scale for x in vv)):
         if t.lower() in WORD_NUM:
             ok = p == v
         else:
@@ -117,6 +132,13 @@ def rounding(printed, value):
         if not ok:
             bad.append(f"printed {t} but the value gives {v:g}")
     return bad
+
+
+def setting(printed, value):
+    """Problems with a `setting` row: each number printed (exponents and indices aside) must appear in the value."""
+    have = numbers(value)
+    return [f"printed {p:g} not in the value" for p in numbers(EXPONENT.sub(" ", printed))
+            if not any(abs(p - h) < 1e-9 for h in have)]
 
 
 def coverage(items, excl):
@@ -154,9 +176,7 @@ def text(items):
         elif it["kind"] == "round":
             bad += [f"{where}: {p}" for p in rounding(it["printed"], it["value"])]
         elif it["kind"] == "setting":
-            have = numbers(it["value"])
-            bad += [f"{where}: printed {p:g} not in the value" for p in numbers(EXPONENT.sub(" ", it["printed"]))
-                    if not any(abs(p - h) < 1e-9 for h in have)]
+            bad += [f"{where}: {p}" for p in setting(it["printed"], it["value"])]
     return bad
 
 
