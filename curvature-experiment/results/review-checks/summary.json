@@ -1,0 +1,4793 @@
+{
+ "gate": {
+  "experiment": "review-checks",
+  "row": "gate",
+  "gaps": {
+   "oof_r2": 5.10702591327572e-15,
+   "S_model": 8.110403051398417e-11,
+   "oof_S_model": 7.563808176493961e-11,
+   "gamma_share": 0.0
+  },
+  "tolerances": {
+   "oof_r2": 1e-06,
+   "S_model": 1e-08,
+   "oof_S_model": 1e-08,
+   "gamma_share": 0.002
+  },
+  "held": true
+ },
+ "environment": {
+  "experiment": "review-checks",
+  "row": "environment",
+  "encoder": "vit_base",
+  "d": 16,
+  "timestamp": "2026-11-15T00:55:54.765457+00:00",
+  "repo_head": "c61740ceaeadecaf6ac430c8b8baadd15a9a5c3a",
+  "preregistration_sha256": "0f42ed633ca56e08344e0547a7d98b72dd62a6c18cd8629cd729b46b45e55993",
+  "embeddings": "/path/to/data/effdim/hf-cache/hub/datasets--UniverseTBD--pu-embeddings/snapshots/bc081f8a5db4767edcd958653d96efde9137de0b/physics/vit_base_test.parquet",
+  "embeddings_sha256": "398f2b31d4a841b08f568f132ade3ba27be9ecb364f02f5a392c3004e19929a6",
+  "geometry": "/path/to/data/effdim/probe-facing-out/probe-facing/09_probe_facing_geometry_d16.npz",
+  "geometry_sha256": "477886ad7036ff6a18897409bdbb1db15262457bb618da64fadaaba138b82ff9",
+  "alpha_table_sha256": "234648b7153234b3d0e99640be2108f44b4061bcd48b7137ec02ad0064f2e931",
+  "label_table_sha256": "60f2f82e64e4036eb4eff9a448b15365dd1e974e52779fe7c1323db0d9dabfd9",
+  "synthetic": null,
+  "n": 86471,
+  "positions": "all",
+  "constants": {
+   "xfit_seed": 20260913,
+   "twin_seed": 20261115,
+   "perm_seed": 20261116,
+   "direction_seed": 20261117,
+   "boot_seed": 20260930,
+   "n_boot": 2000,
+   "n_blocks": 32,
+   "weak": [
+    100,
+    136
+   ],
+   "strong": [
+    0,
+    16
+   ],
+   "min_half": 306,
+   "min_full": 161
+  },
+  "threads": 8,
+  "numpy": "2.5.1",
+  "scipy": "1.18.0",
+  "sklearn": "1.9.0",
+  "python": "3.14.7"
+ },
+ "owner_test": {
+  "align": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.07,
+      "lo": 0.0,
+      "hi": 0.1511
+     },
+     "misaligned": {
+      "value": 0.07,
+      "lo": 0.0,
+      "hi": 0.1511
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0071,
+      "hi": 0.0637
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0614
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0614
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.1313,
+      "lo": -0.0831,
+      "hi": 0.3185
+     },
+     "misaligned": {
+      "value": 0.2121,
+      "lo": 0.0227,
+      "hi": 0.4114
+     },
+     "aligned": {
+      "value": 0.0808,
+      "lo": 0.0167,
+      "hi": 0.1829
+     },
+     "base": {
+      "value": 0.1172,
+      "lo": 0.0516,
+      "hi": 0.2031
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0309,
+      "lo": -0.025,
+      "hi": 0.1048
+     },
+     "misaligned": {
+      "value": 0.0412,
+      "lo": 0.0,
+      "hi": 0.1111
+     },
+     "aligned": {
+      "value": 0.0103,
+      "lo": 0.0,
+      "hi": 0.0316
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0027,
+      "hi": 0.0914
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0656,
+      "lo": -0.0014,
+      "hi": 0.1216
+     },
+     "misaligned": {
+      "value": 0.0884,
+      "lo": 0.0247,
+      "hi": 0.1479
+     },
+     "aligned": {
+      "value": 0.0228,
+      "lo": 0.006,
+      "hi": 0.0482
+     },
+     "base": {
+      "value": 0.0479,
+      "lo": 0.0222,
+      "hi": 0.0757
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.1,
+      "lo": 0.0356,
+      "hi": 0.1918
+     },
+     "misaligned": {
+      "value": 0.11,
+      "lo": 0.045,
+      "hi": 0.2
+     },
+     "aligned": {
+      "value": 0.01,
+      "lo": 0.0,
+      "hi": 0.038
+     },
+     "base": {
+      "value": 0.0488,
+      "lo": 0.0241,
+      "hi": 0.0803
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0563
+     },
+     "misaligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0563
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0029,
+      "hi": 0.0223
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.0101,
+      "lo": -0.0781,
+      "hi": 0.0596
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0732
+     },
+     "aligned": {
+      "value": 0.0404,
+      "lo": 0.0,
+      "hi": 0.0952
+     },
+     "base": {
+      "value": 0.0273,
+      "lo": 0.0096,
+      "hi": 0.0466
+     },
+     "n": 493,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0412,
+      "lo": -0.0341,
+      "hi": 0.1045
+     },
+     "misaligned": {
+      "value": 0.0722,
+      "lo": 0.0122,
+      "hi": 0.1288
+     },
+     "aligned": {
+      "value": 0.0309,
+      "lo": 0.0,
+      "hi": 0.0674
+     },
+     "base": {
+      "value": 0.045,
+      "lo": 0.0206,
+      "hi": 0.0724
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0378,
+      "lo": 0.0099,
+      "hi": 0.0697
+     },
+     "misaligned": {
+      "value": 0.0582,
+      "lo": 0.037,
+      "hi": 0.0837
+     },
+     "aligned": {
+      "value": 0.0203,
+      "lo": 0.0077,
+      "hi": 0.0375
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0189,
+      "hi": 0.0485
+     }
+    }
+   }
+  },
+  "align_twin": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0366,
+      "lo": -0.0189,
+      "hi": 0.0992
+     },
+     "misaligned": {
+      "value": 0.061,
+      "lo": 0.0,
+      "hi": 0.1194
+     },
+     "aligned": {
+      "value": 0.0244,
+      "lo": 0.0,
+      "hi": 0.0595
+     },
+     "base": {
+      "value": 0.0234,
+      "lo": 0.0066,
+      "hi": 0.0419
+     },
+     "n": 408,
+     "n_quintile": 82
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0445
+     },
+     "misaligned": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0445
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0039,
+      "lo": 0.0,
+      "hi": 0.0097
+     },
+     "n": 413,
+     "n_quintile": 83
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.0125,
+      "lo": -0.1065,
+      "hi": 0.0729
+     },
+     "misaligned": {
+      "value": 0.0625,
+      "lo": 0.0208,
+      "hi": 0.1017
+     },
+     "aligned": {
+      "value": 0.075,
+      "lo": 0.0125,
+      "hi": 0.1566
+     },
+     "base": {
+      "value": 0.0547,
+      "lo": 0.022,
+      "hi": 0.0967
+     },
+     "n": 398,
+     "n_quintile": 80
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0411,
+      "hi": 0.0248
+     },
+     "misaligned": {
+      "value": 0.0357,
+      "lo": 0.0,
+      "hi": 0.0938
+     },
+     "aligned": {
+      "value": 0.0357,
+      "lo": 0.0,
+      "hi": 0.0978
+     },
+     "base": {
+      "value": 0.0235,
+      "lo": 0.0027,
+      "hi": 0.0526
+     },
+     "n": 420,
+     "n_quintile": 84
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.009,
+      "lo": -0.0271,
+      "hi": 0.0402
+     },
+     "misaligned": {
+      "value": 0.0428,
+      "lo": 0.0158,
+      "hi": 0.0675
+     },
+     "aligned": {
+      "value": 0.0338,
+      "lo": 0.0095,
+      "hi": 0.0641
+     },
+     "base": {
+      "value": 0.0264,
+      "lo": 0.0109,
+      "hi": 0.042
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0366,
+      "lo": -0.0261,
+      "hi": 0.0896
+     },
+     "misaligned": {
+      "value": 0.0854,
+      "lo": 0.0357,
+      "hi": 0.1294
+     },
+     "aligned": {
+      "value": 0.0488,
+      "lo": 0.0123,
+      "hi": 0.0959
+     },
+     "base": {
+      "value": 0.0391,
+      "lo": 0.0195,
+      "hi": 0.062
+     },
+     "n": 407,
+     "n_quintile": 82
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0563,
+      "hi": 0.0506
+     },
+     "misaligned": {
+      "value": 0.0241,
+      "lo": 0.0,
+      "hi": 0.0606
+     },
+     "aligned": {
+      "value": 0.0241,
+      "lo": 0.0,
+      "hi": 0.0732
+     },
+     "base": {
+      "value": 0.0157,
+      "lo": 0.0036,
+      "hi": 0.0308
+     },
+     "n": 414,
+     "n_quintile": 83
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0405,
+      "hi": 0.0278
+     },
+     "misaligned": {
+      "value": 0.0125,
+      "lo": 0.0,
+      "hi": 0.0326
+     },
+     "aligned": {
+      "value": 0.0125,
+      "lo": 0.0,
+      "hi": 0.0448
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0022,
+      "hi": 0.0227
+     },
+     "n": 398,
+     "n_quintile": 80
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0833,
+      "lo": 0.0027,
+      "hi": 0.1572
+     },
+     "misaligned": {
+      "value": 0.0952,
+      "lo": 0.0182,
+      "hi": 0.1692
+     },
+     "aligned": {
+      "value": 0.0119,
+      "lo": 0.0,
+      "hi": 0.0417
+     },
+     "base": {
+      "value": 0.0391,
+      "lo": 0.0222,
+      "hi": 0.0551
+     },
+     "n": 420,
+     "n_quintile": 84
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.03,
+      "lo": -0.0059,
+      "hi": 0.0645
+     },
+     "misaligned": {
+      "value": 0.0543,
+      "lo": 0.0242,
+      "hi": 0.0818
+     },
+     "aligned": {
+      "value": 0.0243,
+      "lo": 0.0061,
+      "hi": 0.0484
+     },
+     "base": {
+      "value": 0.0264,
+      "lo": 0.0147,
+      "hi": 0.0388
+     }
+    }
+   }
+  },
+  "align_random": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.01,
+      "lo": -0.0357,
+      "hi": 0.057
+     },
+     "misaligned": {
+      "value": 0.05,
+      "lo": 0.0098,
+      "hi": 0.1053
+     },
+     "aligned": {
+      "value": 0.04,
+      "lo": 0.0,
+      "hi": 0.0947
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0071,
+      "hi": 0.0637
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "misaligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.0909,
+      "lo": -0.1556,
+      "hi": -0.0314
+     },
+     "misaligned": {
+      "value": 0.0606,
+      "lo": 0.0141,
+      "hi": 0.1209
+     },
+     "aligned": {
+      "value": 0.1515,
+      "lo": 0.0745,
+      "hi": 0.25
+     },
+     "base": {
+      "value": 0.1172,
+      "lo": 0.0516,
+      "hi": 0.2031
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": -0.0206,
+      "lo": -0.0454,
+      "hi": 0.0
+     },
+     "misaligned": {
+      "value": 0.0206,
+      "lo": 0.0,
+      "hi": 0.0638
+     },
+     "aligned": {
+      "value": 0.0412,
+      "lo": 0.0,
+      "hi": 0.1024
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0027,
+      "hi": 0.0914
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": -0.0254,
+      "lo": -0.0496,
+      "hi": -0.0044
+     },
+     "misaligned": {
+      "value": 0.0328,
+      "lo": 0.0107,
+      "hi": 0.059
+     },
+     "aligned": {
+      "value": 0.0582,
+      "lo": 0.0307,
+      "hi": 0.0906
+     },
+     "base": {
+      "value": 0.0479,
+      "lo": 0.0222,
+      "hi": 0.0757
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0616,
+      "hi": 0.0567
+     },
+     "misaligned": {
+      "value": 0.05,
+      "lo": 0.0094,
+      "hi": 0.1079
+     },
+     "aligned": {
+      "value": 0.05,
+      "lo": 0.0137,
+      "hi": 0.0957
+     },
+     "base": {
+      "value": 0.0488,
+      "lo": 0.0241,
+      "hi": 0.0803
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": -0.0202,
+      "lo": -0.0526,
+      "hi": 0.0
+     },
+     "misaligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "aligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0526
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0029,
+      "hi": 0.0223
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.0101,
+      "lo": -0.0516,
+      "hi": 0.0264
+     },
+     "misaligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0521
+     },
+     "aligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0649
+     },
+     "base": {
+      "value": 0.0273,
+      "lo": 0.0096,
+      "hi": 0.0466
+     },
+     "n": 493,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0103,
+      "lo": -0.0442,
+      "hi": 0.0641
+     },
+     "misaligned": {
+      "value": 0.0412,
+      "lo": 0.0097,
+      "hi": 0.0777
+     },
+     "aligned": {
+      "value": 0.0309,
+      "lo": 0.0,
+      "hi": 0.0667
+     },
+     "base": {
+      "value": 0.045,
+      "lo": 0.0206,
+      "hi": 0.0724
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": -0.005,
+      "lo": -0.0337,
+      "hi": 0.0215
+     },
+     "misaligned": {
+      "value": 0.0279,
+      "lo": 0.0098,
+      "hi": 0.0485
+     },
+     "aligned": {
+      "value": 0.0329,
+      "lo": 0.0145,
+      "hi": 0.0553
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0189,
+      "hi": 0.0485
+     }
+    }
+   }
+  },
+  "weak_share": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.02,
+      "lo": -0.0342,
+      "hi": 0.077
+     },
+     "misaligned": {
+      "value": 0.04,
+      "lo": 0.0,
+      "hi": 0.0938
+     },
+     "aligned": {
+      "value": 0.02,
+      "lo": 0.0,
+      "hi": 0.0575
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0071,
+      "hi": 0.0637
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0101,
+      "lo": 0.0,
+      "hi": 0.038
+     },
+     "misaligned": {
+      "value": 0.0101,
+      "lo": 0.0,
+      "hi": 0.038
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0707,
+      "lo": -0.0496,
+      "hi": 0.1737
+     },
+     "misaligned": {
+      "value": 0.1717,
+      "lo": 0.0435,
+      "hi": 0.3136
+     },
+     "aligned": {
+      "value": 0.101,
+      "lo": 0.0366,
+      "hi": 0.1967
+     },
+     "base": {
+      "value": 0.1172,
+      "lo": 0.0516,
+      "hi": 0.2031
+     },
+     "n": 495,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0308,
+      "hi": 0.0312
+     },
+     "misaligned": {
+      "value": 0.0309,
+      "lo": 0.0,
+      "hi": 0.0769
+     },
+     "aligned": {
+      "value": 0.0309,
+      "lo": 0.0,
+      "hi": 0.0721
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0027,
+      "hi": 0.0914
+     },
+     "n": 482,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0252,
+      "lo": -0.0123,
+      "hi": 0.0628
+     },
+     "misaligned": {
+      "value": 0.0632,
+      "lo": 0.0243,
+      "hi": 0.1067
+     },
+     "aligned": {
+      "value": 0.038,
+      "lo": 0.0211,
+      "hi": 0.0609
+     },
+     "base": {
+      "value": 0.0479,
+      "lo": 0.0222,
+      "hi": 0.0757
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.05,
+      "lo": -0.013,
+      "hi": 0.1275
+     },
+     "misaligned": {
+      "value": 0.08,
+      "lo": 0.0196,
+      "hi": 0.1605
+     },
+     "aligned": {
+      "value": 0.03,
+      "lo": 0.0,
+      "hi": 0.0706
+     },
+     "base": {
+      "value": 0.0488,
+      "lo": 0.0241,
+      "hi": 0.0803
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.027,
+      "hi": 0.0327
+     },
+     "misaligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0556
+     },
+     "aligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.05
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0029,
+      "hi": 0.0223
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.0303,
+      "lo": -0.0855,
+      "hi": 0.0157
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0753
+     },
+     "aligned": {
+      "value": 0.0606,
+      "lo": 0.021,
+      "hi": 0.1134
+     },
+     "base": {
+      "value": 0.0273,
+      "lo": 0.0096,
+      "hi": 0.0466
+     },
+     "n": 495,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0103,
+      "lo": -0.0275,
+      "hi": 0.0516
+     },
+     "misaligned": {
+      "value": 0.0309,
+      "lo": 0.0,
+      "hi": 0.0676
+     },
+     "aligned": {
+      "value": 0.0206,
+      "lo": 0.0,
+      "hi": 0.0519
+     },
+     "base": {
+      "value": 0.045,
+      "lo": 0.0206,
+      "hi": 0.0724
+     },
+     "n": 482,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0075,
+      "lo": -0.0173,
+      "hi": 0.0354
+     },
+     "misaligned": {
+      "value": 0.0404,
+      "lo": 0.0168,
+      "hi": 0.0704
+     },
+     "aligned": {
+      "value": 0.0329,
+      "lo": 0.0171,
+      "hi": 0.0534
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0189,
+      "hi": 0.0485
+     }
+    }
+   }
+  },
+  "weak_share_twin": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0122,
+      "lo": -0.0501,
+      "hi": 0.0797
+     },
+     "misaligned": {
+      "value": 0.0488,
+      "lo": 0.0,
+      "hi": 0.1143
+     },
+     "aligned": {
+      "value": 0.0366,
+      "lo": 0.0,
+      "hi": 0.1
+     },
+     "base": {
+      "value": 0.0234,
+      "lo": 0.0066,
+      "hi": 0.0419
+     },
+     "n": 409,
+     "n_quintile": 82
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0465
+     },
+     "misaligned": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0465
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0039,
+      "lo": 0.0,
+      "hi": 0.0097
+     },
+     "n": 413,
+     "n_quintile": 83
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": -0.037,
+      "lo": -0.0926,
+      "hi": 0.0145
+     },
+     "misaligned": {
+      "value": 0.0247,
+      "lo": 0.0,
+      "hi": 0.0789
+     },
+     "aligned": {
+      "value": 0.0617,
+      "lo": 0.02,
+      "hi": 0.1111
+     },
+     "base": {
+      "value": 0.0547,
+      "lo": 0.022,
+      "hi": 0.0967
+     },
+     "n": 404,
+     "n_quintile": 81
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0119,
+      "lo": -0.027,
+      "hi": 0.0567
+     },
+     "misaligned": {
+      "value": 0.0476,
+      "lo": 0.0,
+      "hi": 0.1279
+     },
+     "aligned": {
+      "value": 0.0357,
+      "lo": 0.0,
+      "hi": 0.0921
+     },
+     "base": {
+      "value": 0.0235,
+      "lo": 0.0027,
+      "hi": 0.0526
+     },
+     "n": 420,
+     "n_quintile": 84
+    },
+    "pooled": {
+     "boot": {
+      "value": -0.0002,
+      "lo": -0.0252,
+      "hi": 0.0259
+     },
+     "misaligned": {
+      "value": 0.0333,
+      "lo": 0.0065,
+      "hi": 0.066
+     },
+     "aligned": {
+      "value": 0.0335,
+      "lo": 0.0103,
+      "hi": 0.061
+     },
+     "base": {
+      "value": 0.0264,
+      "lo": 0.0109,
+      "hi": 0.042
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": -0.0366,
+      "lo": -0.1139,
+      "hi": 0.0247
+     },
+     "misaligned": {
+      "value": 0.0366,
+      "lo": 0.0,
+      "hi": 0.0759
+     },
+     "aligned": {
+      "value": 0.0732,
+      "lo": 0.0196,
+      "hi": 0.1385
+     },
+     "base": {
+      "value": 0.0391,
+      "lo": 0.0195,
+      "hi": 0.062
+     },
+     "n": 409,
+     "n_quintile": 82
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0,
+      "lo": -0.0317,
+      "hi": 0.0384
+     },
+     "misaligned": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0465
+     },
+     "aligned": {
+      "value": 0.012,
+      "lo": 0.0,
+      "hi": 0.0395
+     },
+     "base": {
+      "value": 0.0157,
+      "lo": 0.0036,
+      "hi": 0.0308
+     },
+     "n": 413,
+     "n_quintile": 83
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0123,
+      "lo": 0.0,
+      "hi": 0.0395
+     },
+     "misaligned": {
+      "value": 0.0123,
+      "lo": 0.0,
+      "hi": 0.0395
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0022,
+      "hi": 0.0227
+     },
+     "n": 404,
+     "n_quintile": 81
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0238,
+      "lo": -0.0203,
+      "hi": 0.0673
+     },
+     "misaligned": {
+      "value": 0.0476,
+      "lo": 0.0114,
+      "hi": 0.0909
+     },
+     "aligned": {
+      "value": 0.0238,
+      "lo": 0.0,
+      "hi": 0.0678
+     },
+     "base": {
+      "value": 0.0391,
+      "lo": 0.0222,
+      "hi": 0.0551
+     },
+     "n": 420,
+     "n_quintile": 84
+    },
+    "pooled": {
+     "boot": {
+      "value": -0.0001,
+      "lo": -0.0209,
+      "hi": 0.0221
+     },
+     "misaligned": {
+      "value": 0.0271,
+      "lo": 0.0105,
+      "hi": 0.0462
+     },
+     "aligned": {
+      "value": 0.0273,
+      "lo": 0.0102,
+      "hi": 0.0478
+     },
+     "base": {
+      "value": 0.0264,
+      "lo": 0.0147,
+      "hi": 0.0388
+     }
+    }
+   }
+  },
+  "reverse": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0714,
+      "lo": -0.0004,
+      "hi": 0.1505
+     },
+     "misaligned": {
+      "value": 0.0918,
+      "lo": 0.0156,
+      "hi": 0.1638
+     },
+     "aligned": {
+      "value": 0.0204,
+      "lo": 0.0,
+      "hi": 0.0521
+     },
+     "base": {
+      "value": 0.0312,
+      "lo": 0.0058,
+      "hi": 0.0604
+     },
+     "n": 487,
+     "n_quintile": 98
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0485
+     },
+     "misaligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0485
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 495,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.1414,
+      "lo": -0.0189,
+      "hi": 0.2899
+     },
+     "misaligned": {
+      "value": 0.1717,
+      "lo": 0.0159,
+      "hi": 0.3095
+     },
+     "aligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0667
+     },
+     "base": {
+      "value": 0.1094,
+      "lo": 0.0411,
+      "hi": 0.2033
+     },
+     "n": 493,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0612,
+      "lo": -0.0345,
+      "hi": 0.1546
+     },
+     "misaligned": {
+      "value": 0.0816,
+      "lo": 0.0,
+      "hi": 0.1705
+     },
+     "aligned": {
+      "value": 0.0204,
+      "lo": 0.0,
+      "hi": 0.0541
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0048,
+      "hi": 0.0879
+     },
+     "n": 488,
+     "n_quintile": 98
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0736,
+      "lo": 0.0117,
+      "hi": 0.1174
+     },
+     "misaligned": {
+      "value": 0.0913,
+      "lo": 0.0214,
+      "hi": 0.1407
+     },
+     "aligned": {
+      "value": 0.0178,
+      "lo": 0.0055,
+      "hi": 0.0341
+     },
+     "base": {
+      "value": 0.0464,
+      "lo": 0.018,
+      "hi": 0.0769
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0612,
+      "lo": -0.0052,
+      "hi": 0.1538
+     },
+     "misaligned": {
+      "value": 0.0714,
+      "lo": 0.0175,
+      "hi": 0.1538
+     },
+     "aligned": {
+      "value": 0.0102,
+      "lo": 0.0,
+      "hi": 0.0333
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0142,
+      "hi": 0.0585
+     },
+     "n": 488,
+     "n_quintile": 98
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0202,
+      "lo": -0.0147,
+      "hi": 0.0602
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0667
+     },
+     "aligned": {
+      "value": 0.0101,
+      "lo": 0.0,
+      "hi": 0.0349
+     },
+     "base": {
+      "value": 0.0176,
+      "lo": 0.0061,
+      "hi": 0.0307
+     },
+     "n": 495,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0202,
+      "lo": -0.0299,
+      "hi": 0.0676
+     },
+     "misaligned": {
+      "value": 0.0404,
+      "lo": 0.0,
+      "hi": 0.0841
+     },
+     "aligned": {
+      "value": 0.0202,
+      "lo": 0.0,
+      "hi": 0.0485
+     },
+     "base": {
+      "value": 0.0254,
+      "lo": 0.0078,
+      "hi": 0.0431
+     },
+     "n": 493,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0204,
+      "lo": -0.0326,
+      "hi": 0.0659
+     },
+     "misaligned": {
+      "value": 0.051,
+      "lo": 0.0,
+      "hi": 0.0865
+     },
+     "aligned": {
+      "value": 0.0306,
+      "lo": 0.0,
+      "hi": 0.0864
+     },
+     "base": {
+      "value": 0.0411,
+      "lo": 0.0131,
+      "hi": 0.0745
+     },
+     "n": 488,
+     "n_quintile": 98
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0305,
+      "lo": 0.0064,
+      "hi": 0.0539
+     },
+     "misaligned": {
+      "value": 0.0483,
+      "lo": 0.0234,
+      "hi": 0.0692
+     },
+     "aligned": {
+      "value": 0.0178,
+      "lo": 0.0034,
+      "hi": 0.0371
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0149,
+      "hi": 0.0444
+     }
+    }
+   }
+  },
+  "same_half": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.1,
+      "lo": 0.0159,
+      "hi": 0.1801
+     },
+     "misaligned": {
+      "value": 0.1,
+      "lo": 0.0159,
+      "hi": 0.1801
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0312,
+      "lo": 0.0058,
+      "hi": 0.0604
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0614
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0614
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.2323,
+      "lo": 0.0093,
+      "hi": 0.4243
+     },
+     "misaligned": {
+      "value": 0.2727,
+      "lo": 0.0526,
+      "hi": 0.4849
+     },
+     "aligned": {
+      "value": 0.0404,
+      "lo": 0.0,
+      "hi": 0.1
+     },
+     "base": {
+      "value": 0.1094,
+      "lo": 0.0411,
+      "hi": 0.2033
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0206,
+      "lo": -0.0426,
+      "hi": 0.0937
+     },
+     "misaligned": {
+      "value": 0.0412,
+      "lo": 0.0,
+      "hi": 0.1111
+     },
+     "aligned": {
+      "value": 0.0206,
+      "lo": 0.0,
+      "hi": 0.0526
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0048,
+      "hi": 0.0879
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0958,
+      "lo": 0.024,
+      "hi": 0.1547
+     },
+     "misaligned": {
+      "value": 0.1111,
+      "lo": 0.0373,
+      "hi": 0.1741
+     },
+     "aligned": {
+      "value": 0.0153,
+      "lo": 0.004,
+      "hi": 0.0309
+     },
+     "base": {
+      "value": 0.0464,
+      "lo": 0.018,
+      "hi": 0.0769
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.1,
+      "lo": 0.0375,
+      "hi": 0.1855
+     },
+     "misaligned": {
+      "value": 0.1,
+      "lo": 0.0375,
+      "hi": 0.1855
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0142,
+      "hi": 0.0585
+     },
+     "n": 498,
+     "n_quintile": 100
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0202,
+      "lo": -0.0227,
+      "hi": 0.0566
+     },
+     "misaligned": {
+      "value": 0.0303,
+      "lo": 0.0,
+      "hi": 0.0625
+     },
+     "aligned": {
+      "value": 0.0101,
+      "lo": 0.0,
+      "hi": 0.0349
+     },
+     "base": {
+      "value": 0.0176,
+      "lo": 0.0061,
+      "hi": 0.0307
+     },
+     "n": 494,
+     "n_quintile": 99
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0909,
+      "lo": 0.022,
+      "hi": 0.1515
+     },
+     "misaligned": {
+      "value": 0.0909,
+      "lo": 0.022,
+      "hi": 0.1515
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0254,
+      "lo": 0.0078,
+      "hi": 0.0431
+     },
+     "n": 493,
+     "n_quintile": 99
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0619,
+      "lo": 0.0116,
+      "hi": 0.1282
+     },
+     "misaligned": {
+      "value": 0.0619,
+      "lo": 0.0116,
+      "hi": 0.1282
+     },
+     "aligned": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "base": {
+      "value": 0.0411,
+      "lo": 0.0131,
+      "hi": 0.0745
+     },
+     "n": 483,
+     "n_quintile": 97
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.0682,
+      "lo": 0.041,
+      "hi": 0.094
+     },
+     "misaligned": {
+      "value": 0.0708,
+      "lo": 0.0423,
+      "hi": 0.0977
+     },
+     "aligned": {
+      "value": 0.0025,
+      "lo": 0.0,
+      "hi": 0.0087
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0149,
+      "hi": 0.0444
+     }
+    }
+   }
+  },
+  "t_hat": {
+   "fixed": {
+    "mag_r": {
+     "boot": {
+      "value": 0.0874,
+      "lo": -0.0066,
+      "hi": 0.18
+     },
+     "misaligned": {
+      "value": 0.0971,
+      "lo": 0.0107,
+      "hi": 0.1894
+     },
+     "aligned": {
+      "value": 0.0097,
+      "lo": 0.0,
+      "hi": 0.0361
+     },
+     "base": {
+      "value": 0.0293,
+      "lo": 0.0071,
+      "hi": 0.0637
+     },
+     "n": 512,
+     "n_quintile": 103
+    },
+    "photo_z": {
+     "boot": {
+      "value": 0.0097,
+      "lo": -0.0019,
+      "hi": 0.0375
+     },
+     "misaligned": {
+      "value": 0.0194,
+      "lo": 0.0,
+      "hi": 0.0465
+     },
+     "aligned": {
+      "value": 0.0097,
+      "lo": 0.0,
+      "hi": 0.0231
+     },
+     "base": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.0197
+     },
+     "n": 511,
+     "n_quintile": 103
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.3883,
+      "lo": 0.1688,
+      "hi": 0.5392
+     },
+     "misaligned": {
+      "value": 0.4078,
+      "lo": 0.2051,
+      "hi": 0.5423
+     },
+     "aligned": {
+      "value": 0.0194,
+      "lo": 0.0,
+      "hi": 0.0556
+     },
+     "base": {
+      "value": 0.1172,
+      "lo": 0.0516,
+      "hi": 0.2031
+     },
+     "n": 512,
+     "n_quintile": 103
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0485,
+      "lo": 0.0,
+      "hi": 0.1261
+     },
+     "misaligned": {
+      "value": 0.0777,
+      "lo": 0.0,
+      "hi": 0.192
+     },
+     "aligned": {
+      "value": 0.0291,
+      "lo": 0.0,
+      "hi": 0.0723
+     },
+     "base": {
+      "value": 0.0372,
+      "lo": 0.0027,
+      "hi": 0.0914
+     },
+     "n": 511,
+     "n_quintile": 103
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.1335,
+      "lo": 0.0643,
+      "hi": 0.1835
+     },
+     "misaligned": {
+      "value": 0.1505,
+      "lo": 0.0774,
+      "hi": 0.1971
+     },
+     "aligned": {
+      "value": 0.017,
+      "lo": 0.0,
+      "hi": 0.0395
+     },
+     "base": {
+      "value": 0.0479,
+      "lo": 0.0222,
+      "hi": 0.0757
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "boot": {
+      "value": 0.1068,
+      "lo": 0.0344,
+      "hi": 0.177
+     },
+     "misaligned": {
+      "value": 0.1165,
+      "lo": 0.0488,
+      "hi": 0.1771
+     },
+     "aligned": {
+      "value": 0.0097,
+      "lo": 0.0,
+      "hi": 0.028
+     },
+     "base": {
+      "value": 0.0488,
+      "lo": 0.0241,
+      "hi": 0.0803
+     },
+     "n": 512,
+     "n_quintile": 103
+    },
+    "photo_z": {
+     "boot": {
+      "value": -0.0097,
+      "lo": -0.0397,
+      "hi": 0.0274
+     },
+     "misaligned": {
+      "value": 0.0097,
+      "lo": 0.0,
+      "hi": 0.037
+     },
+     "aligned": {
+      "value": 0.0194,
+      "lo": 0.0,
+      "hi": 0.0449
+     },
+     "base": {
+      "value": 0.0117,
+      "lo": 0.0029,
+      "hi": 0.0223
+     },
+     "n": 511,
+     "n_quintile": 103
+    },
+    "smooth_fraction": {
+     "boot": {
+      "value": 0.0485,
+      "lo": -0.001,
+      "hi": 0.1096
+     },
+     "misaligned": {
+      "value": 0.068,
+      "lo": 0.033,
+      "hi": 0.1125
+     },
+     "aligned": {
+      "value": 0.0194,
+      "lo": 0.0,
+      "hi": 0.0593
+     },
+     "base": {
+      "value": 0.0273,
+      "lo": 0.0096,
+      "hi": 0.0466
+     },
+     "n": 512,
+     "n_quintile": 103
+    },
+    "stellar_mass": {
+     "boot": {
+      "value": 0.0583,
+      "lo": -0.0342,
+      "hi": 0.1502
+     },
+     "misaligned": {
+      "value": 0.0874,
+      "lo": 0.0111,
+      "hi": 0.1861
+     },
+     "aligned": {
+      "value": 0.0291,
+      "lo": 0.0,
+      "hi": 0.082
+     },
+     "base": {
+      "value": 0.045,
+      "lo": 0.0206,
+      "hi": 0.0724
+     },
+     "n": 511,
+     "n_quintile": 103
+    },
+    "pooled": {
+     "boot": {
+      "value": 0.051,
+      "lo": 0.0219,
+      "hi": 0.0806
+     },
+     "misaligned": {
+      "value": 0.0704,
+      "lo": 0.0421,
+      "hi": 0.0954
+     },
+     "aligned": {
+      "value": 0.0194,
+      "lo": 0.0,
+      "hi": 0.0458
+     },
+     "base": {
+      "value": 0.0332,
+      "lo": 0.0189,
+      "hi": 0.0485
+     }
+    }
+   }
+  },
+  "bars": {
+   "fixed": {
+    "B1": {
+     "value": 0.0656,
+     "lo": -0.0014,
+     "hi": 0.1216,
+     "held": false
+    },
+    "B2": {
+     "value": 0.0566,
+     "lo": -0.0157,
+     "hi": 0.1315,
+     "held": false
+    },
+    "B3": {
+     "value": 0.091,
+     "lo": 0.0176,
+     "hi": 0.1575,
+     "held": true
+    },
+    "B4": {
+     "value": 0.0252,
+     "lo": -0.0123,
+     "hi": 0.0628,
+     "held": false
+    }
+   },
+   "tuned": {
+    "B1": {
+     "value": 0.0378,
+     "lo": 0.0099,
+     "hi": 0.0697,
+     "held": true
+    },
+    "B2": {
+     "value": 0.0079,
+     "lo": -0.0382,
+     "hi": 0.0625,
+     "held": false
+    },
+    "B3": {
+     "value": 0.0428,
+     "lo": -0.0041,
+     "hi": 0.0948,
+     "held": false
+    },
+    "B4": {
+     "value": 0.0075,
+     "lo": -0.0173,
+     "hi": 0.0354,
+     "held": false
+    }
+   }
+  },
+  "full_patch": {
+   "fixed": {
+    "mag_r": {
+     "in_sample": 0.0254,
+     "held_out": 0.0254,
+     "twin_held_out": 0.0078,
+     "label_minus_twin": {
+      "value": 0.0176,
+      "lo": 0.0019,
+      "hi": 0.0412
+     }
+    },
+    "photo_z": {
+     "in_sample": 0.0078,
+     "held_out": 0.0078,
+     "twin_held_out": 0.0059,
+     "label_minus_twin": {
+      "value": 0.002,
+      "lo": 0.0,
+      "hi": 0.0056
+     }
+    },
+    "smooth_fraction": {
+     "in_sample": 0.1035,
+     "held_out": 0.1055,
+     "twin_held_out": 0.0547,
+     "label_minus_twin": {
+      "value": 0.0508,
+      "lo": 0.0181,
+      "hi": 0.0906
+     }
+    },
+    "stellar_mass": {
+     "in_sample": 0.0371,
+     "held_out": 0.0371,
+     "twin_held_out": 0.0195,
+     "label_minus_twin": {
+      "value": 0.0176,
+      "lo": 0.0,
+      "hi": 0.0472
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "in_sample": 0.0391,
+     "held_out": 0.0352,
+     "twin_held_out": 0.0195,
+     "label_minus_twin": {
+      "value": 0.0156,
+      "lo": 0.0041,
+      "hi": 0.0291
+     }
+    },
+    "photo_z": {
+     "in_sample": 0.0098,
+     "held_out": 0.0078,
+     "twin_held_out": 0.0137,
+     "label_minus_twin": {
+      "value": -0.0059,
+      "lo": -0.018,
+      "hi": 0.0047
+     }
+    },
+    "smooth_fraction": {
+     "in_sample": 0.0176,
+     "held_out": 0.0176,
+     "twin_held_out": 0.0059,
+     "label_minus_twin": {
+      "value": 0.0117,
+      "lo": 0.0,
+      "hi": 0.0243
+     }
+    },
+    "stellar_mass": {
+     "in_sample": 0.0391,
+     "held_out": 0.0371,
+     "twin_held_out": 0.0352,
+     "label_minus_twin": {
+      "value": 0.002,
+      "lo": -0.0131,
+      "hi": 0.0198
+     }
+    }
+   }
+  },
+  "spearman_align_tstar": {
+   "fixed": {
+    "mag_r": {
+     "value": 0.034,
+     "lo": -0.142,
+     "hi": 0.221
+    },
+    "photo_z": {
+     "value": 0.063,
+     "lo": -0.081,
+     "hi": 0.196
+    },
+    "smooth_fraction": {
+     "value": 0.12,
+     "lo": -0.062,
+     "hi": 0.282
+    },
+    "stellar_mass": {
+     "value": -0.026,
+     "lo": -0.191,
+     "hi": 0.133
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "value": 0.19,
+     "lo": 0.049,
+     "hi": 0.329
+    },
+    "photo_z": {
+     "value": 0.138,
+     "lo": 0.028,
+     "hi": 0.221
+    },
+    "smooth_fraction": {
+     "value": 0.138,
+     "lo": -0.017,
+     "hi": 0.248
+    },
+    "stellar_mass": {
+     "value": 0.135,
+     "lo": -0.01,
+     "hi": 0.243
+    }
+   }
+  }
+ },
+ "gamma": {
+  "reproducibility": {
+   "fixed": {
+    "mag_r": {
+     "label": {
+      "value": 0.501,
+      "lo": 0.396,
+      "hi": 0.605
+     },
+     "permutation": {
+      "value": -0.011,
+      "lo": -0.101,
+      "hi": 0.08
+     },
+     "difference": {
+      "value": 0.511,
+      "lo": 0.382,
+      "hi": 0.661
+     }
+    },
+    "photo_z": {
+     "label": {
+      "value": 0.386,
+      "lo": 0.265,
+      "hi": 0.471
+     },
+     "permutation": {
+      "value": 0.038,
+      "lo": -0.034,
+      "hi": 0.126
+     },
+     "difference": {
+      "value": 0.347,
+      "lo": 0.196,
+      "hi": 0.46
+     }
+    },
+    "smooth_fraction": {
+     "label": {
+      "value": 0.618,
+      "lo": 0.428,
+      "hi": 0.744
+     },
+     "permutation": {
+      "value": -0.03,
+      "lo": -0.132,
+      "hi": 0.082
+     },
+     "difference": {
+      "value": 0.648,
+      "lo": 0.45,
+      "hi": 0.819
+     }
+    },
+    "stellar_mass": {
+     "label": {
+      "value": 0.466,
+      "lo": 0.396,
+      "hi": 0.536
+     },
+     "permutation": {
+      "value": 0.006,
+      "lo": -0.075,
+      "hi": 0.096
+     },
+     "difference": {
+      "value": 0.46,
+      "lo": 0.335,
+      "hi": 0.576
+     }
+    },
+    "pooled": {
+     "difference": {
+      "value": 0.492,
+      "lo": 0.421,
+      "hi": 0.557
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "label": {
+      "value": 0.515,
+      "lo": 0.398,
+      "hi": 0.628
+     },
+     "permutation": {
+      "value": -0.037,
+      "lo": -0.136,
+      "hi": 0.039
+     },
+     "difference": {
+      "value": 0.552,
+      "lo": 0.414,
+      "hi": 0.693
+     }
+    },
+    "photo_z": {
+     "label": {
+      "value": 0.333,
+      "lo": 0.222,
+      "hi": 0.422
+     },
+     "permutation": {
+      "value": 0.012,
+      "lo": -0.07,
+      "hi": 0.095
+     },
+     "difference": {
+      "value": 0.322,
+      "lo": 0.175,
+      "hi": 0.446
+     }
+    },
+    "smooth_fraction": {
+     "label": {
+      "value": 0.555,
+      "lo": 0.315,
+      "hi": 0.717
+     },
+     "permutation": {
+      "value": -0.041,
+      "lo": -0.134,
+      "hi": 0.087
+     },
+     "difference": {
+      "value": 0.596,
+      "lo": 0.378,
+      "hi": 0.79
+     }
+    },
+    "stellar_mass": {
+     "label": {
+      "value": 0.426,
+      "lo": 0.296,
+      "hi": 0.545
+     },
+     "permutation": {
+      "value": -0.019,
+      "lo": -0.089,
+      "hi": 0.051
+     },
+     "difference": {
+      "value": 0.445,
+      "lo": 0.321,
+      "hi": 0.58
+     }
+    },
+    "pooled": {
+     "difference": {
+      "value": 0.479,
+      "lo": 0.388,
+      "hi": 0.559
+     }
+    }
+   }
+  },
+  "below_one_se": {
+   "fixed": {
+    "mag_r": {
+     "gamma": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0132
+     },
+     "gamma_S": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0122
+     }
+    },
+    "photo_z": {
+     "gamma": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0122
+     },
+     "gamma_S": {
+      "value": 0.0098,
+      "lo": 0.002,
+      "hi": 0.0184
+     }
+    },
+    "smooth_fraction": {
+     "gamma": {
+      "value": 0.002,
+      "lo": 0.0,
+      "hi": 0.0064
+     },
+     "gamma_S": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0156
+     }
+    },
+    "stellar_mass": {
+     "gamma": {
+      "value": 0.0196,
+      "lo": 0.0096,
+      "hi": 0.031
+     },
+     "gamma_S": {
+      "value": 0.0215,
+      "lo": 0.0112,
+      "hi": 0.0325
+     }
+    },
+    "pooled": {
+     "gamma": {
+      "value": 0.0083,
+      "lo": 0.0055,
+      "hi": 0.0114
+     },
+     "gamma_S": {
+      "value": 0.0108,
+      "lo": 0.0064,
+      "hi": 0.015
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "gamma": {
+      "value": 0.0078,
+      "lo": 0.0,
+      "hi": 0.017
+     },
+     "gamma_S": {
+      "value": 0.0137,
+      "lo": 0.0022,
+      "hi": 0.0268
+     }
+    },
+    "photo_z": {
+     "gamma": {
+      "value": 0.002,
+      "lo": 0.0,
+      "hi": 0.0067
+     },
+     "gamma_S": {
+      "value": 0.002,
+      "lo": 0.0,
+      "hi": 0.0067
+     }
+    },
+    "smooth_fraction": {
+     "gamma": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "gamma_S": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "stellar_mass": {
+     "gamma": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0139
+     },
+     "gamma_S": {
+      "value": 0.0059,
+      "lo": 0.0,
+      "hi": 0.0139
+     }
+    },
+    "pooled": {
+     "gamma": {
+      "value": 0.0039,
+      "lo": 0.0015,
+      "hi": 0.0069
+     },
+     "gamma_S": {
+      "value": 0.0054,
+      "lo": 0.0022,
+      "hi": 0.0091
+     }
+    }
+   }
+  },
+  "signs": {
+   "fixed": {
+    "mag_r": {
+     "A_negative": 0.1172,
+     "B_negative": 0.1016,
+     "both_negative": 0.0469,
+     "B_negative_given_A_negative": 0.4
+    },
+    "photo_z": {
+     "A_negative": 0.1546,
+     "B_negative": 0.1487,
+     "both_negative": 0.047,
+     "B_negative_given_A_negative": 0.3038
+    },
+    "smooth_fraction": {
+     "A_negative": 0.0703,
+     "B_negative": 0.0879,
+     "both_negative": 0.0156,
+     "B_negative_given_A_negative": 0.2222
+    },
+    "stellar_mass": {
+     "A_negative": 0.1663,
+     "B_negative": 0.1859,
+     "both_negative": 0.0724,
+     "B_negative_given_A_negative": 0.4353
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "A_negative": 0.1152,
+     "B_negative": 0.125,
+     "both_negative": 0.0527,
+     "B_negative_given_A_negative": 0.4576
+    },
+    "photo_z": {
+     "A_negative": 0.0744,
+     "B_negative": 0.0744,
+     "both_negative": 0.0215,
+     "B_negative_given_A_negative": 0.2895
+    },
+    "smooth_fraction": {
+     "A_negative": 0.0566,
+     "B_negative": 0.0664,
+     "both_negative": 0.0098,
+     "B_negative_given_A_negative": 0.1724
+    },
+    "stellar_mass": {
+     "A_negative": 0.1663,
+     "B_negative": 0.1566,
+     "both_negative": 0.0646,
+     "B_negative_given_A_negative": 0.3882
+    }
+   }
+  },
+  "heldout_link": {
+   "fixed": {
+    "mag_r": {
+     "gamma": {
+      "value": 0.0612,
+      "lo": -0.0089,
+      "hi": 0.1387
+     },
+     "gamma_S": {
+      "value": 0.0874,
+      "lo": -0.0088,
+      "hi": 0.1742
+     }
+    },
+    "photo_z": {
+     "gamma": {
+      "value": 0.0057,
+      "lo": -0.0174,
+      "hi": 0.0448
+     },
+     "gamma_S": {
+      "value": 0.0066,
+      "lo": -0.0172,
+      "hi": 0.0476
+     }
+    },
+    "smooth_fraction": {
+     "gamma": {
+      "value": 0.352,
+      "lo": 0.0212,
+      "hi": 0.4851
+     },
+     "gamma_S": {
+      "value": 0.3588,
+      "lo": 0.0766,
+      "hi": 0.4913
+     }
+    },
+    "stellar_mass": {
+     "gamma": {
+      "value": 0.0542,
+      "lo": -0.0104,
+      "hi": 0.1206
+     },
+     "gamma_S": {
+      "value": 0.0532,
+      "lo": -0.0182,
+      "hi": 0.1284
+     }
+    },
+    "pooled": {
+     "gamma": {
+      "value": 0.1183,
+      "lo": 0.0272,
+      "hi": 0.1562
+     },
+     "gamma_S": {
+      "value": 0.1265,
+      "lo": 0.0415,
+      "hi": 0.1657
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "gamma": {
+      "value": 0.0981,
+      "lo": 0.0358,
+      "hi": 0.192
+     },
+     "gamma_S": {
+      "value": 0.1227,
+      "lo": 0.0442,
+      "hi": 0.2059
+     }
+    },
+    "photo_z": {
+     "gamma": {
+      "value": 0.0157,
+      "lo": -0.0177,
+      "hi": 0.0981
+     },
+     "gamma_S": {
+      "value": 0.0144,
+      "lo": -0.0178,
+      "hi": 0.0918
+     }
+    },
+    "smooth_fraction": {
+     "gamma": {
+      "value": 0.1172,
+      "lo": 0.0162,
+      "hi": 0.3475
+     },
+     "gamma_S": {
+      "value": 0.0627,
+      "lo": -0.0144,
+      "hi": 0.2097
+     }
+    },
+    "stellar_mass": {
+     "gamma": {
+      "value": 0.073,
+      "lo": -0.0189,
+      "hi": 0.1756
+     },
+     "gamma_S": {
+      "value": 0.0757,
+      "lo": -0.0188,
+      "hi": 0.179
+     }
+    },
+    "pooled": {
+     "gamma": {
+      "value": 0.076,
+      "lo": 0.0325,
+      "hi": 0.1506
+     },
+     "gamma_S": {
+      "value": 0.0689,
+      "lo": 0.0324,
+      "hi": 0.1186
+     }
+    }
+   }
+  },
+  "chain": {
+   "fixed": {
+    "mag_r": {
+     "full": {
+      "negative": {
+       "gamma": 0.0781,
+       "gamma_S": 0.0859,
+       "gamma_spread": 0.0898,
+       "D": 0.0254
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9805,
+       "gamma_S_vs_spread": 0.8945,
+       "spread_vs_D": 0.9043
+      },
+      "absorbed_over_sst_p50": 0.003700804424441196
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.1016,
+       "gamma_S": 0.1055,
+       "gamma_spread": 0.1113,
+       "D": 0.0293
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9844,
+       "gamma_S_vs_spread": 0.873,
+       "spread_vs_D": 0.8867
+      },
+      "absorbed_over_sst_p50": 0.0032799879298828277
+     }
+    },
+    "photo_z": {
+     "full": {
+      "negative": {
+       "gamma": 0.0996,
+       "gamma_S": 0.1016,
+       "gamma_spread": 0.1035,
+       "D": 0.0078
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9902,
+       "gamma_S_vs_spread": 0.8535,
+       "spread_vs_D": 0.8965
+      },
+      "absorbed_over_sst_p50": 0.00930248463407449
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.1487,
+       "gamma_S": 0.1409,
+       "gamma_spread": 0.1605,
+       "D": 0.0078
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9804,
+       "gamma_S_vs_spread": 0.7926,
+       "spread_vs_D": 0.8395
+      },
+      "absorbed_over_sst_p50": 0.007681292873323586
+     }
+    },
+    "smooth_fraction": {
+     "full": {
+      "negative": {
+       "gamma": 0.0508,
+       "gamma_S": 0.0684,
+       "gamma_spread": 0.1016,
+       "D": 0.1035
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9824,
+       "gamma_S_vs_spread": 0.8809,
+       "spread_vs_D": 0.8457
+      },
+      "absorbed_over_sst_p50": -0.005889758970861054
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.0879,
+       "gamma_S": 0.1055,
+       "gamma_spread": 0.125,
+       "D": 0.1172
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9824,
+       "gamma_S_vs_spread": 0.8555,
+       "spread_vs_D": 0.8047
+      },
+      "absorbed_over_sst_p50": -0.005788204987378934
+     }
+    },
+    "stellar_mass": {
+     "full": {
+      "negative": {
+       "gamma": 0.127,
+       "gamma_S": 0.1328,
+       "gamma_spread": 0.1484,
+       "D": 0.0371
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9746,
+       "gamma_S_vs_spread": 0.8164,
+       "spread_vs_D": 0.8457
+      },
+      "absorbed_over_sst_p50": 0.010064355744885765
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.1859,
+       "gamma_S": 0.1781,
+       "gamma_spread": 0.1898,
+       "D": 0.0372
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9765,
+       "gamma_S_vs_spread": 0.773,
+       "spread_vs_D": 0.8004
+      },
+      "absorbed_over_sst_p50": 0.008549495835065193
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "full": {
+      "negative": {
+       "gamma": 0.0957,
+       "gamma_S": 0.0996,
+       "gamma_spread": 0.1055,
+       "D": 0.0391
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9844,
+       "gamma_S_vs_spread": 0.8965,
+       "spread_vs_D": 0.8984
+      },
+      "absorbed_over_sst_p50": -0.001902759553614906
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.125,
+       "gamma_S": 0.1211,
+       "gamma_spread": 0.125,
+       "D": 0.0488
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9844,
+       "gamma_S_vs_spread": 0.8789,
+       "spread_vs_D": 0.877
+      },
+      "absorbed_over_sst_p50": -0.0002389238215591787
+     }
+    },
+    "photo_z": {
+     "full": {
+      "negative": {
+       "gamma": 0.043,
+       "gamma_S": 0.043,
+       "gamma_spread": 0.0527,
+       "D": 0.0098
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9961,
+       "gamma_S_vs_spread": 0.9199,
+       "spread_vs_D": 0.9414
+      },
+      "absorbed_over_sst_p50": 0.0017283275477119082
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.0744,
+       "gamma_S": 0.0705,
+       "gamma_spread": 0.1037,
+       "D": 0.0117
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9883,
+       "gamma_S_vs_spread": 0.8532,
+       "spread_vs_D": 0.8885
+      },
+      "absorbed_over_sst_p50": 0.0017891973235407295
+     }
+    },
+    "smooth_fraction": {
+     "full": {
+      "negative": {
+       "gamma": 0.0312,
+       "gamma_S": 0.0469,
+       "gamma_spread": 0.084,
+       "D": 0.0176
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9805,
+       "gamma_S_vs_spread": 0.9043,
+       "spread_vs_D": 0.9141
+      },
+      "absorbed_over_sst_p50": -0.00802369607012765
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.0664,
+       "gamma_S": 0.0781,
+       "gamma_spread": 0.1191,
+       "D": 0.0273
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9805,
+       "gamma_S_vs_spread": 0.877,
+       "spread_vs_D": 0.877
+      },
+      "absorbed_over_sst_p50": -0.007522342711628922
+     }
+    },
+    "stellar_mass": {
+     "full": {
+      "negative": {
+       "gamma": 0.1309,
+       "gamma_S": 0.1328,
+       "gamma_spread": 0.1094,
+       "D": 0.0391
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9824,
+       "gamma_S_vs_spread": 0.8516,
+       "spread_vs_D": 0.8867
+      },
+      "absorbed_over_sst_p50": 0.003680616738107878
+     },
+     "B": {
+      "negative": {
+       "gamma": 0.1566,
+       "gamma_S": 0.1585,
+       "gamma_spread": 0.1761,
+       "D": 0.045
+      },
+      "sign_agreement": {
+       "gamma_vs_gamma_S": 0.9824,
+       "gamma_S_vs_spread": 0.8023,
+       "spread_vs_D": 0.8102
+      },
+      "absorbed_over_sst_p50": 0.0037619645743016657
+     }
+    }
+   }
+  },
+  "bars": {
+   "fixed": {
+    "B5": {
+     "value": 0.492,
+     "lo": 0.421,
+     "hi": 0.557,
+     "held": true
+    },
+    "B6": {
+     "value": 0.0083,
+     "lo": 0.0055,
+     "hi": 0.0114,
+     "held": false
+    }
+   },
+   "tuned": {
+    "B5": {
+     "value": 0.479,
+     "lo": 0.388,
+     "hi": 0.559,
+     "held": true
+    },
+    "B6": {
+     "value": 0.0039,
+     "lo": 0.0015,
+     "hi": 0.0069,
+     "held": false
+    }
+   }
+  }
+ },
+ "physics": {
+  "mag_r": {
+   "terciles": [
+    18.1618,
+    18.3708
+   ],
+   "fixed": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 7554.603,
+       "lo": 6050.6199,
+       "hi": 8536.8404
+      },
+      "top": {
+       "value": 3141.0946,
+       "lo": 2354.1751,
+       "hi": 4007.0461
+      },
+      "top_minus_bottom": {
+       "value": -4413.5084,
+       "lo": -5664.6722,
+       "hi": -2879.5279
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 869.1483,
+       "lo": 632.389,
+       "hi": 1083.767
+      },
+      "top": {
+       "value": 825.1419,
+       "lo": 478.3196,
+       "hi": 1395.2474
+      },
+      "top_minus_bottom": {
+       "value": -44.0064,
+       "lo": -426.9269,
+       "hi": 474.6503
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1135,
+       "lo": 0.0901,
+       "hi": 0.1293
+      },
+      "top": {
+       "value": 0.217,
+       "lo": 0.1771,
+       "hi": 0.2616
+      },
+      "top_minus_bottom": {
+       "value": 0.1036,
+       "lo": 0.0649,
+       "hi": 0.1511
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0429
+      },
+      "top": {
+       "value": 0.0585,
+       "lo": 0.0081,
+       "hi": 0.1068
+      },
+      "top_minus_bottom": {
+       "value": 0.0468,
+       "lo": -0.0121,
+       "hi": 0.0965
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 75.9068,
+       "lo": 53.7699,
+       "hi": 89.9611
+      },
+      "top": {
+       "value": 79.0031,
+       "lo": 58.7578,
+       "hi": 98.6221
+      },
+      "top_minus_bottom": {
+       "value": 3.0963,
+       "lo": -15.9212,
+       "hi": 23.7445
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 7.604,
+       "lo": 4.4915,
+       "hi": 10.9188
+      },
+      "top": {
+       "value": 10.31,
+       "lo": 7.5177,
+       "hi": 12.8425
+      },
+      "top_minus_bottom": {
+       "value": 2.706,
+       "lo": -1.2361,
+       "hi": 6.4898
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1055,
+       "lo": 0.0755,
+       "hi": 0.1207
+      },
+      "top": {
+       "value": 0.1092,
+       "lo": 0.0924,
+       "hi": 0.1513
+      },
+      "top_minus_bottom": {
+       "value": 0.0038,
+       "lo": -0.0111,
+       "hi": 0.0397
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "top": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0323
+      },
+      "top_minus_bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0323
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 460.7824,
+       "lo": 382.3948,
+       "hi": 630.3205
+      },
+      "top": {
+       "value": 196.0485,
+       "lo": 162.3664,
+       "hi": 305.0513
+      },
+      "top_minus_bottom": {
+       "value": -264.734,
+       "lo": -450.6889,
+       "hi": -120.147
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 105.0805,
+       "lo": 85.5225,
+       "hi": 124.1578
+      },
+      "top": {
+       "value": 52.4658,
+       "lo": 25.7214,
+       "hi": 81.2076
+      },
+      "top_minus_bottom": {
+       "value": -52.6147,
+       "lo": -84.4006,
+       "hi": -16.7151
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1826,
+       "lo": 0.1408,
+       "hi": 0.2139
+      },
+      "top": {
+       "value": 0.1736,
+       "lo": 0.135,
+       "hi": 0.2186
+      },
+      "top_minus_bottom": {
+       "value": -0.009,
+       "lo": -0.0604,
+       "hi": 0.051
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0351,
+       "lo": 0.0059,
+       "hi": 0.0694
+      },
+      "top": {
+       "value": 0.269,
+       "lo": 0.0849,
+       "hi": 0.4362
+      },
+      "top_minus_bottom": {
+       "value": 0.2339,
+       "lo": 0.0459,
+       "hi": 0.4055
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 5544.4139,
+       "lo": 4310.2119,
+       "hi": 6405.6722
+      },
+      "top": {
+       "value": 3434.0298,
+       "lo": 2673.4536,
+       "hi": 5281.7411
+      },
+      "top_minus_bottom": {
+       "value": -2110.3842,
+       "lo": -3149.0235,
+       "hi": -3.1206
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 754.8587,
+       "lo": 498.1063,
+       "hi": 968.0602
+      },
+      "top": {
+       "value": 507.7232,
+       "lo": 376.1925,
+       "hi": 779.656
+      },
+      "top_minus_bottom": {
+       "value": -247.1355,
+       "lo": -483.579,
+       "hi": 121.3758
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1146,
+       "lo": 0.0739,
+       "hi": 0.1391
+      },
+      "top": {
+       "value": 0.1289,
+       "lo": 0.0853,
+       "hi": 0.1559
+      },
+      "top_minus_bottom": {
+       "value": 0.0143,
+       "lo": -0.0247,
+       "hi": 0.0509
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0351,
+       "lo": 0.0,
+       "hi": 0.0987
+      },
+      "top": {
+       "value": 0.0351,
+       "lo": 0.0,
+       "hi": 0.087
+      },
+      "top_minus_bottom": {
+       "value": 0.0,
+       "lo": -0.0346,
+       "hi": 0.0345
+      }
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 6127.1106,
+       "lo": 5072.3223,
+       "hi": 6874.7265
+      },
+      "top": {
+       "value": 2707.7136,
+       "lo": 2048.6786,
+       "hi": 3315.8591
+      },
+      "top_minus_bottom": {
+       "value": -3419.397,
+       "lo": -4436.7486,
+       "hi": -2259.2603
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 2124.2762,
+       "lo": 1659.3652,
+       "hi": 2540.7548
+      },
+      "top": {
+       "value": 1328.1107,
+       "lo": 693.7937,
+       "hi": 2210.8191
+      },
+      "top_minus_bottom": {
+       "value": -796.1655,
+       "lo": -1513.1601,
+       "hi": 156.6279
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.2907,
+       "lo": 0.2493,
+       "hi": 0.3224
+      },
+      "top": {
+       "value": 0.3507,
+       "lo": 0.2326,
+       "hi": 0.4513
+      },
+      "top_minus_bottom": {
+       "value": 0.06,
+       "lo": -0.0588,
+       "hi": 0.1688
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0214
+      },
+      "top": {
+       "value": 0.0643,
+       "lo": 0.0242,
+       "hi": 0.1048
+      },
+      "top_minus_bottom": {
+       "value": 0.0585,
+       "lo": 0.0163,
+       "hi": 0.0995
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 56.6358,
+       "lo": 42.4664,
+       "hi": 72.5149
+      },
+      "top": {
+       "value": 60.3319,
+       "lo": 44.0188,
+       "hi": 79.7075
+      },
+      "top_minus_bottom": {
+       "value": 3.6961,
+       "lo": -13.01,
+       "hi": 18.8402
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 22.584,
+       "lo": 14.6559,
+       "hi": 31.2854
+      },
+      "top": {
+       "value": 25.8635,
+       "lo": 21.1314,
+       "hi": 30.9835
+      },
+      "top_minus_bottom": {
+       "value": 3.2796,
+       "lo": -4.8307,
+       "hi": 11.4939
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.283,
+       "lo": 0.225,
+       "hi": 0.3119
+      },
+      "top": {
+       "value": 0.289,
+       "lo": 0.2354,
+       "hi": 0.348
+      },
+      "top_minus_bottom": {
+       "value": 0.006,
+       "lo": -0.0428,
+       "hi": 0.0591
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "top": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0364
+      },
+      "top_minus_bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0364
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 367.009,
+       "lo": 288.3606,
+       "hi": 457.6835
+      },
+      "top": {
+       "value": 154.2303,
+       "lo": 126.8691,
+       "hi": 240.324
+      },
+      "top_minus_bottom": {
+       "value": -212.7787,
+       "lo": -307.6474,
+       "hi": -100.9742
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 228.8011,
+       "lo": 165.902,
+       "hi": 267.4178
+      },
+      "top": {
+       "value": 97.0941,
+       "lo": 52.4304,
+       "hi": 143.5926
+      },
+      "top_minus_bottom": {
+       "value": -131.707,
+       "lo": -190.8468,
+       "hi": -50.2553
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3765,
+       "lo": 0.3326,
+       "hi": 0.4177
+      },
+      "top": {
+       "value": 0.3508,
+       "lo": 0.2437,
+       "hi": 0.4327
+      },
+      "top_minus_bottom": {
+       "value": -0.0257,
+       "lo": -0.1386,
+       "hi": 0.0689
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0325
+      },
+      "top": {
+       "value": 0.0351,
+       "lo": 0.0087,
+       "hi": 0.0556
+      },
+      "top_minus_bottom": {
+       "value": 0.0234,
+       "lo": -0.0128,
+       "hi": 0.0495
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 4361.2942,
+       "lo": 3444.7895,
+       "hi": 5292.8733
+      },
+      "top": {
+       "value": 2825.8081,
+       "lo": 2141.987,
+       "hi": 4206.1842
+      },
+      "top_minus_bottom": {
+       "value": -1535.486,
+       "lo": -2581.9671,
+       "hi": 72.9837
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 1836.192,
+       "lo": 1359.6157,
+       "hi": 2347.0925
+      },
+      "top": {
+       "value": 909.295,
+       "lo": 702.4527,
+       "hi": 1710.3153
+      },
+      "top_minus_bottom": {
+       "value": -926.897,
+       "lo": -1439.8819,
+       "hi": -44.9597
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.2882,
+       "lo": 0.2306,
+       "hi": 0.3404
+      },
+      "top": {
+       "value": 0.2654,
+       "lo": 0.1678,
+       "hi": 0.3368
+      },
+      "top_minus_bottom": {
+       "value": -0.0228,
+       "lo": -0.1073,
+       "hi": 0.0464
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0468,
+       "lo": 0.0061,
+       "hi": 0.1118
+      },
+      "top": {
+       "value": 0.0292,
+       "lo": 0.0076,
+       "hi": 0.0612
+      },
+      "top_minus_bottom": {
+       "value": -0.0175,
+       "lo": -0.0914,
+       "hi": 0.0406
+      }
+     }
+    }
+   }
+  },
+  "photo_z": {
+   "terciles": [
+    0.1801,
+    0.2058
+   ],
+   "fixed": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 6888.1879,
+       "lo": 5673.7293,
+       "hi": 8536.8404
+      },
+      "top": {
+       "value": 3249.9172,
+       "lo": 2409.4138,
+       "hi": 3927.3189
+      },
+      "top_minus_bottom": {
+       "value": -3638.2706,
+       "lo": -5540.92,
+       "hi": -2322.7206
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 1137.6936,
+       "lo": 786.3464,
+       "hi": 1433.3789
+      },
+      "top": {
+       "value": 805.3995,
+       "lo": 541.2268,
+       "hi": 1080.4575
+      },
+      "top_minus_bottom": {
+       "value": -332.2941,
+       "lo": -711.777,
+       "hi": 81.1648
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1499,
+       "lo": 0.1264,
+       "hi": 0.1805
+      },
+      "top": {
+       "value": 0.1993,
+       "lo": 0.1834,
+       "hi": 0.229
+      },
+      "top_minus_bottom": {
+       "value": 0.0495,
+       "lo": 0.0166,
+       "hi": 0.0919
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0175,
+       "lo": 0.0,
+       "hi": 0.0533
+      },
+      "top": {
+       "value": 0.0234,
+       "lo": 0.0,
+       "hi": 0.0526
+      },
+      "top_minus_bottom": {
+       "value": 0.0058,
+       "lo": -0.0401,
+       "hi": 0.0403
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 72.0246,
+       "lo": 45.9612,
+       "hi": 86.1717
+      },
+      "top": {
+       "value": 75.6321,
+       "lo": 55.7764,
+       "hi": 101.2062
+      },
+      "top_minus_bottom": {
+       "value": 3.6075,
+       "lo": -19.3361,
+       "hi": 37.3285
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 8.6413,
+       "lo": 5.2056,
+       "hi": 11.9388
+      },
+      "top": {
+       "value": 7.6891,
+       "lo": 6.1467,
+       "hi": 9.7663
+      },
+      "top_minus_bottom": {
+       "value": -0.9521,
+       "lo": -4.5573,
+       "hi": 2.8447
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1211,
+       "lo": 0.1089,
+       "hi": 0.1342
+      },
+      "top": {
+       "value": 0.0854,
+       "lo": 0.0672,
+       "hi": 0.1021
+      },
+      "top_minus_bottom": {
+       "value": -0.0356,
+       "lo": -0.0578,
+       "hi": -0.0168
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0219
+      },
+      "top": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0179
+      },
+      "top_minus_bottom": {
+       "value": 0.0,
+       "lo": -0.019,
+       "hi": 0.0152
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 547.3071,
+       "lo": 399.9121,
+       "hi": 708.4177
+      },
+      "top": {
+       "value": 198.1851,
+       "lo": 169.9259,
+       "hi": 266.8292
+      },
+      "top_minus_bottom": {
+       "value": -349.1219,
+       "lo": -508.9078,
+       "hi": -182.2998
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 104.2466,
+       "lo": 69.9304,
+       "hi": 134.5598
+      },
+      "top": {
+       "value": 64.8797,
+       "lo": 41.6839,
+       "hi": 93.4971
+      },
+      "top_minus_bottom": {
+       "value": -39.3669,
+       "lo": -76.9747,
+       "hi": 7.9331
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1483,
+       "lo": 0.132,
+       "hi": 0.1689
+      },
+      "top": {
+       "value": 0.2225,
+       "lo": 0.1731,
+       "hi": 0.2656
+      },
+      "top_minus_bottom": {
+       "value": 0.0742,
+       "lo": 0.0262,
+       "hi": 0.1176
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0351,
+       "lo": 0.0063,
+       "hi": 0.0686
+      },
+      "top": {
+       "value": 0.1696,
+       "lo": 0.051,
+       "hi": 0.322
+      },
+      "top_minus_bottom": {
+       "value": 0.1345,
+       "lo": 0.0087,
+       "hi": 0.2867
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 5984.3951,
+       "lo": 4379.3123,
+       "hi": 7383.8931
+      },
+      "top": {
+       "value": 2991.612,
+       "lo": 2433.1253,
+       "hi": 3960.3721
+      },
+      "top_minus_bottom": {
+       "value": -2992.7831,
+       "lo": -4462.1534,
+       "hi": -1262.3727
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 633.7308,
+       "lo": 536.0807,
+       "hi": 833.8793
+      },
+      "top": {
+       "value": 450.8797,
+       "lo": 343.4996,
+       "hi": 666.668
+      },
+      "top_minus_bottom": {
+       "value": -182.8511,
+       "lo": -392.0528,
+       "hi": 29.2993
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1138,
+       "lo": 0.09,
+       "hi": 0.1316
+      },
+      "top": {
+       "value": 0.1229,
+       "lo": 0.091,
+       "hi": 0.1531
+      },
+      "top_minus_bottom": {
+       "value": 0.0091,
+       "lo": -0.0254,
+       "hi": 0.0456
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0175,
+       "lo": 0.0,
+       "hi": 0.0539
+      },
+      "top": {
+       "value": 0.0351,
+       "lo": 0.0,
+       "hi": 0.0859
+      },
+      "top_minus_bottom": {
+       "value": 0.0175,
+       "lo": -0.013,
+       "hi": 0.053
+      }
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 5234.5106,
+       "lo": 4326.3956,
+       "hi": 6347.0707
+      },
+      "top": {
+       "value": 2462.8337,
+       "lo": 1993.5334,
+       "hi": 3139.4749
+      },
+      "top_minus_bottom": {
+       "value": -2771.6769,
+       "lo": -3951.9523,
+       "hi": -1760.0691
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 2565.3279,
+       "lo": 1818.3054,
+       "hi": 3325.4296
+      },
+      "top": {
+       "value": 1413.4749,
+       "lo": 995.6292,
+       "hi": 1894.2545
+      },
+      "top_minus_bottom": {
+       "value": -1151.853,
+       "lo": -2073.3619,
+       "hi": -315.616
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3448,
+       "lo": 0.2948,
+       "hi": 0.4067
+      },
+      "top": {
+       "value": 0.3637,
+       "lo": 0.282,
+       "hi": 0.4098
+      },
+      "top_minus_bottom": {
+       "value": 0.0189,
+       "lo": -0.0846,
+       "hi": 0.0861
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0175,
+       "lo": 0.0,
+       "hi": 0.0405
+      },
+      "top": {
+       "value": 0.0526,
+       "lo": 0.0151,
+       "hi": 0.1057
+      },
+      "top_minus_bottom": {
+       "value": 0.0351,
+       "lo": -0.0092,
+       "hi": 0.0914
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 50.0312,
+       "lo": 34.6587,
+       "hi": 68.8755
+      },
+      "top": {
+       "value": 59.3896,
+       "lo": 42.8159,
+       "hi": 83.7552
+      },
+      "top_minus_bottom": {
+       "value": 9.3584,
+       "lo": -11.5986,
+       "hi": 34.8819
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 25.3611,
+       "lo": 13.7111,
+       "hi": 32.2952
+      },
+      "top": {
+       "value": 22.0759,
+       "lo": 18.0022,
+       "hi": 28.0315
+      },
+      "top_minus_bottom": {
+       "value": -3.2851,
+       "lo": -10.7146,
+       "hi": 9.009
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3105,
+       "lo": 0.2811,
+       "hi": 0.3356
+      },
+      "top": {
+       "value": 0.2539,
+       "lo": 0.2316,
+       "hi": 0.289
+      },
+      "top_minus_bottom": {
+       "value": -0.0566,
+       "lo": -0.0921,
+       "hi": -0.0053
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0219
+      },
+      "top": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0217
+      },
+      "top_minus_bottom": {
+       "value": 0.0,
+       "lo": -0.0192,
+       "hi": 0.0177
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 431.7113,
+       "lo": 314.1279,
+       "hi": 540.4327
+      },
+      "top": {
+       "value": 151.0448,
+       "lo": 127.0125,
+       "hi": 193.4981
+      },
+      "top_minus_bottom": {
+       "value": -280.6665,
+       "lo": -381.6823,
+       "hi": -150.2281
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 241.252,
+       "lo": 163.743,
+       "hi": 296.7947
+      },
+      "top": {
+       "value": 124.2332,
+       "lo": 73.7334,
+       "hi": 151.4064
+      },
+      "top_minus_bottom": {
+       "value": -117.0188,
+       "lo": -188.1461,
+       "hi": -31.7849
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3477,
+       "lo": 0.3163,
+       "hi": 0.3885
+      },
+      "top": {
+       "value": 0.3913,
+       "lo": 0.3269,
+       "hi": 0.4522
+      },
+      "top_minus_bottom": {
+       "value": 0.0436,
+       "lo": -0.0293,
+       "hi": 0.1081
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "top": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0294
+      },
+      "top_minus_bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0294
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 5097.6814,
+       "lo": 3216.8616,
+       "hi": 5751.3853
+      },
+      "top": {
+       "value": 2801.1729,
+       "lo": 2142.5523,
+       "hi": 3612.7692
+      },
+      "top_minus_bottom": {
+       "value": -2296.5085,
+       "lo": -3159.5477,
+       "hi": -344.0284
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 2006.5545,
+       "lo": 1448.2295,
+       "hi": 2448.672
+      },
+      "top": {
+       "value": 659.6838,
+       "lo": 538.8834,
+       "hi": 958.6908
+      },
+      "top_minus_bottom": {
+       "value": -1346.8707,
+       "lo": -1774.0741,
+       "hi": -752.9058
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3051,
+       "lo": 0.2727,
+       "hi": 0.332
+      },
+      "top": {
+       "value": 0.2128,
+       "lo": 0.1459,
+       "hi": 0.2668
+      },
+      "top_minus_bottom": {
+       "value": -0.0923,
+       "lo": -0.1601,
+       "hi": -0.034
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0175,
+       "lo": 0.0,
+       "hi": 0.0539
+      },
+      "top": {
+       "value": 0.0585,
+       "lo": 0.0255,
+       "hi": 0.1009
+      },
+      "top_minus_bottom": {
+       "value": 0.0409,
+       "lo": -0.0152,
+       "hi": 0.0924
+      }
+     }
+    }
+   }
+  },
+  "smooth_fraction": {
+   "terciles": [
+    0.7244,
+    0.7858
+   ],
+   "fixed": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 6015.1175,
+       "lo": 4330.1159,
+       "hi": 8206.0306
+      },
+      "top": {
+       "value": 4416.49,
+       "lo": 2980.5405,
+       "hi": 5781.1297
+      },
+      "top_minus_bottom": {
+       "value": -1598.6275,
+       "lo": -4143.4318,
+       "hi": 517.9749
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 670.2243,
+       "lo": 507.0875,
+       "hi": 1037.6181
+      },
+      "top": {
+       "value": 1241.5629,
+       "lo": 726.5437,
+       "hi": 1655.8578
+      },
+      "top_minus_bottom": {
+       "value": 571.3386,
+       "lo": -44.0282,
+       "hi": 1000.9247
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1176,
+       "lo": 0.0719,
+       "hi": 0.1334
+      },
+      "top": {
+       "value": 0.2159,
+       "lo": 0.1712,
+       "hi": 0.2528
+      },
+      "top_minus_bottom": {
+       "value": 0.0983,
+       "lo": 0.0551,
+       "hi": 0.1627
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0234,
+       "lo": 0.0,
+       "hi": 0.0599
+      },
+      "top": {
+       "value": 0.0468,
+       "lo": 0.0,
+       "hi": 0.0935
+      },
+      "top_minus_bottom": {
+       "value": 0.0234,
+       "lo": -0.0394,
+       "hi": 0.0746
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 59.8506,
+       "lo": 34.7935,
+       "hi": 116.8954
+      },
+      "top": {
+       "value": 86.2246,
+       "lo": 81.8802,
+       "hi": 98.8745
+      },
+      "top_minus_bottom": {
+       "value": 26.374,
+       "lo": -27.5827,
+       "hi": 54.7953
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 5.3426,
+       "lo": 3.5256,
+       "hi": 8.1216
+      },
+      "top": {
+       "value": 11.356,
+       "lo": 8.8353,
+       "hi": 12.9267
+      },
+      "top_minus_bottom": {
+       "value": 6.0134,
+       "lo": 2.3385,
+       "hi": 8.5091
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.0992,
+       "lo": 0.0419,
+       "hi": 0.1274
+      },
+      "top": {
+       "value": 0.113,
+       "lo": 0.0912,
+       "hi": 0.1343
+      },
+      "top_minus_bottom": {
+       "value": 0.0138,
+       "lo": -0.0189,
+       "hi": 0.0723
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0294
+      },
+      "top": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "top_minus_bottom": {
+       "value": -0.0117,
+       "lo": -0.0294,
+       "hi": 0.0
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 476.7403,
+       "lo": 364.4012,
+       "hi": 697.1755
+      },
+      "top": {
+       "value": 178.0977,
+       "lo": 160.6251,
+       "hi": 235.9737
+      },
+      "top_minus_bottom": {
+       "value": -298.6426,
+       "lo": -521.2819,
+       "hi": -183.2152
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 87.9761,
+       "lo": 66.9633,
+       "hi": 121.3256
+      },
+      "top": {
+       "value": 53.8772,
+       "lo": 27.5919,
+       "hi": 85.1281
+      },
+      "top_minus_bottom": {
+       "value": -34.0989,
+       "lo": -72.0889,
+       "hi": 3.337
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.1567,
+       "lo": 0.1328,
+       "hi": 0.1831
+      },
+      "top": {
+       "value": 0.2285,
+       "lo": 0.1651,
+       "hi": 0.2799
+      },
+      "top_minus_bottom": {
+       "value": 0.0717,
+       "lo": 0.0053,
+       "hi": 0.1283
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0159
+      },
+      "top": {
+       "value": 0.2982,
+       "lo": 0.1351,
+       "hi": 0.4352
+      },
+      "top_minus_bottom": {
+       "value": 0.2924,
+       "lo": 0.1299,
+       "hi": 0.4293
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 3984.3701,
+       "lo": 3041.2283,
+       "hi": 6059.3744
+      },
+      "top": {
+       "value": 4061.1503,
+       "lo": 3430.2159,
+       "hi": 5358.4085
+      },
+      "top_minus_bottom": {
+       "value": 76.7802,
+       "lo": -1862.2236,
+       "hi": 1705.8824
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 422.466,
+       "lo": 239.7972,
+       "hi": 697.6942
+      },
+      "top": {
+       "value": 753.0571,
+       "lo": 533.8761,
+       "hi": 1012.1677
+      },
+      "top_minus_bottom": {
+       "value": 330.5911,
+       "lo": -46.6897,
+       "hi": 653.6257
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.0933,
+       "lo": 0.0576,
+       "hi": 0.1355
+      },
+      "top": {
+       "value": 0.1601,
+       "lo": 0.1343,
+       "hi": 0.1736
+      },
+      "top_minus_bottom": {
+       "value": 0.0669,
+       "lo": 0.0156,
+       "hi": 0.1084
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0702,
+       "lo": 0.0,
+       "hi": 0.1728
+      },
+      "top": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0311
+      },
+      "top_minus_bottom": {
+       "value": -0.0585,
+       "lo": -0.163,
+       "hi": 0.0209
+      }
+     }
+    }
+   },
+   "tuned": {
+    "mag_r": {
+     "mismatch": {
+      "bottom": {
+       "value": 5219.4658,
+       "lo": 3380.184,
+       "hi": 6847.321
+      },
+      "top": {
+       "value": 3537.3646,
+       "lo": 2759.148,
+       "hi": 4529.1752
+      },
+      "top_minus_bottom": {
+       "value": -1682.1011,
+       "lo": -3288.8308,
+       "hi": 425.4882
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 1662.0962,
+       "lo": 1122.5044,
+       "hi": 2531.8497
+      },
+      "top": {
+       "value": 2137.7049,
+       "lo": 1144.3403,
+       "hi": 3072.3958
+      },
+      "top_minus_bottom": {
+       "value": 475.6088,
+       "lo": -815.4062,
+       "hi": 1538.6352
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3106,
+       "lo": 0.1736,
+       "hi": 0.3677
+      },
+      "top": {
+       "value": 0.3569,
+       "lo": 0.2515,
+       "hi": 0.4411
+      },
+      "top_minus_bottom": {
+       "value": 0.0463,
+       "lo": -0.0819,
+       "hi": 0.2067
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0526,
+       "lo": 0.0206,
+       "hi": 0.1042
+      },
+      "top": {
+       "value": 0.0351,
+       "lo": 0.0,
+       "hi": 0.0671
+      },
+      "top_minus_bottom": {
+       "value": -0.0175,
+       "lo": -0.0739,
+       "hi": 0.0219
+      }
+     }
+    },
+    "photo_z": {
+     "mismatch": {
+      "bottom": {
+       "value": 43.8716,
+       "lo": 28.1336,
+       "hi": 94.4101
+      },
+      "top": {
+       "value": 68.6009,
+       "lo": 62.6993,
+       "hi": 79.6633
+      },
+      "top_minus_bottom": {
+       "value": 24.7294,
+       "lo": -25.1975,
+       "hi": 40.8087
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 13.9774,
+       "lo": 10.1092,
+       "hi": 21.195
+      },
+      "top": {
+       "value": 31.805,
+       "lo": 28.6722,
+       "hi": 34.4007
+      },
+      "top_minus_bottom": {
+       "value": 17.8276,
+       "lo": 9.9025,
+       "hi": 22.2035
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.2469,
+       "lo": 0.1368,
+       "hi": 0.311
+      },
+      "top": {
+       "value": 0.2923,
+       "lo": 0.2692,
+       "hi": 0.3303
+      },
+      "top_minus_bottom": {
+       "value": 0.0453,
+       "lo": -0.0246,
+       "hi": 0.1606
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0234,
+       "lo": 0.0,
+       "hi": 0.0565
+      },
+      "top": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "top_minus_bottom": {
+       "value": -0.0234,
+       "lo": -0.0565,
+       "hi": 0.0
+      }
+     }
+    },
+    "smooth_fraction": {
+     "mismatch": {
+      "bottom": {
+       "value": 383.2488,
+       "lo": 290.5624,
+       "hi": 535.0535
+      },
+      "top": {
+       "value": 130.631,
+       "lo": 107.9801,
+       "hi": 167.3398
+      },
+      "top_minus_bottom": {
+       "value": -252.6178,
+       "lo": -403.7474,
+       "hi": -156.7126
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 178.6185,
+       "lo": 126.0257,
+       "hi": 281.7095
+      },
+      "top": {
+       "value": 96.9197,
+       "lo": 52.4304,
+       "hi": 150.4134
+      },
+      "top_minus_bottom": {
+       "value": -81.6989,
+       "lo": -188.5249,
+       "hi": -8.16
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.3347,
+       "lo": 0.2963,
+       "hi": 0.398
+      },
+      "top": {
+       "value": 0.4215,
+       "lo": 0.2812,
+       "hi": 0.4641
+      },
+      "top_minus_bottom": {
+       "value": 0.0868,
+       "lo": -0.0558,
+       "hi": 0.1425
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0058,
+       "lo": 0.0,
+       "hi": 0.0236
+      },
+      "top": {
+       "value": 0.0351,
+       "lo": 0.0077,
+       "hi": 0.0583
+      },
+      "top_minus_bottom": {
+       "value": 0.0292,
+       "lo": -0.0045,
+       "hi": 0.0553
+      }
+     }
+    },
+    "stellar_mass": {
+     "mismatch": {
+      "bottom": {
+       "value": 3216.8616,
+       "lo": 2324.3783,
+       "hi": 5288.0863
+      },
+      "top": {
+       "value": 3426.0292,
+       "lo": 2714.9704,
+       "hi": 4040.2727
+      },
+      "top_minus_bottom": {
+       "value": 209.1675,
+       "lo": -1842.0552,
+       "hi": 1219.3383
+      }
+     },
+     "gamma": {
+      "bottom": {
+       "value": 971.1452,
+       "lo": 639.22,
+       "hi": 1887.4838
+      },
+      "top": {
+       "value": 1720.8139,
+       "lo": 1158.4399,
+       "hi": 2208.8744
+      },
+      "top_minus_bottom": {
+       "value": 749.6687,
+       "lo": -260.5634,
+       "hi": 1414.3293
+      }
+     },
+     "capture": {
+      "bottom": {
+       "value": 0.2229,
+       "lo": 0.1662,
+       "hi": 0.2879
+      },
+      "top": {
+       "value": 0.3141,
+       "lo": 0.2713,
+       "hi": 0.3704
+      },
+      "top_minus_bottom": {
+       "value": 0.0913,
+       "lo": 0.0185,
+       "hi": 0.1751
+      }
+     },
+     "t0_share": {
+      "bottom": {
+       "value": 0.0585,
+       "lo": 0.0094,
+       "hi": 0.116
+      },
+      "top": {
+       "value": 0.0117,
+       "lo": 0.0,
+       "hi": 0.0289
+      },
+      "top_minus_bottom": {
+       "value": -0.0468,
+       "lo": -0.1047,
+       "hi": 0.0055
+      }
+     }
+    }
+   }
+  },
+  "intervals_excluding_zero_of_24": {
+   "mismatch": 13,
+   "gamma": 9,
+   "capture": 10,
+   "t0_share": 4
+  }
+ },
+ "part4": {
+  "mag_r": {
+   "oof_r2_fixed": 0.5159312856012055,
+   "oof_r2_tuned": 0.6645302128484578,
+   "record_oof_r2_fixed": 0.5159312856012083,
+   "record_oof_r2_tuned": 0.6645302128484574,
+   "alpha_median_fold": 0.31622776601683794,
+   "calibration_slope_fixed": 1.3338730952053879,
+   "calibration_slope_tuned": 1.0097473618728152,
+   "prediction_shrinkage": 1.398865619865244,
+   "w_norm_ratio": 4.62269731210373,
+   "frames": {
+    "pca": {
+     "nor_ratio_p50": 5.8993796988132186,
+     "nor_ratio_of_medians": 5.8947868603310605,
+     "tan_ratio_p50": 1.3561758769572203,
+     "tan_ratio_of_medians": 1.3489320594553602,
+     "normal_fraction_fixed_p50": 0.7705159324409769,
+     "normal_fraction_tuned_p50": 0.9825491239359967
+    },
+    "decoder": {
+     "nor_ratio_p50": 5.519976048401617,
+     "nor_ratio_of_medians": 5.533136868432799,
+     "tan_ratio_p50": 1.4335143214237616,
+     "tan_ratio_of_medians": 1.4109490734278949,
+     "normal_fraction_fixed_p50": 0.8227904557927068,
+     "normal_fraction_tuned_p50": 0.9848389151548012
+    }
+   },
+   "timestamp": "2026-11-15T01:02:07.334173+00:00"
+  },
+  "photo_z": {
+   "oof_r2_fixed": 0.5082332941753944,
+   "oof_r2_tuned": 0.6665786732892418,
+   "record_oof_r2_fixed": 0.5082332941753951,
+   "record_oof_r2_tuned": 0.6665786732892421,
+   "alpha_median_fold": 0.31622776601683794,
+   "calibration_slope_fixed": 1.3230230904399432,
+   "calibration_slope_tuned": 1.0061561398200125,
+   "prediction_shrinkage": 1.4024135468089793,
+   "w_norm_ratio": 4.9561983943557895,
+   "frames": {
+    "pca": {
+     "nor_ratio_p50": 6.569105696722656,
+     "nor_ratio_of_medians": 6.559346401232272,
+     "tan_ratio_p50": 1.573948271096765,
+     "tan_ratio_of_medians": 1.5318691031584348,
+     "normal_fraction_fixed_p50": 0.7390324346078758,
+     "normal_fraction_tuned_p50": 0.9780822627801978
+    },
+    "decoder": {
+     "nor_ratio_p50": 5.910057001359441,
+     "nor_ratio_of_medians": 5.920952554289428,
+     "tan_ratio_p50": 1.6097336265253737,
+     "tan_ratio_of_medians": 1.5692075214403378,
+     "normal_fraction_fixed_p50": 0.8234429378374852,
+     "normal_fraction_tuned_p50": 0.9837311136803633
+    }
+   },
+   "timestamp": "2026-11-15T01:02:07.334303+00:00"
+  },
+  "smooth_fraction": {
+   "oof_r2_fixed": 0.5340461972059263,
+   "oof_r2_tuned": 0.6746391688268072,
+   "record_oof_r2_fixed": 0.5340461972059212,
+   "record_oof_r2_tuned": 0.674639168826807,
+   "alpha_median_fold": 0.31622776601683794,
+   "calibration_slope_fixed": 1.279736471701564,
+   "calibration_slope_tuned": 1.0067585499544989,
+   "prediction_shrinkage": 1.3440163411479344,
+   "w_norm_ratio": 5.060071943815107,
+   "frames": {
+    "pca": {
+     "nor_ratio_p50": 5.914080563498986,
+     "nor_ratio_of_medians": 5.916505824516932,
+     "tan_ratio_p50": 1.1704532210333176,
+     "tan_ratio_of_medians": 1.167451919369601,
+     "normal_fraction_fixed_p50": 0.8488621627950543,
+     "normal_fraction_tuned_p50": 0.9925348860953844
+    },
+    "decoder": {
+     "nor_ratio_p50": 5.775350431515889,
+     "nor_ratio_of_medians": 5.784058827040776,
+     "tan_ratio_p50": 1.2808118961490977,
+     "tan_ratio_of_medians": 1.2357344416045333,
+     "normal_fraction_fixed_p50": 0.8683922005653699,
+     "normal_fraction_tuned_p50": 0.9926403475651894
+    }
+   },
+   "timestamp": "2026-11-15T01:02:07.334386+00:00"
+  },
+  "stellar_mass": {
+   "oof_r2_fixed": 0.477480583405711,
+   "oof_r2_tuned": 0.6397309462287515,
+   "record_oof_r2_fixed": 0.47748058340571176,
+   "record_oof_r2_tuned": 0.6397309462287508,
+   "alpha_median_fold": 0.31622776601683794,
+   "calibration_slope_fixed": 1.323313693503758,
+   "calibration_slope_tuned": 1.0063799333994814,
+   "prediction_shrinkage": 1.4191755317732078,
+   "w_norm_ratio": 5.150466197926496,
+   "frames": {
+    "pca": {
+     "nor_ratio_p50": 6.5186887669748375,
+     "nor_ratio_of_medians": 6.513354518997038,
+     "tan_ratio_p50": 1.5441118967392997,
+     "tan_ratio_of_medians": 1.5051420234909523,
+     "normal_fraction_fixed_p50": 0.7772739415115224,
+     "normal_fraction_tuned_p50": 0.9829519396673001
+    },
+    "decoder": {
+     "nor_ratio_p50": 5.989916400361966,
+     "nor_ratio_of_medians": 5.986125091416982,
+     "tan_ratio_p50": 1.6513802183135282,
+     "tan_ratio_of_medians": 1.5539475464442145,
+     "normal_fraction_fixed_p50": 0.8494253588779969,
+     "normal_fraction_tuned_p50": 0.9872439229117757
+    }
+   },
+   "timestamp": "2026-11-15T01:02:07.334459+00:00"
+  }
+ },
+ "anchors_without_alignment": {
+  "fixed": {
+   "mag_r": 14,
+   "photo_z": 18,
+   "smooth_fraction": 18,
+   "stellar_mass": 29
+  },
+  "tuned": {
+   "mag_r": 14,
+   "photo_z": 18,
+   "smooth_fraction": 19,
+   "stellar_mass": 29
+  }
+ },
+ "twin_anchors_without_alignment": {
+  "fixed": {
+   "mag_r": 104,
+   "photo_z": 99,
+   "smooth_fraction": 114,
+   "stellar_mass": 92
+  },
+  "tuned": {
+   "mag_r": 105,
+   "photo_z": 98,
+   "smooth_fraction": 114,
+   "stellar_mass": 92
+  }
+ }
+}

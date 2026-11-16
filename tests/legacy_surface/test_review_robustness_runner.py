@@ -62,7 +62,7 @@ def test_extended_controls_and_partials(smoke):
     np.testing.assert_array_equal(Z_ext[:, -2], sq["cols"]["hess_label"])
     parts = rr.partials(sq["cols"], pp["r2"], Z_ext, 50)
     ref = rr.ppf.partial_row(sq["cols"][rr.MISMATCH], pp["r2"], Z_ext, 50)
-    assert parts[rr.MISMATCH]["partial"] == ref["partial"] and set(parts) == {rr.MISMATCH, rr.ALIGN}
+    assert parts[rr.MISMATCH]["partial"] == ref["partial"] and set(parts) == set(rr.COLUMNS)
 
 
 def test_refuses_geometry_sha_mismatch(tmp_path, monkeypatch):

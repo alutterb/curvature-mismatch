@@ -1,8 +1,9 @@
 """Layer contract of src/curvyprobes (spec 5.6): a lower layer never imports a higher one, plus the named rules.
 
-L7 cli; L6 sweep, qm9; L5 experiments; L4 reports; L3 probes, models.fit, fixtures; L2 geometry, models.autoencoder,
-data; L1 stats, storage; L0 runtime, config, third_party. geometry never imports models; reports never imports
-experiments or torch; sweep never imports experiments, models or torch; qm9 imports only sweep.manifest from sweep;
+L7 cli; L6 sweep, qm9; L5 experiments; L4 reports; L3 probes, models.fit, models.smooth_predictor, fixtures;
+L2 geometry, models.autoencoder, data; L1 stats, storage; L0 runtime, config, third_party. geometry never imports
+models; reports never imports experiments or torch; sweep never imports experiments, models or torch; qm9 imports only
+sweep.manifest from sweep;
 torch only in the [torch] modules (plus runtime and cli, which apply the RUNNER thread policy, and the experiments,
 whose moved bodies call torch); package imports are absolute; nothing imports the old trees (pu_manifold, sweep,
 third_party at top level, runners) or paper. Every import statement counts, at module level or inside a function.
@@ -13,10 +14,10 @@ from typing import Dict, List, Optional
 
 PKG = Path(__file__).resolve().parents[2] / "src" / "curvyprobes"
 LAYER = {"cli": 7, "__main__": 7, "sweep": 6, "qm9": 6, "experiments": 5, "reports": 4, "probes": 3, "models.fit": 3,
-         "fixtures": 3, "geometry": 2, "models.autoencoder": 2, "data": 2, "stats": 1, "storage": 1, "runtime": 0,
-         "config": 0, "third_party": 0, "": 0}
-TORCH = ("models.autoencoder", "models.fit", "geometry.decoder", "geometry.fidelity", "fixtures", "qm9.embed",
-         "experiments", "runtime", "cli")
+         "models.smooth_predictor": 3, "fixtures": 3, "geometry": 2, "models.autoencoder": 2, "data": 2, "stats": 1,
+         "storage": 1, "runtime": 0, "config": 0, "third_party": 0, "": 0}
+TORCH = ("models.autoencoder", "models.fit", "models.smooth_predictor", "geometry.decoder", "geometry.fidelity",
+         "fixtures", "qm9.embed", "experiments", "runtime", "cli")
 FORBIDDEN_TOP = ("pu_manifold", "sweep", "third_party", "paper", "runners")
 
 

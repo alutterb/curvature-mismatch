@@ -23,11 +23,13 @@ from curvyprobes.config.schema import NormalScalingConfig, RuntimeConfig, data_c
 from curvyprobes.data.embeddings import physics_readers
 from curvyprobes.data.labels import load_physics
 from curvyprobes.data.sampling import anchor_indices
+from curvyprobes.experiments import normal_scaling_controls as controls
 from curvyprobes.experiments.probe_facing_split import add_domain_args, domain_env
 from curvyprobes.fixtures import SMOKE, SMOKE_EPOCHS, load_smoke
 from curvyprobes.geometry.algebra import local_quadratics
 from curvyprobes.geometry.decoder import decoder_geometry, geometry_from_arrays
 from curvyprobes.models.fit import fit_decoder
+from curvyprobes.probes.alpha_star import load_table
 from curvyprobes.probes.panels import knn_panel
 from curvyprobes.probes.probe_facing import split_columns
 from curvyprobes.storage.paths import default_record_path, experiment_root
@@ -174,6 +176,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--arrays-out", type=str, default=None, help="npz of the per-anchor arrays")
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--seed", type=int, default=20260915)
+    p.add_argument("--alpha-table", type=str, default=None, help="committed alpha-select record: per-label alpha*")
+    p.add_argument(
+        "--controls",
+        action="store_true",
+        help="add the control rows of normal_scaling_controls.py (geometry shuffle, rotations, placebo, out-of-fold)",
+    )
     add_domain_args(p)
     return p
 
@@ -211,6 +219,7 @@ def run(cfg: NormalScalingConfig) -> None:
     )
     X, labels = data["X"], data["labels"]
     n, in_dim = X.shape
+    table = load_table(cfg.alpha_table, list(labels), X, cfg.embedding_column) if cfg.alpha_table else None
     k = cfg.anchors.k if cfg.mode == "physics" else SMOKE["k"]
     n_anchors = cfg.anchors.n_anchors if cfg.mode == "physics" else SMOKE["n_anchors"]
     d = cfg.d if cfg.mode == "physics" else SMOKE["d"]
@@ -218,6 +227,7 @@ def run(cfg: NormalScalingConfig) -> None:
     a = split["anchor_idx"]
     panel = knn_panel(X, a, k)
     neigh, log_r = panel["indices"], panel["log_knn_radius"]
+    prep = controls.prepare(neigh, cfg.seed) if cfg.controls else None
 
     if cfg.mode == "physics":
         z = np.load(cfg.geometry_npz)  # type: ignore[arg-type]
@@ -254,7 +264,7 @@ def run(cfg: NormalScalingConfig) -> None:
             "k": k,
             "n_anchors": n_anchors,
             "t_grid": list(T_GRID),
-            "alpha": cfg.probe.alpha,
+            "alpha": None if table else cfg.probe.alpha,
             "geometry_npz": cfg.geometry_npz,
             "geometry_sha256": geometry_sha,
             "parquet_path": cfg.parquet_path,
@@ -268,15 +278,17 @@ def run(cfg: NormalScalingConfig) -> None:
             "pre_registered": False,
             "gates": "nothing",
             **domain_env(cfg),
+            **({"alpha_table": cfg.alpha_table, "alpha_table_sha256": table["_sha256"]} if table else {}),
+            **({"controls": controls.environment(prep, cfg.probe.n_folds, cfg.probe.fold_seed)} if prep else {}),
         },
         record_path,
     )
 
     arrays: Dict[str, np.ndarray] = {"anchor_idx": a, "log_r": log_r}
-    for name, y in labels.items():
+    for label_index, (name, y) in enumerate(labels.items()):
         y = np.asarray(y, dtype=np.float64)
         fin = np.isfinite(y)
-        ridge = Ridge(alpha=cfg.probe.alpha).fit(X[fin], y[fin])
+        ridge = Ridge(alpha=table[name]["alpha"] if table else cfg.probe.alpha).fit(X[fin], y[fin])
         w, b0 = ridge.coef_.astype(np.float64), float(ridge.intercept_)
         t0 = time.monotonic()
         lq = local_quadratics(X, a, neigh, geo, {"y": y}, cfg.probe.min_finite)
@@ -343,6 +355,7 @@ def run(cfg: NormalScalingConfig) -> None:
                 "label": name,
                 "timestamp": utc_now(),
                 "global_insample_r2": float(ridge.score(X[fin], y[fin])),
+                **({"alpha": table[name]["alpha"]} if table else {}),
                 "wS_over_w_p50": float(np.nanmedian(wS_norm) / np.linalg.norm(w)),
                 "wN_over_w_p50": float(np.nanmedian(wN_norm) / np.linalg.norm(w)),
                 "random_contracted_norm_ratio_p25_p50_p75": [
@@ -360,6 +373,32 @@ def run(cfg: NormalScalingConfig) -> None:
         arrays[f"{name}:dec_cross_tan"] = cross_dec
         arrays[f"{name}:dec_t_star"] = t_dec
         arrays[f"{name}:align_cos_tan"] = align
+        if prep:
+            t0 = time.monotonic()
+            row, ctl = controls.run_label(
+                X,
+                y,
+                w,
+                float(ridge.alpha),
+                a,
+                neigh,
+                geo,
+                xhat,
+                prep,
+                cfg.probe.n_folds,
+                cfg.probe.fold_seed,
+                cfg.probe.min_finite,
+                np.random.default_rng([cfg.seed, controls.STREAM, label_index]),
+            )
+            assert np.allclose(ctl["S_model:eq"], per["S_model"]["eq"], equal_nan=True), "controls score another q"
+            print(controls.table(name, row, time.monotonic() - t0), flush=True)
+            append(
+                {"experiment": EXPERIMENT, "row": "control", "mode": cfg.mode, "d": d, "label": name}
+                | {"timestamp": utc_now(), "alpha": float(ridge.alpha)}
+                | row,
+                record_path,
+            )
+            arrays.update({f"{name}:ctl:{key}": v for key, v in ctl.items()})
     if cfg.arrays_out:
         Path(cfg.arrays_out).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(cfg.arrays_out, **arrays)  # type: ignore[arg-type]
@@ -392,6 +431,8 @@ def config_from_args(args: argparse.Namespace) -> NormalScalingConfig:
         arrays_out=args.arrays_out,
         threads=args.threads,
         seed=args.seed,
+        alpha_table=args.alpha_table,
+        controls=args.controls,
         expected_rows=args.expected_rows,
         label_map=args.label_map,
         d_file_sha256=args.d_file_sha256,

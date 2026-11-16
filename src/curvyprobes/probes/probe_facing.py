@@ -86,7 +86,7 @@ def split_columns(
         "rank_pf_full_vs_pf_tan": spearman_finite(nf, nt),
         "rank_pf_full_vs_pf_rad": spearman_finite(nf, nr),
     }
-    return {"cols": cols, "checks": checks}
+    return {"cols": cols, "checks": checks, "pf_full": pf_full}
 
 
 def probe_facing_columns(

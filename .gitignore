@@ -11,3 +11,15 @@ legacy/.cache/
 
 # check.sh build previews
 paper/latex/preview_*.pdf
+
+# LaTeX build products of `latexmk -pdf main.tex` in paper/latex, and the PNG the Figure 1 script writes beside the PDF
+paper/latex/main.pdf
+paper/latex/*.aux
+paper/latex/*.bbl
+paper/latex/*.blg
+paper/latex/*.fdb_latexmk
+paper/latex/*.fls
+paper/latex/*.log
+paper/latex/*.out
+paper/latex/*.synctex.gz
+paper/latex/figures/*.png

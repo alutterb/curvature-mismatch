@@ -40,6 +40,15 @@ def _ii_on(J: np.ndarray, Hess: np.ndarray) -> Dict[str, np.ndarray]:
     return {"Q": Q, "R": R, "II_on": II_on}
 
 
+def in_sphere(II_on: np.ndarray, image: np.ndarray) -> np.ndarray:
+    """The second fundamental form (b, D, d, d) with its component along each anchor's radial direction, the unit
+    image (b, D), removed: the form of the sheet inside the unit sphere."""
+    img = image.astype(np.float64)
+    xh = img / np.linalg.norm(img, axis=1, keepdims=True)
+    rad = np.einsum("ba,bapq->bpq", xh, II_on)
+    return cast(np.ndarray, II_on - xh[:, :, None, None] * rad[:, None])
+
+
 def ii_frames(
     J: np.ndarray, Hess: np.ndarray, image: np.ndarray, radial: bool = True, traceless: bool = True
 ) -> Dict[str, np.ndarray]:
@@ -56,12 +65,7 @@ def ii_frames(
     for a in range(0, b, CHUNK):
         sl = slice(a, a + CHUNK)
         geo = _ii_on(J[sl], Hess[sl])
-        II_on = geo["II_on"]
-        if radial:
-            img = image[sl].astype(np.float64)
-            xh = img / np.linalg.norm(img, axis=1, keepdims=True)
-            rad = np.einsum("ba,bapq->bpq", xh, II_on)
-            II_on = II_on - xh[:, :, None, None] * rad[:, None]
+        II_on = in_sphere(geo["II_on"], image[sl]) if radial else geo["II_on"]
         M = sym_flatten(II_on)  # (c, D, m)
         sv = np.linalg.svd(M, compute_uv=False)
         s_all[sl, : sv.shape[1]] = sv  # D < m leaves the last m - D values 0

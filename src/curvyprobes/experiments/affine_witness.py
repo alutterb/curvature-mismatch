@@ -938,6 +938,8 @@ def freeze_stage(out: Path, cfg: Config) -> Dict[str, Any]:
     writes frozen_config.json (no timing keys) and its sha to frozen_config.sha256."""
     from curvyprobes.storage.records import sha256_file
 
+    if (out / "controls.json").exists() and json.loads((out / "controls.json").read_text()).get("protocol"):
+        raise SystemExit("controls.json follows amendment1: its freeze and confirm (spec A4) are not implemented yet")
     dig = _digests(out)
     ctl = json.loads((out / "controls.json").read_text())
     if ctl.get("controls_ok") is not True:
@@ -1184,14 +1186,17 @@ def confirm_stage(X: np.ndarray, labels: Dict[str, np.ndarray], cfg: Config, out
 
 
 def stage(name: str, X: np.ndarray, labels: Dict[str, np.ndarray], cfg: Config, out: Path,
-          manifest: Dict[str, Any]) -> Dict[str, Any]:  # fmt: skip
-    """Run one stage. Every stage before ``confirm`` sees the labels with confirmation entries hidden."""
+          manifest: Dict[str, Any], a1: Optional[Any] = None) -> Dict[str, Any]:  # fmt: skip
+    """Run one stage. Every stage before ``confirm`` sees the labels with confirmation entries hidden. ``controls`` runs
+    the Amendment 1 stage (witness_controls; ``a1`` its A1Config)."""
+    from curvyprobes.experiments import witness_controls
+
     out = Path(out)
     if name == "prepare":
         return prepare(X, labels, cfg, out, manifest)
     if name == "controls":
         conf = load_prepared(out)["conf"]
-        return controls_stage(X, masked_labels(labels, conf), cfg, out)
+        return witness_controls.controls_stage(X, masked_labels(labels, conf), cfg, out, a1)
     if name == "freeze":
         return freeze_stage(out, cfg)
     if name == "confirm":
@@ -1232,6 +1237,8 @@ def main(argv: Optional[Sequence[str]] = None, prog: Optional[str] = None) -> No
     p.add_argument("--embedding-column", default=None)
     p.add_argument("--label-table", default="/path/to/data/effdim/labels_Smith42_galaxies_v2.0_test.parquet")
     p.add_argument("--split-seed", type=int, default=20261020)
+    p.add_argument("--pilot", type=int, default=0, help="controls: N realisations per block, timing to pilot.json only")
+    p.add_argument("--n-null-b", type=int, default=500, choices=(500, 300), help="controls: test-B nulls per condition")
     if prog is not None:
         p.prog = prog
     a = p.parse_args(argv)
@@ -1243,12 +1250,15 @@ def main(argv: Optional[Sequence[str]] = None, prog: Optional[str] = None) -> No
 
 
 def run_stage(name: str, a: argparse.Namespace, cfg: Config, out: Path) -> Dict[str, Any]:
+    from curvyprobes.experiments.witness_controls import A1Config
+
     if name == "freeze":
         return freeze_stage(out, cfg)
     inp = load_inputs(a)
     print(f"[witness] inputs checked: X {inp['manifest']['X_shape']} sha {inp['manifest']['X_content_sha256'][:12]}",
           flush=True)  # fmt: skip
-    return stage(name, inp["X"], inp["labels"], cfg, out, inp["manifest"])
+    a1 = A1Config(n_null_b=a.n_null_b, pilot=a.pilot)
+    return stage(name, inp["X"], inp["labels"], cfg, out, inp["manifest"], a1)
 
 
 __all__: List[str] = [

@@ -1,0 +1,153 @@
+
+### mag_r: OOF global R2 0.5159; local R2 vs stored max|diff| 6.44e-15; lv max|diff| 0.00e+00
+  anchor 0 36s
+  anchor 128 103s
+  anchor 256 174s
+  anchor 384 240s
+subsample: 512 anchors (stride 1 of 512), blocks represented 32
+anchors 512; chart condition number lambda1/lambda16 median 10.2 [p10 7.8, p90 17.9]
+Spearman(plain ||H||^2 PCA chart, decoder-chart ||H||^2) +0.920; noise share median ana 0.41, hc2 0.44, hc3 0.50, xfit4 0.44
+Spearman(ana, xfit4) +0.954; Spearman(hc3, xfit4) +0.955; Spearman(hc2, xfit4) +0.976; median hc2/xfit4 0.997, ana/xfit4 1.055, hc3/xfit4 0.901; Spearman(ana, hc3) +0.921; Spearman(xfit1, xfit4) +0.948; negative: ana 0.004 hc2 0.010 hc3 0.031 xfit4 0.018
+Spearman(ana noise energy, xfit4 noise energy) +0.977; Spearman(s2q, tau) -0.417; Spearman(tau, logr2048) -0.887
+SSE decomposition of 1-R^2 (median share per anchor): t_ey +0.769, t_eh +0.026, t_cov -0.123, t_P +0.326, t_P0 +0.023, t_P1 +0.131, t_P2 +0.131
+check: sum of parts / sse median 1.000000; P0+P1+P2 vs P 4.57e-13
+inequality 1-R2 >= sigma_q^2 share: holds at 0.994 of anchors; median (1-R2)/(SSE_quad/SST) 1.300; Spearman(1-R2, SSE_quad/SST) +0.917
+| column | partial (multiscale) | 32-block 95% interval | partial given also sigma_q^2 |
+|---|---|---|---|
+| plain ||H||^2 | -0.254 | [-0.44, +0.03] | -0.236 |
+| ana corrected | +0.105 | [-0.06, +0.31] | -0.007 |
+| hc2 corrected | +0.199† | [+0.04, +0.33] | +0.061 |
+| hc3 corrected | +0.284† | [+0.08, +0.40] | +0.134 |
+| xfit1 | +0.139 | [-0.01, +0.31] | +0.026 |
+| xfit4 | +0.181† | [+0.02, +0.32] | +0.041 |
+| noise energy (plain - xfit4) | -0.547† | [-0.69, -0.34] | -0.378 |
+| analytic noise s2q*tau | -0.608† | [-0.72, -0.44] | -0.418 |
+| sigma_q^2 | -0.654† | [-0.80, -0.52] | +nan |
+| tau (design) | -0.039 | [-0.27, +0.24] | -0.201 |
+| SSE_quad/SST (=sigma_q share) | -0.896† | [-0.92, -0.83] | -0.810 |
+| probe off-quad share t_eh/SST | +0.221 | [-0.08, +0.40] | +0.261 |
+| cov term/SST | -0.349† | [-0.53, -0.06] | -0.244 |
+| quad-mismatch share t_P2/SST | -0.317† | [-0.48, -0.11] | -0.291 |
+| lin-mismatch share t_P1/SST | +0.118 | [-0.12, +0.34] | -0.347 |
+| const share t_P0/SST | -0.378† | [-0.51, -0.28] | -0.390 |
+| probe_emp plain | +0.274† | [+0.15, +0.39] | +0.222 |
+| probe_emp hc2 | +0.273† | [+0.16, +0.38] | +0.243 |
+| probe_emp hc3 | +0.274† | [+0.16, +0.38] | +0.249 |
+| cross_emp <H,P> | +0.384† | [+0.22, +0.49] | +0.333 |
+| chart cond | -0.200 | [-0.50, +0.02] | -0.356 |
+probe Hessian vs decoder K (noise-free): Spearman(plain pe, ||K_dec||^2) +0.484, (hc3 pe, ||K_dec||^2) +0.473, (ana pe) +0.459; (decoder-chart probe_emp, K_dec) +0.474; median ratio sqrt(pe_plain)/K_dec 1.21, sqrt(pe_hc2+)/K_dec 1.02, sqrt(pe_hc3+)/K_dec 1.00, sqrt(pe_ana+)/K_dec 1.04; probe noise share median hc2 0.28, hc3 0.31
+
+### photo_z: OOF global R2 0.5082; local R2 vs stored max|diff| 5.55e-16; lv max|diff| 0.00e+00
+  anchor 0 429s
+  anchor 128 494s
+  anchor 256 563s
+  anchor 384 631s
+subsample: 512 anchors (stride 1 of 512), blocks represented 32
+anchors 512; chart condition number lambda1/lambda16 median 10.1 [p10 7.8, p90 17.6]
+Spearman(plain ||H||^2 PCA chart, decoder-chart ||H||^2) +0.886; noise share median ana 0.47, hc2 0.48, hc3 0.53, xfit4 0.47
+Spearman(ana, xfit4) +0.972; Spearman(hc3, xfit4) +0.957; Spearman(hc2, xfit4) +0.975; median hc2/xfit4 0.990, ana/xfit4 0.993, hc3/xfit4 0.882; Spearman(ana, hc3) +0.974; Spearman(xfit1, xfit4) +0.944; negative: ana 0.000 hc2 0.000 hc3 0.000 xfit4 0.000
+Spearman(ana noise energy, xfit4 noise energy) +0.974; Spearman(s2q, tau) -0.137; Spearman(tau, logr2048) -0.820
+SSE decomposition of 1-R^2 (median share per anchor): t_ey +0.741, t_eh +0.013, t_cov -0.067, t_P +0.314, t_P0 +0.013, t_P1 +0.157, t_P2 +0.129
+check: sum of parts / sse median 1.000000; P0+P1+P2 vs P 3.84e-13
+inequality 1-R2 >= sigma_q^2 share: holds at 1.000 of anchors; median (1-R2)/(SSE_quad/SST) 1.350; Spearman(1-R2, SSE_quad/SST) +0.722
+| column | partial (multiscale) | 32-block 95% interval | partial given also sigma_q^2 |
+|---|---|---|---|
+| plain ||H||^2 | -0.494† | [-0.62, -0.23] | -0.391 |
+| ana corrected | -0.301† | [-0.37, -0.10] | -0.302 |
+| hc2 corrected | -0.280† | [-0.35, -0.09] | -0.271 |
+| hc3 corrected | -0.194† | [-0.26, -0.03] | -0.202 |
+| xfit1 | -0.248† | [-0.33, -0.08] | -0.236 |
+| xfit4 | -0.269† | [-0.34, -0.09] | -0.249 |
+| noise energy (plain - xfit4) | -0.588† | [-0.73, -0.31] | -0.417 |
+| analytic noise s2q*tau | -0.597† | [-0.75, -0.31] | -0.402 |
+| sigma_q^2 | -0.656† | [-0.76, -0.51] | +nan |
+| tau (design) | -0.174 | [-0.39, +0.13] | -0.240 |
+| SSE_quad/SST (=sigma_q share) | -0.760† | [-0.87, -0.56] | -0.509 |
+| probe off-quad share t_eh/SST | -0.148 | [-0.37, +0.02] | +0.134 |
+| cov term/SST | +0.141† | [+0.02, +0.37] | -0.134 |
+| quad-mismatch share t_P2/SST | -0.567† | [-0.66, -0.41] | -0.478 |
+| lin-mismatch share t_P1/SST | -0.093 | [-0.32, +0.15] | -0.590 |
+| const share t_P0/SST | -0.285† | [-0.46, -0.14] | -0.510 |
+| probe_emp plain | -0.340† | [-0.48, -0.13] | -0.240 |
+| probe_emp hc2 | -0.289† | [-0.45, -0.09] | -0.217 |
+| probe_emp hc3 | -0.266† | [-0.42, -0.07] | -0.189 |
+| cross_emp <H,P> | -0.160 | [-0.31, +0.05] | -0.027 |
+| chart cond | -0.136 | [-0.37, +0.12] | -0.292 |
+probe Hessian vs decoder K (noise-free): Spearman(plain pe, ||K_dec||^2) +0.332, (hc3 pe, ||K_dec||^2) +0.419, (ana pe) +0.353; (decoder-chart probe_emp, K_dec) +0.214; median ratio sqrt(pe_plain)/K_dec 1.18, sqrt(pe_hc2+)/K_dec 0.99, sqrt(pe_hc3+)/K_dec 0.96, sqrt(pe_ana+)/K_dec 1.00; probe noise share median hc2 0.28, hc3 0.31
+
+### smooth_fraction: OOF global R2 0.5340; local R2 vs stored max|diff| 5.11e-15; lv max|diff| 0.00e+00
+  anchor 0 832s
+  anchor 128 898s
+  anchor 256 963s
+  anchor 384 1030s
+subsample: 512 anchors (stride 1 of 512), blocks represented 32
+anchors 512; chart condition number lambda1/lambda16 median 10.2 [p10 7.8, p90 17.9]
+Spearman(plain ||H||^2 PCA chart, decoder-chart ||H||^2) +0.911; noise share median ana 0.39, hc2 0.45, hc3 0.51, xfit4 0.46
+Spearman(ana, xfit4) +0.978; Spearman(hc3, xfit4) +0.982; Spearman(hc2, xfit4) +0.989; median hc2/xfit4 0.999, ana/xfit4 1.110, hc3/xfit4 0.902; Spearman(ana, hc3) +0.968; Spearman(xfit1, xfit4) +0.967; negative: ana 0.002 hc2 0.012 hc3 0.037 xfit4 0.021
+Spearman(ana noise energy, xfit4 noise energy) +0.968; Spearman(s2q, tau) -0.561; Spearman(tau, logr2048) -0.887
+SSE decomposition of 1-R^2 (median share per anchor): t_ey +0.765, t_eh +0.027, t_cov -0.089, t_P +0.295, t_P0 +0.024, t_P1 +0.091, t_P2 +0.146
+check: sum of parts / sse median 1.000000; P0+P1+P2 vs P 4.58e-13
+inequality 1-R2 >= sigma_q^2 share: holds at 1.000 of anchors; median (1-R2)/(SSE_quad/SST) 1.307; Spearman(1-R2, SSE_quad/SST) +0.909
+| column | partial (multiscale) | 32-block 95% interval | partial given also sigma_q^2 |
+|---|---|---|---|
+| plain ||H||^2 | +0.012 | [-0.14, +0.24] | +0.168 |
+| ana corrected | +0.253 | [-0.01, +0.36] | +0.250 |
+| hc2 corrected | +0.280 | [-0.02, +0.39] | +0.252 |
+| hc3 corrected | +0.296 | [-0.02, +0.43] | +0.247 |
+| xfit1 | +0.257 | [-0.05, +0.37] | +0.243 |
+| xfit4 | +0.272 | [-0.04, +0.39] | +0.246 |
+| noise energy (plain - xfit4) | -0.190 | [-0.43, +0.23] | +0.079 |
+| analytic noise s2q*tau | -0.252 | [-0.50, +0.17] | +0.073 |
+| sigma_q^2 | -0.597† | [-0.71, -0.43] | +nan |
+| tau (design) | -0.143 | [-0.34, +0.21] | -0.200 |
+| SSE_quad/SST (=sigma_q share) | -0.798† | [-0.87, -0.63] | -0.660 |
+| probe off-quad share t_eh/SST | -0.153 | [-0.45, +0.06] | -0.132 |
+| cov term/SST | +0.181 | [-0.08, +0.47] | +0.040 |
+| quad-mismatch share t_P2/SST | +0.156 | [-0.17, +0.33] | +0.115 |
+| lin-mismatch share t_P1/SST | -0.042 | [-0.30, +0.11] | -0.445 |
+| const share t_P0/SST | -0.267† | [-0.46, -0.14] | -0.243 |
+| probe_emp plain | +0.091 | [-0.11, +0.31] | +0.165 |
+| probe_emp hc2 | +0.132 | [-0.06, +0.32] | +0.191 |
+| probe_emp hc3 | +0.140 | [-0.05, +0.32] | +0.196 |
+| cross_emp <H,P> | +0.148 | [-0.03, +0.26] | +0.302 |
+| chart cond | -0.086 | [-0.40, +0.14] | -0.173 |
+probe Hessian vs decoder K (noise-free): Spearman(plain pe, ||K_dec||^2) +0.520, (hc3 pe, ||K_dec||^2) +0.493, (ana pe) +0.481; (decoder-chart probe_emp, K_dec) +0.159; median ratio sqrt(pe_plain)/K_dec 1.17, sqrt(pe_hc2+)/K_dec 1.00, sqrt(pe_hc3+)/K_dec 0.98, sqrt(pe_ana+)/K_dec 1.02; probe noise share median hc2 0.27, hc3 0.30
+
+### stellar_mass: OOF global R2 0.4775; local R2 vs stored max|diff| 2.33e-15; lv max|diff| 0.00e+00
+  anchor 0 1220s
+  anchor 128 1284s
+  anchor 256 1348s
+  anchor 384 1412s
+subsample: 512 anchors (stride 1 of 512), blocks represented 32
+anchors 512; chart condition number lambda1/lambda16 median 10.1 [p10 7.8, p90 17.5]
+Spearman(plain ||H||^2 PCA chart, decoder-chart ||H||^2) +0.914; noise share median ana 0.45, hc2 0.49, hc3 0.55, xfit4 0.49
+Spearman(ana, xfit4) +0.977; Spearman(hc3, xfit4) +0.963; Spearman(hc2, xfit4) +0.984; median hc2/xfit4 0.984, ana/xfit4 1.065, hc3/xfit4 0.870; Spearman(ana, hc3) +0.963; Spearman(xfit1, xfit4) +0.955; negative: ana 0.004 hc2 0.014 hc3 0.027 xfit4 0.016
+Spearman(ana noise energy, xfit4 noise energy) +0.974; Spearman(s2q, tau) -0.234; Spearman(tau, logr2048) -0.820
+SSE decomposition of 1-R^2 (median share per anchor): t_ey +0.758, t_eh +0.018, t_cov -0.079, t_P +0.307, t_P0 +0.011, t_P1 +0.145, t_P2 +0.130
+check: sum of parts / sse median 1.000000; P0+P1+P2 vs P 8.55e-13
+inequality 1-R2 >= sigma_q^2 share: holds at 1.000 of anchors; median (1-R2)/(SSE_quad/SST) 1.319; Spearman(1-R2, SSE_quad/SST) +0.763
+| column | partial (multiscale) | 32-block 95% interval | partial given also sigma_q^2 |
+|---|---|---|---|
+| plain ||H||^2 | -0.159 | [-0.26, +0.03] | -0.164 |
+| ana corrected | +0.092 | [-0.05, +0.23] | -0.068 |
+| hc2 corrected | +0.082 | [-0.07, +0.22] | -0.047 |
+| hc3 corrected | +0.119 | [-0.03, +0.25] | -0.011 |
+| xfit1 | +0.070 | [-0.07, +0.20] | -0.016 |
+| xfit4 | +0.073 | [-0.07, +0.20] | -0.044 |
+| noise energy (plain - xfit4) | -0.293† | [-0.42, -0.07] | -0.208 |
+| analytic noise s2q*tau | -0.385† | [-0.51, -0.17] | -0.219 |
+| sigma_q^2 | -0.626† | [-0.69, -0.51] | +nan |
+| tau (design) | -0.088 | [-0.24, +0.13] | -0.194 |
+| SSE_quad/SST (=sigma_q share) | -0.681† | [-0.77, -0.55] | -0.344 |
+| probe off-quad share t_eh/SST | -0.200† | [-0.38, -0.00] | -0.024 |
+| cov term/SST | +0.171 | [-0.09, +0.41] | -0.081 |
+| quad-mismatch share t_P2/SST | -0.012 | [-0.16, +0.10] | -0.039 |
+| lin-mismatch share t_P1/SST | -0.096 | [-0.30, +0.07] | -0.573 |
+| const share t_P0/SST | -0.392† | [-0.50, -0.31] | -0.492 |
+| probe_emp plain | -0.012 | [-0.16, +0.13] | -0.137 |
+| probe_emp hc2 | +0.051 | [-0.12, +0.19] | -0.101 |
+| probe_emp hc3 | +0.060 | [-0.11, +0.20] | -0.088 |
+| cross_emp <H,P> | +0.127 | [-0.06, +0.28] | +0.013 |
+| chart cond | +0.025 | [-0.23, +0.19] | -0.166 |
+probe Hessian vs decoder K (noise-free): Spearman(plain pe, ||K_dec||^2) +0.429, (hc3 pe, ||K_dec||^2) +0.477, (ana pe) +0.435; (decoder-chart probe_emp, K_dec) +0.248; median ratio sqrt(pe_plain)/K_dec 1.15, sqrt(pe_hc2+)/K_dec 0.98, sqrt(pe_hc3+)/K_dec 0.95, sqrt(pe_ana+)/K_dec 0.99; probe noise share median hc2 0.26, hc3 0.30
+done 1572.4770789146423

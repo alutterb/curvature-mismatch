@@ -3,6 +3,10 @@
 Moved from runners/11_review_robustness_run.py (P3 step 10), whose docstring describes the experiment; that file stays
 as its entry script. build_parser, config_from_args (no IO) and run(cfg), whose body is the runner's main in its original
 statement order.
+
+Since the alpha* amendment (probes/alpha_star.py): every partial, bootstrap, thinned partial and the guard also
+cover the paper's own column hess_mismatch_dec (COLUMNS), and --alpha-table replaces the tuned (RidgeCV) mode with
+alpha_star, the committed per-label alpha* and fold alphas of an alpha-select record.
 """
 
 import argparse
@@ -33,6 +37,7 @@ from curvyprobes.fixtures import SMOKE, SMOKE_EPOCHS, load_smoke
 from curvyprobes.geometry.algebra import local_quadratics
 from curvyprobes.geometry.decoder import decoder_geometry, geometry_from_arrays
 from curvyprobes.models.fit import fit_decoder
+from curvyprobes.probes.alpha_star import load_table
 from curvyprobes.probes.panels import knn_panel, probe_panel
 from curvyprobes.probes.probe_facing import split_columns
 from curvyprobes.probes.ridge import ALPHA_GRID, global_probe, select_alpha
@@ -78,6 +83,12 @@ CF_SEED = 20260915
 MISMATCH, ALIGN = "hess_mismatch_emp", "align_cos_tan"
 
 
+MISMATCH_DEC = "hess_mismatch_dec"  # the paper's own mismatch column
+
+
+COLUMNS = (MISMATCH, MISMATCH_DEC, ALIGN)  # partials, bootstraps, thinned partials and the guard; held-out: emp, align
+
+
 def split_quantities(
     X: np.ndarray,
     y: np.ndarray,
@@ -98,7 +109,7 @@ def extended_controls(Z_multi: np.ndarray, cols: Dict[str, np.ndarray], roughnes
 
 
 def partials(cols: Dict[str, np.ndarray], r2: np.ndarray, Z: np.ndarray, n_perm: int) -> Dict[str, Dict[str, Any]]:
-    return {c: partial_row(cols[c], r2, Z, n_perm) for c in (MISMATCH, ALIGN)}
+    return {c: partial_row(cols[c], r2, Z, n_perm) for c in COLUMNS}
 
 
 def overlap_blocks(ov: np.ndarray, n_blocks: int) -> np.ndarray:
@@ -283,9 +294,7 @@ def published_reference(
     rows = [r for r in extract.read_rows(split_record) if r.get("row") != "result" or r.get("d") == d]  # type: ignore[arg-type, attr-defined]
     return {
         "split": {
-            k: {"partial": v["partial"], "p": v["p"]}
-            for k, v in extract.split_cells(rows).items()
-            if k[1] in (MISMATCH, ALIGN)
+            k: {"partial": v["partial"], "p": v["p"]} for k, v in extract.split_cells(rows).items() if k[1] in COLUMNS
         },
         "cf": extract.cf_summary(cf_npz, labels=labels),  # type: ignore[arg-type]
     }
@@ -316,7 +325,7 @@ def reference_gaps(ref: Dict[str, Any], labels: Sequence[str]) -> List[str]:
     gaps = [
         f"{lab} {c}: not in the published split record"
         for lab in labels
-        for c in (MISMATCH, ALIGN)
+        for c in COLUMNS
         if (lab, c) not in ref["split"]
     ]
     gaps += [
@@ -367,10 +376,12 @@ def analyse_label(
     n_perm: int,
     n_boot: int,
     tmpdir: str,
+    star: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, np.ndarray]]:
+    """alpha_mode published (100), tuned (RidgeCV) or alpha_star (star: this label's committed alpha-select entry)."""
     grid = (PUBLISHED_ALPHA, PUBLISHED_ALPHA) if alpha_mode == "published" else ALPHA_GRID
-    pp = probe_panel(X, y, a, panel, grid)
-    alpha = PUBLISHED_ALPHA if alpha_mode == "published" else select_alpha(X, y)
+    pp = probe_panel(X, y, a, panel, grid, fold_alphas=star["fold_alphas"] if star else None)
+    alpha = star["alpha"] if star else PUBLISHED_ALPHA if alpha_mode == "published" else select_alpha(X, y)
     w, b0 = global_probe(X, y, alpha)
     sq = split_quantities(X, y, a, panel, geo, w, b0, d)
     cols, r2 = sq["cols"], pp["r2"]
@@ -386,13 +397,10 @@ def analyse_label(
             "extended_controls": partials(cols, r2, Z_ext, n_perm),
         },
         "bootstrap": {
-            str(G): {
-                c: cluster_bootstrap(cols[c], r2, pp["Z_multi"], blocks[G], n_boot, BOOT_SEED)
-                for c in (MISMATCH, ALIGN)
-            }
+            str(G): {c: cluster_bootstrap(cols[c], r2, pp["Z_multi"], blocks[G], n_boot, BOOT_SEED) for c in COLUMNS}
             for G in (BLOCKS_SENS[0], BLOCKS_MAIN, BLOCKS_SENS[1])
         },
-        "thinned": {c: thinned_partial(cols[c], r2, pp["Z_multi"], ov, THIN_THR, n_perm) for c in (MISMATCH, ALIGN)},
+        "thinned": {c: thinned_partial(cols[c], r2, pp["Z_multi"], ov, THIN_THR, n_perm) for c in COLUMNS},
         "heldout": heldout_delta_r2(
             r2, Z_ext, np.column_stack([cols[MISMATCH], cols[ALIGN]]), blocks[BLOCKS_MAIN], N_SPLITS, BOOT_SEED
         ),
@@ -433,6 +441,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--d", type=int, default=16, help="latent dimension of the stored geometry and of the reference rows"
     )
+    p.add_argument("--alpha-table", type=str, default=None, help="committed alpha-select record: alpha_star mode")
     add_domain_args(p)
     return p
 
@@ -506,6 +515,8 @@ def run(cfg: RobustnessConfig) -> None:
         z = np.load(cfg.geometry_npz)  # type: ignore[arg-type]
         assert np.array_equal(z["anchor_idx"], a), "anchor draw differs from the stored geometry"
         geo = geometry_from_arrays(z["J"], z["Hess"], z["image"])
+    table = load_table(cfg.alpha_table, list(labels), X, cfg.embedding_column, cfg.encoder) if cfg.alpha_table else None
+    modes = ("published", "alpha_star") if table else ("published", "tuned")
     panel = knn_panel(X, a, k)
     ov = overlap_matrix(panel["indices"])
     blocks = {G: overlap_blocks(ov, G) for G in (BLOCKS_SENS[0], BLOCKS_MAIN, BLOCKS_SENS[1])}
@@ -538,11 +549,12 @@ def run(cfg: RobustnessConfig) -> None:
         "pre_registered": False,
         "gates": "nothing",
         **domain_env(cfg),
+        **({"alpha_table": cfg.alpha_table, "alpha_table_sha256": table["_sha256"]} if table else {}),
     }
-    rows_by_mode: Dict[str, List[Dict[str, Any]]] = {"published": [], "tuned": []}
-    cf_by_mode: Dict[str, Dict[str, Any]] = {"published": {}, "tuned": {}}
+    rows_by_mode: Dict[str, List[Dict[str, Any]]] = {m: [] for m in modes}
+    cf_by_mode: Dict[str, Dict[str, Any]] = {m: {} for m in modes}
     with tempfile.TemporaryDirectory() as tmp:
-        for mode in ("published", "tuned"):
+        for mode in modes:
             for name, y in labels.items():
                 row, arrays = analyse_label(
                     X,
@@ -557,6 +569,7 @@ def run(cfg: RobustnessConfig) -> None:
                     cfg.n_perm,
                     cfg.n_boot,
                     tmp,
+                    star=table[name] if table and mode == "alpha_star" else None,
                 )
                 row.update({"experiment": EXPERIMENT, "row": "result", "encoder": cfg.encoder, "label": name})
                 rows_by_mode[mode].append(row)
@@ -578,7 +591,7 @@ def run(cfg: RobustnessConfig) -> None:
                     "split": {
                         (r["label"], c): r["partials"]["published_controls"][c]
                         for r in rows_by_mode[mode]
-                        for c in (MISMATCH, ALIGN)
+                        for c in COLUMNS
                     },
                     "cf": tables["summary"],
                 }
@@ -609,7 +622,7 @@ def run(cfg: RobustnessConfig) -> None:
             },
             record_path,
         )
-    for mode in ("published", "tuned"):
+    for mode in modes:
         for row in rows_by_mode[mode]:
             row["timestamp"] = utc_now()
             append(row, record_path)
@@ -649,6 +662,7 @@ def config_from_args(args: argparse.Namespace) -> RobustnessConfig:
         smoke=args.smoke,
         labels=args.labels,
         d=args.d,
+        alpha_table=args.alpha_table,
         expected_rows=args.expected_rows,
         label_map=args.label_map,
         d_file_sha256=args.d_file_sha256,

@@ -1,0 +1,19 @@
+top third minus bottom third of anchors by the neighbourhood's mean (weighted median, 32-block bootstrap)
+  by mean mag_r (cuts 18.162, 18.371)
+    mag_r            local R2: alpha=100 -0.135 [-0.212, -0.070]  alpha* -0.066 [-0.137, +0.012]   residual share +0.186 [+0.128, +0.237]
+    photo_z          local R2: alpha=100 -0.138 [-0.166, -0.096]  alpha* -0.098 [-0.189, -0.064]   residual share +0.106 [+0.058, +0.174]
+    smooth_fraction  local R2: alpha=100 -0.216 [-0.310, -0.129]  alpha* -0.220 [-0.336, -0.127]   residual share +0.178 [+0.127, +0.223]
+    stellar_mass     local R2: alpha=100 +0.040 [+0.014, +0.079]  alpha* +0.003 [-0.057, +0.047]   residual share -0.039 [-0.089, +0.027]
+  by mean photo_z (cuts 0.180, 0.206)
+    mag_r            local R2: alpha=100 -0.118 [-0.175, -0.055]  alpha* -0.097 [-0.174, -0.052]   residual share +0.137 [+0.100, +0.187]
+    photo_z          local R2: alpha=100 -0.097 [-0.157, -0.025]  alpha* +0.022 [-0.029, +0.076]   residual share +0.002 [-0.060, +0.061]
+    smooth_fraction  local R2: alpha=100 -0.127 [-0.270, -0.060]  alpha* -0.179 [-0.299, -0.098]   residual share +0.148 [+0.087, +0.197]
+    stellar_mass     local R2: alpha=100 -0.013 [-0.075, +0.006]  alpha* +0.000 [-0.051, +0.034]   residual share +0.006 [-0.049, +0.068]
+  by mean smooth_fraction (cuts 0.724, 0.786)
+    mag_r            local R2: alpha=100 +0.029 [-0.085, +0.153]  alpha* +0.075 [-0.007, +0.291]   residual share -0.015 [-0.140, +0.085]
+    photo_z          local R2: alpha=100 -0.095 [-0.147, -0.001]  alpha* -0.011 [-0.064, +0.059]   residual share -0.002 [-0.054, +0.063]
+    smooth_fraction  local R2: alpha=100 -0.220 [-0.314, -0.147]  alpha* -0.222 [-0.315, -0.142]   residual share +0.176 [+0.114, +0.232]
+    stellar_mass     local R2: alpha=100 +0.065 [+0.037, +0.167]  alpha* +0.086 [+0.044, +0.195]   residual share -0.131 [-0.219, -0.081]
+  bending strength ||II^S|| against mean mag_r: Spearman -0.030 [-0.198, +0.175]
+  bending strength ||II^S|| against mean photo_z: Spearman -0.065 [-0.251, +0.174]
+  bending strength ||II^S|| against mean smooth_fraction: Spearman +0.300 [+0.049, +0.506]

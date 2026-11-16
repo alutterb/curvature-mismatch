@@ -170,6 +170,10 @@ class NormalScalingConfig:
     split: SplitConfig = field(default_factory=SplitConfig)
     ae: AEConfig = field(default_factory=AEConfig)
     geometry: GeometryConfig = field(default_factory=GeometryConfig)
+    alpha_table: Optional[str] = (
+        None  # a committed alpha-select record: per-label alpha* (probes/alpha_star.py)
+    )
+    controls: bool = False  # --controls: the rows of experiments/normal_scaling_controls.py
 
 
 def data_config(
@@ -250,6 +254,9 @@ class RobustnessConfig:
     split: SplitConfig = field(default_factory=SplitConfig)
     ae: AEConfig = field(default_factory=AEConfig)
     geometry: GeometryConfig = field(default_factory=GeometryConfig)
+    alpha_table: Optional[str] = (
+        None  # a committed alpha-select record: per-label alpha* (probes/alpha_star.py)
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -406,3 +413,9 @@ class SplitRunConfig:
     anchors: AnchorConfig = field(default_factory=AnchorConfig)
     split: SplitConfig = field(default_factory=SplitConfig)
     geometry: GeometryConfig = field(default_factory=GeometryConfig)
+    alpha_table: Optional[str] = (
+        None  # a committed alpha-select record: per-label alpha* (probes/alpha_star.py)
+    )
+    xfit_product: bool = False  # cross-fit product <Hess_A y, Hess_B y>_g (experiments/hessian_denoise.py)
+    phi_hessian: bool = False  # Hessian of a smooth predictor phi of the label (experiments/hessian_denoise.py)
+    floor_correction: bool = False  # analytic noise-floor correction of ||Hess_M y||^2 (experiments/hessian_floor.py)

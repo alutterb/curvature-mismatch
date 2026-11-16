@@ -146,6 +146,7 @@ def _write_published(tmp_path, partial=0.3):
     for d in (16, 20):
         rows.append({"row": "result", "d": d, "label": "mag_r",
                      "columns": {aggregate.MISMATCH: {"multiscale": {"partial": partial if d == 16 else 0.9, "p": 0.01}},
+                                 review_robustness.MISMATCH_DEC: {"multiscale": {"partial": -0.25, "p": 0.01}},
                                  aggregate.ALIGN: {"multiscale": {"partial": 0.1, "p": 0.2}}}})
     p = tmp_path / "split.jsonl"; p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     arr = {f"mag_r:{k}": v for k, v in _arrays(seed=5).items()}
@@ -188,7 +189,7 @@ def test_guard_summary_counts_and_max_diff(tmp_path):
     ours = {"split": {k: dict(v) for k, v in ref["split"].items()}, "cf": json.loads(json.dumps(ref["cf"]))}
     ours["split"][("mag_r", aggregate.MISMATCH)]["partial"] += 0.005
     s = review_robustness.enforce_reproduction(ours, ref, "refit", labels=("mag_r",))
-    assert s["n_split"] == 2 and s["n_cf"] > 0
+    assert s["n_split"] == 3 and s["n_cf"] > 0  # emp mismatch, dec mismatch, alignment
     assert s["max_abs_diff_split"] == pytest.approx(0.005) and s["max_abs_diff_cf"] == 0.0
 
 
@@ -203,6 +204,7 @@ def _write_published_mol(tmp_path):
         for lab in ("gap", "mu"):
             rows.append({"row": "result", "d": d, "label": lab,
                          "columns": {aggregate.MISMATCH: {"multiscale": {"partial": -0.2 if d == 20 else 0.5, "p": 0.01}},
+                                     review_robustness.MISMATCH_DEC: {"multiscale": {"partial": -0.3, "p": 0.01}},
                                      aggregate.ALIGN: {"multiscale": {"partial": 0.1, "p": 0.2}}}})
     p = tmp_path / "split_mol.jsonl"; p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     arr = {f"{lab}:{k}": v for lab in ("gap", "mu") for k, v in _arrays(seed=6).items()}

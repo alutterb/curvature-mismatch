@@ -2,7 +2,7 @@
 
 All numbers recomputed from the published decoder geometry (sha256-verified). Mismatch = `hess_mismatch_emp`, alignment = `align_cos_tan`, partial Spearman with the published multi-scale controls unless stated.
 
-- synth: guard: exact PASS -- reproduced at alpha = 100: 8 split cells and 36 counterfactual values, max |diff| 0 (split), 0 (counterfactual); tolerance 1e-06
+- synth: guard: exact PASS -- reproduced at alpha = 100: 12 split cells and 36 counterfactual values, max |diff| 0 (split), 0 (counterfactual); tolerance 1e-06
 
 ## Concern 2: validation-tuned probe
 

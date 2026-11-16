@@ -249,6 +249,13 @@ SMALL = dataclasses.replace(CFG, n_null_a=20, n_null_b=2, n_pos=5, n_boot=30, n_
 PRE = ("prepare", "controls", "freeze")
 
 
+def v1_stage(st, X, labels, cfg, out, manifest):
+    """aw.stage, except that ``controls`` runs the v1 stage: freeze and confirm still implement the v1 protocol."""
+    if st == "controls":
+        return aw.controls_stage(X, aw.masked_labels(labels, aw.load_prepared(out)["conf"]), cfg, out)
+    return aw.stage(st, X, labels, cfg, out, manifest)
+
+
 def comparable(path):
     if path.suffix == ".json":
         rec = json.loads(path.read_text())
@@ -259,13 +266,13 @@ def comparable(path):
 def test_confirm_refuses_without_a_matching_freeze(tmp_path, inputs):
     X = np.asarray(inputs["X"])
     for st in ("prepare", "controls"):
-        aw.stage(st, X, inputs["labels"], SMALL, tmp_path, {"test": True})
+        v1_stage(st, X, inputs["labels"], SMALL, tmp_path, {"test": True})
     with pytest.raises(SystemExit, match="frozen_config"):
-        aw.stage("confirm", X, inputs["labels"], SMALL, tmp_path, {"test": True})
-    aw.stage("freeze", X, inputs["labels"], SMALL, tmp_path, {"test": True})
+        v1_stage("confirm", X, inputs["labels"], SMALL, tmp_path, {"test": True})
+    v1_stage("freeze", X, inputs["labels"], SMALL, tmp_path, {"test": True})
     (tmp_path / "frozen_config.sha256").write_text("0" * 64 + "\n")
     with pytest.raises(SystemExit, match="frozen_config"):
-        aw.stage("confirm", X, inputs["labels"], SMALL, tmp_path, {"test": True})
+        v1_stage("confirm", X, inputs["labels"], SMALL, tmp_path, {"test": True})
 
 
 def test_confirmation_values_never_reach_pre_confirm_stages(tmp_path, inputs):
@@ -279,7 +286,7 @@ def test_confirmation_values_never_reach_pre_confirm_stages(tmp_path, inputs):
     for i, labs in enumerate((inputs["labels"], other)):
         out = tmp_path / str(i)
         for st in PRE:
-            aw.stage(st, X, labs, SMALL, out, {"test": True})
+            v1_stage(st, X, labs, SMALL, out, {"test": True})
         outs.append(out)
     names = sorted(p.name for p in outs[0].iterdir())
     assert names == sorted(p.name for p in outs[1].iterdir())
@@ -291,7 +298,7 @@ def test_confirmation_values_never_reach_pre_confirm_stages(tmp_path, inputs):
 def test_full_synthetic_run_writes_every_output(tmp_path, inputs):
     X = np.asarray(inputs["X"])
     for st in PRE + ("confirm",):
-        aw.stage(st, X, inputs["labels"], SMALL, tmp_path, {"test": True})
+        v1_stage(st, X, inputs["labels"], SMALL, tmp_path, {"test": True})
     for f in ("global_results.csv", "anchor_results.csv", "control_results.json", "witness.json", "spectrum.npz"):
         assert (tmp_path / f).exists(), f
     import csv

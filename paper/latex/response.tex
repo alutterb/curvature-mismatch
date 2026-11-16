@@ -1,0 +1,32 @@
+% Reviewer response page (the camera-ready's extra page). main.tex \inputs it after the Limitations; the page breaks
+% around it keep it alone on page 5 (check.sh wants this heading on page 5 and the References on page 6).
+% It answers the three ML4PS reviews (Zn66, ntBw, 6AYv; verbatim in docs/rebuttal/2026-11-04-reviews.md), one
+% paragraph per point: what we concede, what changed in the camera-ready, and where the paper shows it.
+% Checked against main.tex on 2026-11-15: abstract, Sections 2 to 6 and Appendices A (mismatch), B (noise floor) and
+% C (bend correction on molecules). Every number here is printed in main.tex except one, from committed records:
+% the decoder's quadratic helps at 96--100% of anchors when scored against the probe's own prediction
+% (curvature-experiment/results/geom-control/).
+% If a number, section or appendix letter changes in main.tex, change it here.
+\clearpage
+\section*{Response to reviewers}
+\label{sec:response}
+
+\paragraph{By construction: the mismatch association (Zn66).}
+We concede that $\Delta$, the Hessian of the residual $y-\hat y$, is tied to local error by construction through Eq.~\eqref{eq:resid} (Appendix~B), and the association turned out to be mostly noise. When we square a Hessian fitted by least squares, its noise variance adds a floor of about half the squared norm (Eq.~\eqref{eq:floor}), and the same noise lowers local $R^2$. After we remove the floor and count only bootstrap intervals that exclude zero, magnitude keeps the association in no encoder. Redshift keeps it in three of five encoders at $\alpha=100$ (four with the cross-fit mismatch) and in at most two at the tuned $\alpha^{*}$, below our bar of three (Section~\ref{sec:real}, Table~\ref{tab:floor}).
+
+\paragraph{By construction: the Figure~\ref{fig:main} parabola, least squares and the random baseline (Zn66, 6AYv).}
+With the intercept refit, $\mathrm{SSE}(t)=\norm{r_0-t\,q_c}^2$ is a parabola in $t$, so $t=-1$ hurts wherever $t=1$ helps and the reversal adds nothing (Section~\ref{sec:real}). Least squares guarantees that removing part of a ridge weight raises the error only over all fitted rows. Within one neighbourhood, removing the bend ($t=0$) wins at 1--21\% of anchors at $\alpha=100$, as often on held-out galaxies as in sample. At the tuned penalty it wins more often where the bend and the label's curvature disagree. The best scale above $t=1$ is ridge shrinkage. At $\alpha=100$, $w_N$ is 5.5--6.0 times smaller than at $\alpha^{*}$ and $w_T$ only 1.3--1.7 times (ViT-B), and $t^{*}$ is near 1 once tuned. The random direction was never fitted, so its failure alone cannot separate geometry from fit. An exploratory control keeps the fitted weight and swaps in a distant anchor's bending of the same size, and the anchor's own bending wins at 82--99\% of anchors. Scored against the probe's own prediction, the decoder's quadratic helps at 96--100\% of anchors, so the intervention mainly measures how well a decoder trained without labels reproduces the probe, and the label enters through the fitted weight.
+
+\paragraph{Validation: full tensor, weak ridge, actual patches (ntBw).}
+(1) The synthetic check now covers the full tensor $K_S$. Its median cosine with the truth is 0.96, and 0.67--0.84 with off-surface noise (Section~\ref{sec:instr}, Appendix~A). (2) We picked a tuned penalty $\alpha^{*}$ (0.1 or 0.32, weaker than $\alpha=1$) by nested cross-validation before computing any geometry at it, and Table~\ref{tab:xenc} reports mismatch and alignment at both penalties. At $\alpha^{*}$ keeping the bend wins at 93--100\% of anchors, against 5--12\% for a random bend. Some results hold only at the fixed penalty: $t^{*}$ well above 1, redshift's surviving association and the sphere term's association for two labels (Section~\ref{sec:real}; Appendices~A and~B). (3) The test of $t=1$ against $t=0$ is exact on the neighbours, and only the surrogate is second order. At $t=1$ the surrogate's local $R^2$ is within a median 0.035--0.093 of the probe's at $\alpha=100$, and within 0.10--0.28 at $\alpha^{*}$, where it tracks the probe loosely.
+
+\paragraph{Why the curvature term of Eq.~\eqref{eq:resid} (6AYv).}
+Section~\ref{sec:theory} now explains why we study this term, and Appendix~A derives the expansion. The other two terms see the bending only in part. $\delta$ compares first derivatives, and the bending reaches $\bar c$ only through the trace of $\Delta$, so the curvature term is the one that carries the full tensor $K$. Its share of the local error is modest. At $\alpha=100$ the label's residual after a local quadratic fit holds 0.69--0.79 of local error, while the constant, linear and quadratic parts of the mismatch hold 0.01--0.05, 0.09--0.22 and 0.10--0.15 (Appendix~B).
+
+\paragraph{Physics connection (6AYv).}
+We made it more explicit how the method helps when probing physical quantities. Section~\ref{sec:real} now reads the curvature by neighbourhood of the galaxy catalogue. The probe fits the faintest neighbourhoods worst, where the labels are also noisier (Appendix~B), and the bend correction improves the probe, with a larger curvature gain where its bend and the label's curvature disagree. The analysis stays at the level of neighbourhoods; we did not study single galaxies or image features.
+
+\paragraph{Utility (6AYv).}
+The results give two rules for catalogue work (Section~\ref{sec:real}). Tune the ridge penalty, since a strong penalty shrinks the bend most; a best scale $t^{*}$ well above 1 is the sign that the probe was over-shrunk. And remove the noise floor before reading a label's local curvature. We also used the geometry to improve the probe. The bend correction (Section~\ref{sec:real}) moves the tuned probe's weight along the decoder's bending directions in each neighbourhood. Held-out local $R^2$ rises by 0.0059--0.0095 on ViT-B and by 0.044--0.049 on QM9 molecules, where it removes 18--22\% of the probe's local error for three of four labels (Appendix~C). On ViT-B its curvature part is larger where the bend is misaligned with the label. Still, this is one encoder and one decoder per dataset, and on galaxies the gain is small, with under half of it from curvature. We did not try to improve the encoders themselves.
+
+\clearpage
