@@ -8,7 +8,7 @@ manifold's second fundamental form contracted with the normal part of `w`. The p
 checks the estimate on a surface of known curvature. It then fits probes to 86,471 galaxy embeddings from five
 pretrained encoders and scales each probe's bend at 512 anchors. In most neighbourhoods the bend matches the label's own
 curvature and keeping it improves the local fit; where it does not match, removing it wins more often. Correcting the
-bend in every neighbourhood raises held-out local R² by 0.006 to 0.010 on galaxies. Appendix C repeats the correction on
+bend in every neighbourhood raises held-out local R² by 0.006 to 0.010 on galaxies. Appendix D repeats the correction on
 QM9 molecules.
 
 ## Environment
@@ -40,18 +40,18 @@ this order. Times are wall clock on a laptop CPU (Intel Core i7-1280P).
    on that machine, so the failures come from the machine and not from this snapshot.
 2. **Every number, the tables and Figure 1** from `paper/records/` and `curvature-experiment/results/` (CPU, about a
    second each). `paper/LEDGER.md` gives each number of the paper with the command that prints it;
-   `uv run python paper/ledger/check.py` checks all of them against the paper and the records in 40 s:
+   `uv run python paper/ledger/check.py` checks all of them against the paper and the records in 25 s:
 
    ```bash
    uv run python paper/generate/appendix_gen.py           # Appendix A, Table tab:xenc (spliced into main.tex)
    uv run python paper/generate/hess_floor_table_gen.py   # Appendix B, Table tab:floor (spliced into main.tex)
-   uv run python paper/generate/paper_numbers.py          # Sections 2 and 5, response page, Limitations
-   uv run python paper/generate/additive_gen.py           # Section 5, the additive test
-   uv run python paper/generate/alpha_star_table_gen.py   # Limitations, the surrogate gap at both penalties
-   uv run python paper/latex/figures/make_fig_intervention.py   # Figure 1 (2 s)
+   uv run python paper/generate/paper_numbers.py          # Sections 2 and 5
+   uv run python paper/generate/additive_gen.py           # the additive test (no longer in the camera-ready)
+   uv run python paper/generate/alpha_star_table_gen.py   # the probe at both penalties, as Markdown
+   uv run python paper/latex/figures/make_fig_tstar_by_bending.py   # Figure 1 (2 s)
    ```
 
-   `git diff paper/latex/main.tex` stays empty. The Figure 1 PNG the script writes has sha256 `157fc6c8b6a1…`, the
+   `git diff paper/latex/main.tex` stays empty. The Figure 1 PNG the script writes has sha256 `971678a5be10…`, the
    same as the authors' build; the PDF differs only in its metadata.
 3. **Result tables** of each stage (CPU, under a second each unless noted): `make_table.py` in
    `curvature-experiment/results/{geom-control,planted-k,real-r1,local-probes,qm9-local-probes}/`,
@@ -66,7 +66,7 @@ this order. Times are wall clock on a laptop CPU (Intel Core i7-1280P).
    decoders are committed. `curvature-experiment/README.md` has the table of notebooks and the commands.
 5. **The PDF** (TeX Live with XeLaTeX and Liberation fonts, and poppler): `cd paper/latex && latexmk -pdf main.tex`
    (3 s), or `bash paper/latex/check.sh` (12 s), which builds it with Times metrics and checks the page layout: 10
-   pages, the response page alone on page 5 and the References from page 6.
+   pages, the main text on pages 1 to 4 and the References from page 5.
 
 Making the records themselves needs data and compute the repository does not hold:
 

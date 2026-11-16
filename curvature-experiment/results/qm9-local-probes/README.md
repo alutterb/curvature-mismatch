@@ -2,7 +2,7 @@
 
 This directory runs stage R1 (`../real-r1/`) and the local probes (`../local-probes/`) unchanged on QM9: 130,744 small
 molecules embedded by MoLFormer-XL, with four labels that are exact quantum-chemistry values (no catalogue noise). It
-is Appendix C of the paper. The third galaxy stage, capture against local R² at both penalties (`../capture-r2/`), was
+is Appendix D of the paper. The third galaxy stage, capture against local R² at both penalties (`../capture-r2/`), was
 not run on QM9 (`PREREGISTRATION.md`, Clarification 1).
 
 On QM9 a free chart quadratic fitted on half of each neighbourhood (the ceiling) raises the held-out local R² by 0.023

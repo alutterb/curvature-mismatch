@@ -3,7 +3,7 @@
 Stage R1 (`../real-r1/`) found that the paper's tuned probe captures 0.58 to 0.64 of a real label's curvature and 0.95
 to 0.99 of a linear twin's. This stage measures what the unread rest is worth in local R². In each neighbourhood it
 fits a correction to the tuned probe on one half of the patch and scores it on the other half. The bend refit below is
-the bend correction of the paper's Section 5 and Appendix C.
+the bend correction of the paper's Section 5 and Appendix D.
 
 The tuned probe's own local R² is 0.50 to 0.61. A free quadratic in the 16 chart coordinates, fitted per
 neighbourhood, raises it by 0.0015 to 0.0039. The bend refit stays linear in the embedding and only moves the probe's

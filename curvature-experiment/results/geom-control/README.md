@@ -13,13 +13,14 @@ the decoder's second fundamental form at an anchor reproduces the fitted probe's
 anchor's neighbours. The objection that it cannot separate geometry from fit holds for the label and not for the
 geometry.
 
-`make_table.py` writes `TABLE.md` from `records/`. The paper cites two shares from these records, in Section 5 and on
-its response page. Both are fields of the `control` rows:
+`make_table.py` writes `TABLE.md` from `records/`. The paper's Section 5 and Figure 1 read these fields of the
+`control` rows:
 
 - `variants.shuffle.real_beats`: the share of anchors where the anchor's own bending beats a distant anchor's bending of
   the same size, with the fitted weight kept (`thin_real_beats` is the same share on the thinned anchors).
-- `variants.placebo:S_model.help`: the share of anchors where the decoder's quadratic helps when scored against the
-  probe's own prediction.
+- `variants.<row>.help` for `S_model`, `shuffle`, `rot_tangent` and `rot_normal`: the share of anchors where keeping
+  that quadratic beats removing it. Figure 1 (`paper/latex/figures/make_fig_tstar_by_bending.py`) draws each anchor's
+  t* from the arrays `<label>:ctl:<row>:{eq,qq}`.
 
 ## Commands and inputs
 
