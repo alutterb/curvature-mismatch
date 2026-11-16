@@ -344,4 +344,4 @@ A number of the paper that matches one of these patterns is not a claim. The tes
 
 ## Size
 
-281 rows. By kind: round 123, setting 89, approx 20, claim 44, table 2. By group: settings 71, intervention 22, review 49, bend 9, section2 20, noise_floor 45, additive 2, limitations 10, linear_floor 7, tables 9, linear_floor_test 2, qm9 35.
+281 rows. By kind: round 123, setting 89, approx 20, claim 44, table 2, flagged 3. By group: settings 71, intervention 22, review 49, bend 9, section2 20, noise_floor 45, additive 2, limitations 10, linear_floor 7, tables 9, linear_floor_test 2, qm9 35.
