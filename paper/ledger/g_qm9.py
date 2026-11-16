@@ -1,4 +1,4 @@
-"""Appendix C, Table tab:qm9 and the response page: the bend correction on QM9 (MoLFormer-XL) next to ViT-B.
+"""Appendix D and Table tab:qm9: the bend correction on QM9 (MoLFormer-XL) next to ViT-B.
 
 Per-label summaries from curvature-experiment/results/qm9-local-probes/compare.py (the code that writes TABLE.md's
 side-by-side table), on the committed records of stage R1 and the local probes, QM9 and ViT-B. The data-side check
@@ -9,7 +9,6 @@ import numpy as np
 from _lib import CE, jsonl, load_module, num, rng
 
 QM = CE / "qm9-local-probes"
-PRINTED_18_TO_22 = (0.175, 0.225)  # shares that print as 18 to 22%, counted for the response page's "three of four"
 LP = CE / "local-probes" / "records"
 
 
@@ -42,7 +41,6 @@ def values():
     err = {lab: s["bend_gain"] / (1 - s["local_r2"]) for lab, s in q.items()}
     out += [("qm9.error_removed", rng(e for lab, e in err.items() if lab != "mu")),
             ("qm9.error_removed.mu", num(err["mu"])),
-            ("qm9.error_removed.count", f"{sum(PRINTED_18_TO_22[0] <= e < PRINTED_18_TO_22[1] for e in err.values())} of {len(err)}"),
             ("qm9.local_r2.mu", num(q["mu"]["local_r2"])),
             ("qm9.local_r2.others", rng(s["local_r2"] for lab, s in q.items() if lab != "mu")),
             ("qm9.curved_ratio", f"median QM9 over median ViT-B {num(np.median([s['curved_share'] for s in q.values()]) / np.median([s['curved_share'] for s in v.values()]))}"),

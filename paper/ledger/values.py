@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-GROUPS = ("settings", "section2", "intervention", "noise_floor", "review", "additive", "bend", "qm9",
+GROUPS = ("settings", "section2", "intervention", "figure1", "misalign", "noise_floor", "review", "bend", "qm9",
           "linear_floor", "limitations", "tables", "linear_floor_test")
 FAST_STAND_IN = {"linear_floor_test": "linear_floor"}  # the stand-in's module also holds the slow computation
 

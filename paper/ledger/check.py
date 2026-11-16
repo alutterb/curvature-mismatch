@@ -4,8 +4,8 @@
     uv run python paper/ledger/check.py --slow     # also rerun the slow groups (minutes)
 
 Three checks, each a list of problems (empty when the ledger holds):
-1. coverage: every number and number word in the rendered text of main.tex and response.tex sits inside the printed
-   text of a ledger row on its line, or inside a match of an exclusion pattern;
+1. coverage: every number and number word in the rendered text of main.tex and in the text of Figure 1 sits inside
+   the printed text of a ledger row on its line, or inside a match of an exclusion pattern;
 2. text: each row's printed text is on its line, and for `round` and `setting` rows its numbers agree with the value;
 3. values: each row's value equals what its group prints now (slow groups: what their fast stand-in reads from the
    committed outputs, unless --slow).
@@ -74,7 +74,7 @@ def load(path=LEDGER):
 
 
 def _clean(s):
-    return s.replace("$", "").replace("--", " to ").replace("−", "-")
+    return s.replace("$", "").replace("--", " to ").replace("–", " to ").replace("−", "-")
 
 
 def _number(t):
@@ -118,7 +118,7 @@ def rounding(printed, value):
     printed text has \\%), pairing them in order of appearance; a single printed number stands for every value."""
     printed = SETTINGS.sub(" ", EXPONENT.sub(" ", printed))
     pt, vv = tokens(printed), numbers(value)
-    scale = 100.0 if "\\%" in printed else 1.0
+    scale = 100.0 if "%" in printed else 1.0  # \\% in main.tex, a bare % in the figure
     if len(pt) == 1 and len(vv) > 1:
         pt = pt * len(vv)
     if len(pt) != len(vv):
@@ -153,11 +153,11 @@ def coverage(items, excl):
                 continue
             for m in re.finditer(re.escape(it["printed"]), s):
                 spans.setdefault((it["file"], n), []).append(m.span())
-    for f in ("main.tex", "response.tex"):
+    for f in scan.SOURCES:
         for n, s in scan.text_lines(f):
             for ex in excl:
                 spans.setdefault((f, n), []).extend(m.span() for m in ex["regex"].finditer(s))
-    return [f"{f}:{n} {t!r}" for f in ("main.tex", "response.tex") for n, a, b, t in scan.tokens(f)
+    return [f"{f}:{n} {t!r}" for f in scan.SOURCES for n, a, b, t in scan.tokens(f)
             if not any(x <= a and b <= y for x, y in spans.get((f, n), []))]
 
 
@@ -208,10 +208,33 @@ def drift(items, slow=False):
             yield f"{it['id']}: ledger {it['value']!r}, {g} prints {got!r}"
 
 
+def size(items):
+    """The ledger's Size line: rows by kind and by group."""
+    def count(key, order):
+        n = {k: sum(it[key] == k for it in items) for k in order}
+        return ", ".join(f"{k} {v}" for k, v in n.items() if v)
+
+    return (f"{len(items)} rows. By kind: {count('kind', KINDS)}. "
+            f"By group: {count('group', V.GROUPS)}.")
+
+
+def listing(items, path=LEDGER):
+    """Flagged rows missing from the Disagreements table (or listed there but not flagged), and a stale Size line."""
+    text = Path(path).read_text()
+    listed = {r["id"] for r in _table(text, "| id | printed |")}
+    flagged = {it["id"] for it in items if it["kind"] == "flagged"}
+    bad = [f"{i}: flagged but not under Disagreements" for i in sorted(flagged - listed)]
+    bad += [f"{i}: under Disagreements but not flagged" for i in sorted(listed - flagged)]
+    if f"## Size\n\n{size(items)}\n" not in text:
+        bad.append(f"Size line is stale; it should read: {size(items)}")
+    return bad
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     items, excl = load()
-    problems = coverage(items, excl) + text(items) + tables(items) + list(drift(items, slow="--slow" in argv))
+    problems = (coverage(items, excl) + text(items) + tables(items) + listing(items)
+                + list(drift(items, slow="--slow" in argv)))
     print("\n".join(problems) or f"ledger holds: {len(items)} rows, {len(excl)} exclusion patterns")
     return 1 if problems else 0
 

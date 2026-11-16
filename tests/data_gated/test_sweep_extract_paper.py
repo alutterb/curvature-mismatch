@@ -36,16 +36,11 @@ def _range(values, scale=100):
 
 @needs
 def test_cf_summary_matches_section_5():
-    """The intervention shares Section 5 prints: t = 1 beats t = 0, for the decoder's bending and for a random
-    direction of the same amplitude, over the six runs and four labels, at alpha = 100 and at alpha*."""
+    """The intervention shares Section 5 prints: t = 1 beats t = 0 for the decoder's bending, over the six runs and
+    four labels, at alpha = 100 and at alpha*."""
     tex = " ".join(MAIN_TEX.read_text().split())
     for path_of in (lambda run: REC / f"09_physics_normal_scaling_{run}.npz",
                     lambda run: ALPHA_STAR / f"09_physics_normal_scaling_alpha_star_{run}.npz"):
-        help_, rand = [], []
-        for run in RUNS:
-            for v in cf_summary(path_of(run)).values():
-                help_.append(v["S_model"]["help"])
-                rand.append(v["random_qmatched"]["help"])
+        help_ = [v["S_model"]["help"] for run in RUNS for v in cf_summary(path_of(run)).values()]
         assert len(help_) == 24
-        for s in (_range(help_) + r"\%", _range(rand) + r"\%"):
-            assert s in tex, s
+        assert _range(help_) + r"\%" in tex, _range(help_)

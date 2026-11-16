@@ -35,7 +35,6 @@ def values():
         ("set.n_galaxies", str(sorted({e["n"] for e in envs.values()} | {split["n"]}))),
         ("set.encoders", f"{len(ENCS)}: {', '.join(ENCS)}"),
         ("set.encoders.further", f"{len(ENCS) - 1} besides vit_base: {', '.join(ENCS[1:])}"),
-        ("set.fig_runs", _fig_runs()),
         ("set.labels", f"{len(LABELS)}: {', '.join(LABELS)}"),
         ("set.widths", ", ".join(f"{enc} {envs[enc]['in_dim']}" for enc in ENCS)),
         ("set.decoder", f"{len(ps.AE_HIDDEN)} hidden layers {ps.AE_HIDDEN}, activation {ps.AE_ACTIVATION}, "
@@ -78,15 +77,6 @@ def _scope():
     per = {k: [x for x in decs if ("molformer" in x) == (k == "QM9")] for k in runs}  # the QM9 decoder carries its encoder
     return "; ".join(f"{k}: {len(encs[k])} encoder ({', '.join(encs[k])}), {len(per[k])} decoder ({', '.join(per[k])})"
                      for k in runs)
-
-
-def _fig_runs():
-    """Figure 1's runs (paper_numbers.RUNS, one line each), grouped by the d in each run's name."""
-    by_d = {}
-    for run in RUNS:
-        enc, d = re.fullmatch(r"(.+)_d(\d+)", run).groups()
-        by_d.setdefault(int(d), []).append(enc)
-    return f"{len(RUNS)} runs: " + "; ".join(f"{len(e)} encoders at d = {d} ({', '.join(e)})" for d, e in sorted(by_d.items()))
 
 
 def _literal(func, pattern):

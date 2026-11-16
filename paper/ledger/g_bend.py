@@ -1,4 +1,4 @@
-"""Section 5, the abstract and the response page: the bend correction on ViT-B (d = 16, tuned probe).
+"""Section 5 and the abstract: the bend correction on ViT-B (d = 16, tuned probe).
 
 From curvature-experiment/results/local-probes/records/: the held-out gain in local R^2 of the bend refit over the
 optimal probe (`local_probes_vit_base_d16.jsonl`, targets.label.tuned.gain.bend, total and curved part), and the

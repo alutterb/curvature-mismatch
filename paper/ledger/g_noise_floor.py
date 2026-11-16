@@ -1,4 +1,4 @@
-"""Section 3, Section 5 (results on galaxies), Appendix B and the response page: the label-Hessian noise floor.
+"""Section 3, Section 5, Appendix B and the Limitations: the label-Hessian noise floor.
 
 From curvature-experiment/results/hess-denoise/records/09_physics_probe_facing_split_denoise_{alpha100,alphastar}_<enc>
 .jsonl, `denoise` rows (5 encoders x 4 labels x 2 penalties = 40 cells; d = 16). Fields as tabulated by

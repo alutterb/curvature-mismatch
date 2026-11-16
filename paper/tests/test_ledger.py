@@ -1,5 +1,5 @@
-"""paper/LEDGER.md ties every number in main.tex and response.tex to a command; these tests hold it to the paper and
-the records (paper/ledger/check.py). The slow groups are checked from their committed outputs; run
+"""paper/LEDGER.md ties every number in main.tex and in Figure 1's text to a command; these tests hold it to the paper
+and the records (paper/ledger/check.py). The slow groups are checked from their committed outputs; run
 `python paper/ledger/check.py --slow` to recompute them."""
 import copy
 import shutil
@@ -38,6 +38,24 @@ def test_every_value_is_what_its_command_prints_now(ledger):
     assert list(check.drift(ledger[0])) == []
 
 
+def test_flagged_rows_are_listed_and_the_size_line_is_current(ledger):
+    assert check.listing(ledger[0]) == []
+
+
+def test_a_flagged_row_missing_from_disagreements_is_reported(ledger, tmp_path):
+    text = check.LEDGER.read_text()
+    row = next(it for it in ledger[0] if it["kind"] == "flagged")
+    (tmp_path / "LEDGER.md").write_text(text.replace(f"| {row['id']} | `", "| x | `", 1))
+    assert f"{row['id']}: flagged but not under Disagreements" in check.listing(ledger[0], tmp_path / "LEDGER.md")
+
+
+def test_a_figure_legend_number_without_a_row_is_reported(ledger):
+    items, excl = ledger
+    row = _row(items, "own, frame rotated: 3–9%")
+    problems = check.coverage([it for it in items if it is not row], excl)
+    assert problems == [f"{scan.FIGURE}:{row['lines'][0]} '3'", f"{scan.FIGURE}:{row['lines'][0]} '9'"]
+
+
 def test_ids_are_unique(ledger):
     ids = [it["id"] for it in ledger[0]]
     assert len(ids) == len(set(ids))
@@ -51,10 +69,10 @@ def test_a_number_without_a_row_is_reported(ledger):
 
 
 def test_a_number_added_to_the_paper_is_reported(ledger, tmp_path, monkeypatch):
-    for f in ("main.tex", "response.tex"):
-        shutil.copy(scan.LATEX / f, tmp_path / f)
-    text = (tmp_path / "response.tex").read_text().replace("Held-out local", "In 17 runs held-out local", 1)
-    (tmp_path / "response.tex").write_text(text)
+    shutil.copy(scan.LATEX / "main.tex", tmp_path / "main.tex")
+    shutil.copytree(scan.LATEX / "figures", tmp_path / "figures")
+    text = (tmp_path / "main.tex").read_text().replace("Held-out local", "In 17 runs held-out local", 1)
+    (tmp_path / "main.tex").write_text(text)
     monkeypatch.setattr(scan, "LATEX", tmp_path)
     scan.text_lines.cache_clear()
     try:

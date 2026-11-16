@@ -1,4 +1,4 @@
-"""Section 5, Appendix B and the response page, from the review checks on ViT-B at d = 16.
+"""Section 5, Section 6 and Appendix B, from the review checks on ViT-B at d = 16.
 
 `review_checks_summary.build` recomputes curvature-experiment/results/review-checks/summary.json from the committed
 records (as `python -m curvyprobes review-checks-summary`, 2,000 block-bootstrap resamples, values to 4 decimals):
@@ -75,6 +75,14 @@ def values():
                                                    for p in ("alpha=100", "alpha*")))),
             ("rv.thirds.stellar", ", ".join(f"{c[('mag_r', 'stellar_mass')][p]['value']:+.6f}" for p in ("alpha=100", "alpha*"))),
             ("rv.thirds.share3", ", ".join(num(c[("mag_r", lab)]["residual share"]["value"]) for lab in LABELS[:3])),
+            ("rv.thirds.share3.range", rng(c[("mag_r", lab)]["residual share"]["value"] for lab in LABELS[:3])),
+            ("rv.thirds.faint_lower.100", f"{sum(c[('mag_r', lab)]['alpha=100']['value'] < 0 for lab in LABELS)} of "
+                                          f"{len(LABELS)}"),
+            # the rise in the share of local variance the label's own quadratic leaves unexplained, over the drop in
+            # local R^2: above 1/2 means the noise accounts for most of the drop
+            ("rv.thirds.noise_over_drop", "; ".join(
+                f"{pen} " + ", ".join(num(c[("mag_r", lab)]["residual share"]["value"] / -c[("mag_r", lab)][pen]["value"])
+                                      for lab in LABELS[:3]) for pen in ("alpha=100", "alpha*"))),
             ("rv.thirds.strength.mag_photo", ", ".join(f"{nt['strength'][v][0]:+.6f}" for v in ("mag_r", "photo_z"))),
             ("rv.thirds.strength.smooth", "{:+.6f} [{:+.6f}, {:+.6f}]".format(*nt["strength"]["smooth_fraction"])),
             ("rv.thirds.method", "terciles: np.quantile at 1/3 and 2/3 of the neighbourhood mean (neighbourhood_thirds.thirds)"),
