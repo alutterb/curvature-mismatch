@@ -3,13 +3,13 @@
 Code, records, replication notebooks and LaTeX source for the paper of the same name (Machine Learning and the
 Physical Sciences workshop at NeurIPS 2026). Repository: <https://github.com/alutterb/galaxy-curvature>.
 
-A linear probe `y = w.x` evaluated on a curved embedding manifold has a nonzero intrinsic Hessian, `<w_N, II>`: the
-manifold's second fundamental form contracted with the normal part of `w`. The paper estimates it from a decoder,
-checks the estimate on a surface of known curvature, and intervenes on it for probes fitted to 86,471 galaxy
-embeddings from five pretrained encoders. Keeping the inherited bending improves the local fit where it matches the
-label's own curvature, as it does in most neighbourhoods; where it does not, removing it wins more often. Correcting
-the bend in every neighbourhood raises held-out local R² by 0.006 to 0.010 on galaxies, and the same test on QM9
-molecules is in the appendix.
+Restricted to a curved embedding manifold, a linear probe `y = w.x` has a nonzero intrinsic Hessian `<w_N, II>`, the
+manifold's second fundamental form contracted with the normal part of `w`. The paper estimates `II` from a decoder,
+checks the estimate on a surface of known curvature, and scales the probe's inherited bend at each of 512 anchors for
+probes fitted to 86,471 galaxy embeddings from five pretrained encoders. Keeping the bend improves the local fit where
+it matches the label's own curvature, as it does in most neighbourhoods; where it does not, removing it wins more
+often. Correcting the bend in every neighbourhood raises held-out local R² by 0.006 to 0.010 on galaxies; Appendix C
+repeats the correction on QM9 molecules.
 
 ## Environment
 
@@ -67,7 +67,7 @@ this order; times are wall clock on a laptop CPU (Intel Core i7-1280P).
    (3 s), or `bash paper/latex/check.sh` (12 s), which builds it with Times metrics and checks the page layout: 10
    pages, the response page alone on page 5 and the References from page 6.
 
-What this path does not do is make the records. That needs data and compute the repository does not hold:
+Making the records themselves needs data and compute the repository does not hold:
 
 - **Galaxy records** (everything under `paper/records/` and `curvature-experiment/results/*/records/` except QM9 and the
   synthetic runs) read the galaxy label table (`Smith42/galaxies`, revision `v2.0`, split `test`; the runners check

@@ -15,22 +15,20 @@ EPS = 1e-12
 
 def partial_spearman(x: Any, y: Any, controls: Optional[Any] = None) -> float:
     """Spearman rank correlation between ``x`` and ``y``, optionally controlling for
-    ``controls``. It is the source branch's "controlled ρ", which is a partial correlation taken
-    in RANK SPACE (its ``report.py``: "Controls: ``log_knn_radius``,
-    ``local_label_variance``, ``local_evaluation_count``. Partial Spearman on ranks.").
+    ``controls``: a partial correlation taken in rank space (the source branch's
+    "controlled ρ", with controls ``log_knn_radius``, ``local_label_variance`` and
+    ``local_evaluation_count``).
 
-    ``controls``: ``(n, c)`` array of covariates, or ``None`` for the raw statistic. Each of
-    ``x``, ``y`` and every control column is rank-transformed, then ``x`` and ``y`` are each
-    residualised against the rank-transformed controls (with intercept) by least squares,
-    and the Pearson correlation of the residuals is returned.
+    ``controls``: ``(n, c)`` array of covariates, or ``None`` for the raw statistic. ``x``,
+    ``y`` and every control column are rank-transformed, ``x`` and ``y`` are residualised
+    against the ranked controls (with intercept) by least squares, and the Pearson
+    correlation of the residuals is returned.
 
-    That procedure is what makes the source branch's ``-0.240`` at ``d=16`` differ from its
-    raw ``-0.412``: over half the raw association there is carried by the covariates. Any
-    comparison against their numbers has to use the same transform or it is comparing
-    different statistics.
+    This transform is why the source branch's ``-0.240`` at ``d=16`` differs from its raw
+    ``-0.412``: the covariates carry over half the raw association. Comparisons with those
+    numbers must use the same transform.
 
-    ``scipy`` is imported inside the function so the rest of this module stays importable in
-    environments where only numpy is present.
+    ``scipy`` is imported inside the function so the module imports with numpy alone.
     """
     from scipy.stats import rankdata
 

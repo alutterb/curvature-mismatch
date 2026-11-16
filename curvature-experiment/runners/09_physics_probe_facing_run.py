@@ -1,27 +1,21 @@
 """Probe-facing curvature on the Physics anchors: <w_N, II> from the decoder instrument against local R^2.
 
-PURPOSE. ``09_fixture_probe_facing_run.py`` showed, on the adjudication fixture with exact geometry, that the
-curvature a global linear readout pays for is the second fundamental form seen from the probe's
-normal direction, ``<w_N, II>`` (the intrinsic Hessian of ``w.x`` restricted to the manifold), and
-that its sealed three-control partial against local R^2 is stable at -0.74 to -0.80 across
-samplings where ``||H_tan||``'s partial swings from -0.29 to +0.26. The production instrument
-does not output that quantity. This runner computes it on the real Physics anchors:
-
-  decoder    : II = P_N D^2F at the anchor's latent code, by autodiff of the
-               sphere-projected decoder (the frozen fit protocol, one fit per d).
+Computes the probe-facing curvature ``<w_N, II>`` (the intrinsic Hessian of ``w.x`` restricted to
+the manifold; see ``09_fixture_probe_facing_run.py``) on the real Physics anchors, with
+II = P_N D^2F at the anchor's latent code by autodiff of the sphere-projected decoder (frozen fit
+protocol, one fit per d).
 
 Probe weights ``w`` are a whole-data ridge at the frozen alpha on the finite rows of each label;
-the outcome, anchors, k-NN panel, out-of-fold local R^2 and the three sealed controls are the
-production pipeline's own calls. Beside the sealed controls, the multi-scale radius control
-(log r_k at k in {16, 64, 256, 1024, 2048}, read from the same k=2048 panel) is
-reported.
+the outcome, anchors, k-NN panel, out-of-fold local R^2 and the three controls are the production
+pipeline's own calls. A multi-scale radius control (log r_k at k in {16, 64, 256, 1024, 2048},
+read from the same k=2048 panel) is reported beside them.
 
-COLUMNS per anchor: ``H_tan_norm`` (sealed verdict field, reference), ``pf_curv_dec`` =
-|<w_N, II>|_g, ``pf_trace_tan_dec`` = <w_N, H_tan>, ``pf_trace_rad_dec`` = H_rad <w_N, x>,
-``bias_sq`` = (y - yhat_oof)^2 at the anchor. Each column gets raw Spearman, the sealed partial,
-the multi-scale partial, and its coupling with log radius and with ||H_tan||.
+Columns per anchor: ``H_tan_norm`` (verdict field, reference), ``pf_curv_dec`` = |<w_N, II>|_g,
+``pf_trace_tan_dec`` = <w_N, H_tan>, ``pf_trace_rad_dec`` = H_rad <w_N, x>, ``bias_sq`` =
+(y - yhat_oof)^2 at the anchor. Each column gets raw Spearman, the three-control partial, the
+multi-scale partial, and its coupling with log radius and with ||H_tan||.
 
-NOT PRE-REGISTERED, GATES NOTHING. Writes only to its own record and to
+Not pre-registered; gates nothing. Writes only to its own record and to
 ``<output root>/probe-facing/`` (per-d npz of J, D^2F and image at the anchors, float32).
 
 Usage:

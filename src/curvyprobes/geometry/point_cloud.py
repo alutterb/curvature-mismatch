@@ -15,21 +15,14 @@ def swiss_roll_analytic_H(t: np.ndarray) -> np.ndarray:
     """Trace-convention mean curvature of the RAW ``sklearn.datasets.make_swiss_roll``
     surface, as a function of the generator's own arc parameter ``t``.
 
-    Derivation: ``sklearn.datasets.make_swiss_roll`` parametrizes its surface as
-    ``X(t, y) = (t*cos(t), y, t*sin(t))``. Holding ``y`` fixed traces out a planar
-    Archimedean-spiral curve ``r(t) = t`` in polar form; the ``y`` direction is exactly
-    straight (zero curvature), so the surface is a ruled generalized cylinder over that
-    spiral. A ruled generalized cylinder has one principal curvature identically zero (the
-    ruling direction) and the other equal to the generating curve's own curvature, so
-    ``tr(II) = kappa(t) + 0 = kappa(t)``. The planar polar-curvature formula
-    ``kappa = (r^2 + 2*r'^2 - r*r'') / (r^2 + r'^2)^1.5`` at ``r(t) = t``, ``r'(t) = 1``,
-    ``r''(t) = 0`` gives ``kappa(t) = (t^2 + 2) / (1 + t^2)^1.5``.
+    The surface is ``X(t, y) = (t*cos(t), y, t*sin(t))``, a ruled cylinder over the
+    Archimedean spiral ``r(t) = t``. The ruling direction ``y`` has zero curvature, so
+    ``tr(II)`` equals the spiral's curvature: the polar formula
+    ``kappa = (r^2 + 2*r'^2 - r*r'') / (r^2 + r'^2)^1.5`` with ``r = t``, ``r' = 1``,
+    ``r'' = 0`` gives ``kappa(t) = (t^2 + 2) / (1 + t^2)^1.5``.
 
-    Under this module's trace convention (``CURVATURE_CONVENTION = "trace"``, OQ-CONV),
-    this IS the reported mean curvature. This differs from the averaged convention
-    (``kappa(t) / 2``, i.e. ``H`` normalized by ``d = 2``) by exactly a factor of ``d = 2``.
-    See ``test_curvature_convention_is_trace_not_averaged``, which pins this so it
-    cannot silently drift back to the averaged form.
+    Trace convention (``H = tr(II)``): twice the averaged convention ``kappa(t) / 2``.
+    ``test_curvature_convention_is_trace_not_averaged`` pins this.
     """
     t = np.asarray(t, dtype=np.float64)
     return (t**2 + 2) / (1 + t**2) ** 1.5
@@ -73,13 +66,10 @@ def local_tangent_basis(centered: np.ndarray, d: int) -> np.ndarray:
     point. Returns the ``(d, D)`` top-``d`` right singular vectors (``Vt[:d]``), an
     orthonormal basis for the estimated tangent space.
 
-    Deliberately uses ``np.linalg.svd(centered, full_matrices=False)`` rather than
-    forming the ``(D, D)`` covariance and calling numpy's symmetric-eigendecomposition
-    routine on it (the route ``02.5-RESEARCH.md``'s Pattern 1 example uses, illustrative
-    only). The covariance of ``k`` points has rank at most ``k``, so the SVD route costs
-    ``O(k^2 D)`` where the covariance-eigendecomposition route costs ``O(D^3)``; at the
-    PU regime's ``D = 768``, ``n = 10,000`` that is the difference between seconds and
-    hours. This is a deliberate deviation from the research pattern, not an oversight.
+    Uses a thin SVD of ``centered`` instead of eigendecomposing the ``(D, D)``
+    covariance: the covariance of ``k`` points has rank at most ``k``, so the SVD costs
+    ``O(k^2 D)`` against ``O(D^3)``. At ``D = 768``, ``n = 10,000`` that is seconds
+    against hours.
     """
     k, D = centered.shape
     if d > min(k, D):
@@ -92,32 +82,21 @@ def local_tangent_basis(centered: np.ndarray, d: int) -> np.ndarray:
 
 
 def local_density_weights(X: np.ndarray, k_density: int, d: int) -> np.ndarray:
-    """Per-point inverse local-density weight, ``w_i = 1 / rho_i``, for D-06's density
-    correction. ``rho_i = k_density / (n * V_d * r_i^{d})``, the standard k-NN density
-    estimate at point ``i``, with ``r_i`` the distance from ``i`` to its
-    ``k_density``-th nearest neighbour and ``V_d = pi^{d/2} / Gamma(d/2 + 1)`` the unit
-    ``d``-ball volume.
+    """Per-point inverse local-density weight ``w_i = 1 / rho_i``, with the k-NN density
+    estimate ``rho_i = k_density / (n * V_d * r_i^{d})``: ``r_i`` is the distance from
+    ``i`` to its ``k_density``-th nearest neighbour and ``V_d = pi^{d/2} / Gamma(d/2 + 1)``
+    the unit ``d``-ball volume.
 
-    RATIONALE (D-06, two sentences): a neighbourhood sampled with asymmetric local
-    density has a nonzero raw centroid displacement even on an exactly flat manifold,
-    and ``centroid_mean_curvature``'s uncorrected estimator cannot tell that displacement
-    apart from a genuine curvature-driven one; weighting each neighbour by the inverse
-    of its own local density counteracts the over-representation of denser regions in
-    the centroid and second-moment averages, so a purely tangential density gradient no
-    longer masquerades as ``||H||``.
+    On a flat manifold, a neighbourhood with asymmetric sampling density still has a
+    nonzero centroid displacement, which ``centroid_mean_curvature`` would read as
+    ``||H||``. Weighting each neighbour by its inverse density removes that tangential
+    bias from the centroid and second-moment averages.
 
-    ``k_density`` is this correction's ONLY constant. It is pre-registered in
-    ``02.5-PREREGISTRATION.md``, and there is deliberately no continuous tunable dial
-    controlling how strongly the correction is applied. Per D-05's rejection of a
-    blind pre-registered strength knob, a weight is either the exact inverse-density
-    reciprocal or it is not used at all.
-
-    Uses ``scipy.special.gammaln`` (not ``scipy.special.gamma``) for ``V_d``, computed
-    in log space and exponentiated only after subtracting its own running max, since a
-    naive ``gamma(d/2 + 1)`` call underflows to zero well before ``d = 20``.
-
-    Weights are normalized to mean 1, so the correction can only redistribute weight
-    among neighbours; it cannot change the estimator's overall scale.
+    ``k_density`` is the only constant; there is no strength knob, so a weight is either
+    the exact inverse density or not used. The weights are computed in log space with
+    ``gammaln`` and shifted by their max before exponentiating, for numerical
+    stability at large ``d``. They are normalized to mean 1,
+    so they redistribute weight among neighbours without changing the overall scale.
     """
     n = X.shape[0]
     nbrs = NearestNeighbors(n_neighbors=k_density + 1).fit(X)
@@ -138,72 +117,39 @@ def centroid_mean_curvature(
     density_correct: bool = False,
     k_density: Optional[int] = None,
 ) -> np.ndarray:
-    """Centroid / Laplace-Beltrami mean-curvature estimator, the gating estimator (D-05).
+    """Centroid (Laplace-Beltrami) mean-curvature estimator.
 
-    ``X``: ``(n, D)`` point cloud. ``k``: number of nearest neighbours per point
-    (excluding self). ``d``: the estimator's own working tangent dimension.
+    ``X``: ``(n, D)`` point cloud. ``k``: nearest neighbours per point, self excluded.
+    ``d``: the working tangent dimension; it has no default so every caller chooses it.
+    Returns ``(n, D)`` mean curvature vectors in the trace convention ``H = tr(II)``.
 
-    ``d`` is a REQUIRED positional argument with no default. D-07 bars inheriting the
-    Phase 2 frozen embedding dimension (5) as this phase's working dimension; a default
-    value is exactly how such a value gets inherited by accident rather than by an
-    explicit call-site choice.
-
-    Returns ``(n, D)`` mean curvature vector estimates, under this module's trace
-    convention (``H = tr(II)``).
-
-    Per point: k-NN via ``NearestNeighbors(n_neighbors=k+1)`` (self excluded from the
-    neighbour set); ``centered = neigh - p``; the raw centroid displacement
-    ``gap = centered.mean(axis=0)``; the local tangent basis ``Vt`` via
-    ``local_tangent_basis``; ``gap`` is projected onto the NORMAL complement via
-    ``gap_normal = gap - Vt.T @ (Vt @ gap)`` (the ``(D, D)`` projector is never
-    materialized); the empirical local scale ``r2 = mean(||centered||^2)``; and finally
+    Per point ``p``: ``centered = neigh - p``; ``gap = centered.mean(axis=0)``; ``Vt``
+    from ``local_tangent_basis``; ``gap_normal = gap - Vt.T @ (Vt @ gap)`` (the
+    ``(D, D)`` projector is never formed); ``r2 = mean(||centered||^2)``; and
     ``H[i] = gap_normal * (2*d / r2)``.
 
-    Scale-constant correction (Rule-1 fix, made during Task 2 while adding the sphere
-    known-answer test): ``02.5-RESEARCH.md``'s Pattern 1 example, and this plan's Task 1
-    action text, both give the last step as ``H = gap_normal * (2*(d+2)/r2)``, treating
-    ``r2 = mean(||centered||^2)`` as if it were already the tangent ball's OUTER radius
-    squared, ``r`` from the derivation ``E[c-p] = (r^2/(2(d+2))) * H``. It is not: for
-    ``u`` uniform in a ``d``-ball of radius ``r``, the derivation's own stated second
-    moment is ``E[u_i u_j] = (r^2/(d+2)) delta_ij``, so ``E[|u|^2] = d * r^2/(d+2)``,
-    i.e. ``r2`` (what this function computes) equals ``d * r^2 / (d+2)``, not
-    ``r^2`` itself. Substituting ``r^2 = r2 * (d+2)/d`` into the derivation and solving
-    for ``H`` gives ``H = (2*d/r2) * gap``, not ``2*(d+2)/r2``. Confirmed by an exact
-    (noise-free) symmetric-neighbourhood construction on a unit ``d``-sphere at fixed
-    colatitude from the pole, for ``d`` in ``{2,3,5,8}``: the uncorrected constant
-    returns ``H = d + 2`` in every case (e.g. ``4`` instead of the true ``2`` at
-    ``d = 2``); the corrected constant used here returns exactly ``H = d``, matching the
-    sphere's known ``H = d/R`` at ``R = 1``. ``test_centroid_estimator_known_curvature``
-    (Task 2) is what surfaces this: Task 1's tracer only gates on Spearman rank
-    correlation, which is invariant to any positive monotonic rescaling and so cannot
-    catch a constant-factor error in the estimator's absolute magnitude.
+    Scale constant: for ``u`` uniform in a ``d``-ball of radius ``r``,
+    ``E[c-p] = (r^2/(2(d+2))) * H`` and ``E[u_i u_j] = (r^2/(d+2)) delta_ij``, so
+    ``r2 = d * r^2 / (d+2)``. Substituting gives ``H = (2*d/r2) * gap``, not
+    ``2*(d+2)/r2``. On an exact symmetric neighbourhood of a unit ``d``-sphere, ``d`` in
+    ``{2,3,5,8}``, ``2*(d+2)/r2`` returns ``H = d + 2`` and ``2*d/r2`` returns the true
+    ``H = d``. ``test_centroid_estimator_known_curvature`` checks this; a Spearman rank
+    check cannot, since it ignores constant factors.
 
-    Three known caveats (D-05):
-    1. Bias grows like ``r^2`` at finite radius; the identity this estimator inverts is
-       exact only in the limit of vanishing neighbourhood radius; at finite ``k`` (hence
-       finite ``r``) the recovered ``H`` has ``O(r^2)`` relative bias.
-    2. The estimate is contaminated by non-uniform sampling density unless corrected: a
-       neighbourhood with asymmetric local density has a nonzero raw centroid gap even on
-       a flat manifold, and that gap is NOT curvature. ``density_correct=False`` (the
-       default) is the uncorrected baseline plan 02.5-02's density correction is measured
-       against; ``density_correct=True`` applies it.
-    3. It yields ``H`` (a vector) and, via ``mean_curvature_norm``, ``||H||``, never the
-       full second fundamental form ``II``. Recovering ``II`` itself is the underdetermined
-       problem D-00 reframes away from; this estimator only ever recovers its trace.
+    Caveats:
+    1. The identity is exact only as the neighbourhood radius goes to zero; at finite
+       ``k`` the recovered ``H`` has ``O(r^2)`` relative bias.
+    2. Non-uniform sampling density gives a nonzero centroid gap even on a flat manifold.
+       ``density_correct=False`` (the default) leaves this uncorrected.
+    3. It recovers ``H`` and, via ``mean_curvature_norm``, ``||H||``, never the full
+       second fundamental form ``II``.
 
-    ``density_correct``/``k_density`` (D-06): when ``density_correct`` is True,
-    ``k_density`` is REQUIRED (raises ``ValueError`` naming ``k_density`` if left
-    ``None``; unlike ``d``, it has a default of ``None`` so the flag/value pair can be
-    validated together rather than the value alone silently defaulting). The per-point
-    weights ``local_density_weights(X, k_density, d)`` are computed ONCE for the whole
-    cloud (not per-neighbourhood), then inside each neighbourhood the plain centroid and
-    plain mean squared radius are replaced by their weighted counterparts:
-    ``c = sum(w_j q_j) / sum(w_j)`` and ``r2 = sum(w_j |q_j - p|^2) / sum(w_j)`` over the
-    neighbours ``j`` of ``p``. Everything else (the tangent basis, the normal
-    projection, the ``2*d/r2`` scale constant) is unchanged; the weighting only changes
-    how the centroid and second moment are estimated, not the ball-radius-to-second-
-    moment conversion pinned by the sphere known-answer test (see the scale-constant
-    correction note above).
+    With ``density_correct=True``, ``k_density`` is required (``ValueError`` if
+    ``None``). The weights ``local_density_weights(X, k_density, d)`` are computed once
+    for the whole cloud; in each neighbourhood they replace the plain centroid and mean
+    squared radius by ``c = sum(w_j q_j) / sum(w_j)`` and
+    ``r2 = sum(w_j |q_j - p|^2) / sum(w_j)``. The tangent basis, the normal projection
+    and the ``2*d/r2`` constant are unchanged.
     """
     if density_correct and k_density is None:
         raise ValueError("centroid_mean_curvature: k_density must be given when density_correct=True.")
@@ -280,33 +226,20 @@ def median_relative_error(h_est_norm: np.ndarray, h_true_norm: np.ndarray, floor
 def swiss_roll_analytic_H_vector(t: np.ndarray, global_std: float) -> np.ndarray:
     """Analytic mean curvature VECTOR of the preprocessed Swiss roll surface, ``(n, 3)``.
 
-    Hosted here only because ``curvature_probe.py`` is Phase 02.5's sealed artifact and is
-    never edited by this milestone; the sealed
-    ``curvature_probe.swiss_roll_analytic_H_scaled`` remains the magnitude ground truth,
-    and this function contributes a DIRECTION and never a new magnitude, pinned by
-    ``test_swiss_roll_analytic_H_vector_norm_pins_sealed_module``.
+    ``swiss_roll_analytic_H_scaled`` gives the magnitude; this function adds the
+    direction, and its norm matches that magnitude
+    (``test_swiss_roll_analytic_H_vector_norm_pins_sealed_module``).
 
-    Derivation: ``sklearn.datasets.make_swiss_roll`` parametrizes its surface as
-    ``X(t, y) = (t*cos(t), y, t*sin(t))``. Holding ``y`` fixed traces out the planar
-    Archimedean-spiral curve ``c(t) = (t*cos(t), t*sin(t))``; the ``y`` direction is
-    exactly straight (zero curvature, the ruling direction), so the surface is a ruled
-    generalized cylinder over that spiral and its mean curvature VECTOR is exactly the
-    generating curve's own curvature vector, lying entirely in the ambient x-z plane with
-    the y component identically zero.
-
-    Plane-curve curvature vector: for ``c(t) = (x(t), z(t))`` with ``d1 = c'(t)`` and
-    ``d2 = c''(t)``, the curvature vector is the component of ``d2`` orthogonal to ``d1``,
-    normalized by ``speed^2 = |d1|^2``:
-    ``k_vec = (d2 - (d2 . d1 / speed2) * d1) / speed2``. Here
+    The surface ``X(t, y) = (t*cos(t), y, t*sin(t))`` is a ruled cylinder over the spiral
+    ``c(t) = (t*cos(t), t*sin(t))``, so its mean curvature vector is the spiral's
+    curvature vector, in the x-z plane. With ``d1 = c'(t)``, ``d2 = c''(t)`` and
+    ``speed2 = |d1|^2``: ``k_vec = (d2 - (d2 . d1 / speed2) * d1) / speed2``, where
     ``d1 = [cos(t) - t*sin(t), sin(t) + t*cos(t)]`` and
     ``d2 = [-2*sin(t) - t*cos(t), 2*cos(t) - t*sin(t)]``.
 
-    ``k_vec``'s two components are placed into the returned array's column 0 (x) and
-    column 2 (z); column 1 (y, the ruling direction) is exactly zero. Each component is
-    scaled by ``global_std`` for the same reason
-    ``curvature_probe.swiss_roll_analytic_H_scaled`` rescales the norm: CLAUDE.md's
-    preprocessing shrinks ambient distances by ``1/global_std``, so curvature grows by
-    ``global_std``.
+    ``k_vec`` fills columns 0 (x) and 2 (z); column 1 (y, the ruling) is zero. Both are
+    multiplied by ``global_std``, because dividing the cloud by ``global_std`` scales
+    curvature up by the same factor.
     """
     t = np.asarray(t, dtype=np.float64)
     d1 = np.stack([np.cos(t) - t * np.sin(t), np.sin(t) + t * np.cos(t)], axis=1)

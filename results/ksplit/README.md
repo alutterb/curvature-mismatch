@@ -1,15 +1,37 @@
 # Curvature split on ViT-B: what no linear readout reaches, and what the fitted weights leave
 
-Spec: an internal design note (2026-10-16; unblinded, exploratory; thresholds
-fixed before the run). Code: commit 8ccacc4. Pod run: 2026-10-16 13:19 to 14:40 UTC, 4 threads, CPU.
+For a label y and the ridge probe w (α = 100), this run takes the curvature of the probe's residual along the data
+manifold, H - B w, and splits it with w_curv, the linear map whose curvature best matches the label's. U is the share no
+linear map removes, L the share between w_curv and w, and X their cross term (U + L + X = 1). The primary split is not
+interpretable, because on planted fields with a known U the estimator overstates U by 0.35 to 0.55. Two results hold
+without that calibration: about 85% of the naive label-curvature energy is label noise, and a linear map reaches far
+more of the label's residual curvature than of an unaligned field of the same size.
 
-For a label y and the ridge probe w (alpha = 100, fitted on one point part), the probe residual's curvature along the
-data manifold, H - B w, is split with the best-matching linear map w_curv (fitted on the same part's training blocks)
-into U = the share no linear map removes, L = the share between w_curv and w, X = their cross term (U + L + X = 1),
-all cross-fitted energies on the other part (label noise cancels between halves). B_a is the data's local quadratic
-fit of the 768 coordinates in the decoder's tangent frame (seed-0 ViT-B decoder, d = 16, 512 anchors, Test 1's
-2,048-neighbour panel). R = 1 - U, bias-corrected from a calibration on planted fields; intervals are the 1.25th to
-98.75th percentiles of a 32-block bootstrap (Bonferroni over the two labels).
+## Run
+
+Code: `src/curvyprobes/experiments/curvature_split.py` (research-repository commit 8ccacc4), one label per call:
+
+```bash
+for L in mag_r photo_z; do
+  python -m curvyprobes ksplit --label $L --out <dir> --threads 4 \
+    --calibration-rule revised --allow-monotone-correction
+done
+```
+
+It ran on a remote CPU server at 4 threads (measured faster than 16), 2026-10-16 13:19 to 14:40 UTC. Inputs: the ViT-B
+embeddings, the galaxy label table, the seed-0 ViT-B decoder geometry (d = 16, 512 anchors) and each anchor's
+2,048-neighbour panel (Test 1's, read only). The run freezes the point partition it uses (sha `9b2d4df2...`, not
+committed); nlgain, reliability and floor reuse it. Outputs: `ksplit.jsonl` (one row per label), `ksplit_<label>.json`
+and `ksplit_<label>_arrays.npz`.
+
+## Method
+
+All energies are cross-fitted on two parts of the galaxies: weights fitted on one part, norms on the other, so label
+noise cancels between the halves. w_curv is fitted on the same part's training blocks as w. B_a is the data's local
+quadratic fit of the 768 coordinates in the decoder's tangent frame. R = 1 - U, bias-corrected from a calibration on
+planted fields. Intervals are the 1.25th to 98.75th percentiles of a 32-block bootstrap (Bonferroni over the two
+labels). The Haar and permutation columns give the 1.25th, 50th and 98.75th percentiles of U for curvature fields
+rotated at random or with the anchors permuted. Exploratory and unblinded; the thresholds were fixed before the run.
 
 | label | Hessians | U / L / X | U corrected | R [interval] | calibration max bias | Haar U p1.25 / p50 / p98.75 | permutation U | reading |
 |---|---|---|---|---|---|---|---|---|
@@ -37,63 +59,51 @@ Counts:
 
 ## Reading
 
-**The primary split is not interpretable.** The calibration fails its gate for both labels and both Hessian variants:
-on planted fields with a known unreachable share, the estimator overstates U by 0.35 to 0.55 (U_hat 0.44 to 0.55 at a
-true U of 0, rising roughly in parallel with the truth). For `mag_r` the cross term |X| also exceeds 0.15. The one cell
-that passes the stability condition for a flagged correction, `photo_z` traceless, reads "mixed": its corrected R is
-0.79 but its interval is [0.00, 0.68]. That interval cannot be trusted either: the bootstrap's refits of w_curv hit an
-indefinite reweighted Gram in many replicates (`bootstrap indefinite` 4,880 to 19,587 cross-fit solves), and the
-resulting replicates sit well above the point estimate, so no R interval in the table brackets its own point. The
-bias-corrected point estimates (U about 0.20, R about 0.80 in all four cells) would read "mostly reachable", but they
-rest on a correction the gate rejects and are reported, not read.
+The calibration fails its gate for both labels and both Hessian variants. On planted fields with a known unreachable
+share, U_hat is 0.44 to 0.55 at a true U of 0 and rises roughly in parallel with the truth. For `mag_r` the cross term
+also exceeds 0.15 in magnitude. The one cell that qualifies for a flagged correction, `photo_z` traceless, reads "mixed": its
+corrected R is 0.79 with interval [0.00, 0.68]. That interval is not trustworthy either. The bootstrap's refits of
+w_curv hit an indefinite reweighted Gram in many replicates (`bootstrap indefinite`, 4,880 to 19,587 cross-fit solves),
+and those replicates sit well above the point estimate, so no R interval in the table brackets its own point. The
+bias-corrected estimates (U about 0.20, R about 0.80 in all four cells) would read "mostly reachable", but they rest on
+a correction the gate rejects, so they are reported and not read.
 
-**What is reported beside the reading and holds without the calibration:**
+So the run cannot say what share of the mismatch least squares leaves. The estimator of the unreachable share is biased
+by about 0.4 to 0.5 at the real label's energy scale, likely from the out-of-sample error of a 768-weight map fitted on
+half the anchors with a noisy basis. These results hold without the calibration:
 
-- **Noise.** About 85% of the naive label-curvature energy is label noise (noise share 0.845 to 0.863): it cancels
-  between independent halves. The stored decoder-side medians that prompted this experiment (`hess_label` 111 and 13.5
-  against `pf_full` 18.6 and 1.86) therefore overstate the label's curvature by roughly a factor of 2.5 in norm.
-- **Alignment beyond chance.** With the same estimator and its bias, the real labels' U (0.68 to 0.76) lies far below
-  the Haar band (1.25th percentile 0.93 to 0.96) and the anchor-permutation band: the label's residual curvature is
-  much more reachable by a linear map than an unaligned curvature field of the same size at the same anchors, and
-  reachability depends on the geometry at the right place. This comparison does not depend on the calibration's
-  absolute level, though a bias that differs between real and rotated fields would affect it.
-- **Cost of matching curvature.** The curvature-matching map predicts the labels worse than the ridge probe (global
-  R^2 0.41 to 0.46 against 0.48 for `mag_r`, 0.03 to 0.12 against 0.47 for `photo_z`): least squares trades away
-  curvature for values, and for `photo_z` the trade is steep.
-- **Shrinkage.** L at alpha = 100 is 0.53 / 0.41 (`mag_r` full / traceless) and 0.21 / 0.20 (`photo_z`). At the tuned
-  alpha and near-OLS, L exceeds 1 for `mag_r` and is 0.78 for `photo_z`, with negative R: a less-regularised probe has
-  far more curvature than the label's residual can absorb. The spec expected L to fall as alpha falls; it rises.
-- **Sensitivity.** Local-PCA frames give U about 0.54 to 0.62; the decoder-side split (Test 1's leak included, the link
-  to the paper's K, no reading) gives U 0.71 to 0.74. The cross-fitted Gram of the data basis has about 115 to 136
-  negative eigenvalues (the data basis is noisy) and a participation ratio of about 120.
+- **Noise.** The noise share is 0.845 to 0.863: that much of the naive label-curvature energy cancels between
+  independent halves. So the stored decoder-side medians that prompted this run (`hess_label` 111 and 13.5 against
+  `pf_full` 18.6 and 1.86) overstate the label's curvature by roughly a factor of 2.5 in norm, and the ‖H‖ ≫ ‖K‖
+  comparison was mostly noise.
+- **Alignment beyond chance.** The real labels' U (0.68 to 0.76) lies far below the Haar band (1.25th percentile 0.93 to
+  0.96) and the anchor-permutation band, with the same estimator and its bias. A linear map reaches much more of the
+  label's residual curvature than of an unaligned field of the same size at the same anchors, and only with the geometry
+  at the right anchor. This comparison does not rest on the calibration's absolute level, though a bias that differs
+  between real and rotated fields would affect it.
+- **Cost of matching curvature.** w_curv predicts the labels worse than the ridge probe: global R^2 0.41 to 0.46 against
+  0.48 for `mag_r`, 0.03 to 0.12 against 0.47 for `photo_z`. Least squares gives up curvature to fit values, and for
+  `photo_z` it gives up a lot.
+- **Shrinkage.** L at α = 100 is 0.53 / 0.41 (`mag_r` full / traceless) and 0.21 / 0.20 (`photo_z`). At the tuned α and
+  near-OLS, L exceeds 1 for `mag_r` and is 0.78 for `photo_z`, with negative R: a less-regularised probe carries far
+  more curvature than the label's residual can absorb. The spec expected L to fall as α falls; it rises.
+- **Sensitivity.** Local-PCA frames give U about 0.54 to 0.62; the decoder-side split (with Test 1's leak, the link to
+  the paper's K, not read) gives 0.71 to 0.74. The cross-fitted Gram of the noisy data basis has about 115 to 136
+  negative eigenvalues and a participation ratio of about 120.
+- **Secondary.** Adding the curvature parts to the baseline (label variance, radius, count) does not improve held-out
+  prediction of the probe's error on the ring of further neighbours: Spearman difference -0.012 [-0.060, +0.002] for
+  `mag_r` and -0.011 [-0.037, +0.002] for `photo_z`. A gain would not have shown causation; its absence means these
+  curvature features add no diagnostic value for nearby error here.
 
-**Secondary.** Adding the curvature parts to the baseline (label variance, radius, count) does not improve held-out
-prediction of the probe's error on the ring of further neighbours: the Spearman difference is -0.012 [-0.060, +0.002]
-for `mag_r` and -0.011 [-0.037, +0.002] for `photo_z`. Neither interval excludes 0. As the spec says, a gain would not
-have shown causation; its absence means these curvature features add no diagnostic value for nearby error here.
+## Rule changes and rulings
 
-**What it means for the reviewer's question.** The run cannot say what share of the mismatch is least squares: the
-estimator of the unreachable share is biased by about 0.4 to 0.5 at the real label's energy scale, likely the
-out-of-sample error of a 768-weight map fitted on half the anchors with a noisy basis. Two things it does say: most of
-the stored label curvature is noise, so the ‖H‖ ≫ ‖K‖ comparison was mostly noise; and the residual curvature that
-remains is aligned with what linear maps can produce far beyond chance.
-
-## Rule changes and decisions
-
-- Calibration rule `revised`: rule change, approved by the owner on 2026-10-16 ("Energy-unit gate", "Rescale to real
-  energy"). It replaces the spec's share-unit gate with bias(t) = (U_hat - U_true) E_pl / max(E_pl, E_real) and scales
-  t so t = 1 plants the real label's cross-fitted unreachable energy (plan review C2, I1). Under the spec's rule the
-  share bias per t is given in the details lines (`share bias`); it also fails.
-- `allow_monotone_correction`: approved by the owner on 2026-10-16 ("Allow, flagged"). It applies only when the
-  calibration bias is the sole gate cause, U_hat strictly increases in t and the bias spreads by at most 0.10 across t;
-  the reading is then flagged "corrected beyond the gate". Caveats (plan re-review M3): the R interval leaves out the
-  calibration curve's own uncertainty; "stable" ignores the calibration's bootstrap SD; the curve maps share units, so
-  it is unreliable for a real U below the t = 0.5 point.
-- Resolved spec ambiguities (all in the plan's rulings list): calibration noise D = (F^A - F^B)/sqrt(2) with independent
-  Rademacher signs and the next split's half difference for half B; U_true from the planted field projected off the
-  reachable span; shares as ratios of sums over the 40 cross-fits with lambda per cross-fit; piecewise-linear bias
-  correction clipped to [0, 1], only when U_hat increases; permutation within 8 radius bins inside each block; dropped
-  anchors (missing labels, thin halves); halves of floor(n/2) points; the ring target is the estimation part's probe
-  error on the other part (no ring folds); "much worse" cost means R^2 more than 0.10 below the probe's; E <= 0 as its
-  own gate cause; span dimension as participation ratio and degrees of freedom by lambda; local PCA from the top 16
-  directions of the 2,048 neighbours; the decoder side as a point estimate; 4 BLAS threads (measured faster than 16).
+- **`--calibration-rule revised`**, adopted before the run. It replaces the spec's share-unit gate with bias(t) =
+  (U_hat - U_true) E_pl / max(E_pl, E_real), and scales t so t = 1 plants the real label's cross-fitted unreachable
+  energy. The spec's rule also fails; its share bias per t is in the details lines (`share bias`).
+- **`--allow-monotone-correction`**, adopted before the run. It corrects only when the calibration bias is the sole gate
+  cause, U_hat strictly increases in t and the bias spreads by at most 0.10 across t, and flags the reading "corrected
+  beyond the gate". Its R interval leaves out the calibration curve's own uncertainty, its "stable" test ignores the
+  calibration's bootstrap SD, and the curve maps share units, so it is unreliable for a real U below the t = 0.5 point.
+- "Much worse" cost means R^2 more than 0.10 below the probe's. E <= 0 is its own gate cause. The other rulings
+  (calibration noise, permutation bins, dropped anchors, lambda per cross-fit, local PCA from the top 16 directions of
+  the 2,048 neighbours) are in `curvature_split.py` and each record's `config`.

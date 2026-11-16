@@ -1,39 +1,49 @@
 # Review checks for the camera-ready, ViT-B
 
-Where the label's curvature does not line up with the bending the probe inherits from the sheet, does removing that
-bending fit better on rows the probe never saw? This is the owner's fifth experiment, the answer to a reviewer's
-"Figure 1 is a parabola". The same run holds the split-half checks of Γ, the physics-by-neighbourhood check a second
-reviewer asked for, and the shrinkage numbers behind "t\* > 1 at α = 100 is ridge shrinkage". The additive test, the
-fourth check, has its own directory (`curvature-experiment/results/curv-additive/`).
+One pre-registered run on ViT-B (d = 16, the 512 committed anchors) with four parts, each answering a point raised
+in review of the paper. Section 1 asks whether removing the bend the probe inherits from the sheet fits better on rows
+the probe never saw, and whether it wins more often where the label's curvature does not line up with that bend.
+Section 2 asks whether Γ at a single anchor reproduces across two independent halves of its patch, section 3 how the
+results vary with the kind of galaxies in a neighbourhood, and section 4 how much ridge shrinks the probe's normal and
+tangent parts at α = 100. The additive test has its own directory (`../curv-additive/`).
 
-**Result.** By the bars fixed in advance the owner's statement does not hold at either penalty. Misalignment measured
-on one half of a patch does predict, weakly, where removing the bend wins on the other half: the most misaligned
-fifth of anchors prefers removal more often than the best aligned fifth by 0.066 at α = 100 (interval −0.001 to
-+0.122) and 0.038 at α\* (+0.010 to +0.070). But a linear twin of each label, which has no curvature beyond what a
-linear readout makes on the sheet, shows part of the same contrast (0.009 and 0.030), and the label minus its twin is
-not above zero at either penalty. What does hold is plainer. On held-out rows the per-neighbourhood exceptions are
-real and are not the twins' exceptions: at α = 100 removing the bend wins at 0.8 to 10.5% of anchors, against 0.6 to
-5.5% for the twins, and where Γ is negative on one half removal wins on the other more often (+0.118 pooled at
-α = 100). And Γ, the tensor condition, reproduces across halves anchor by anchor, while a single negative Γ does not:
-negatives in both halves are no more common than noise allows.
+**Result.** The misalignment test does not pass its bars (the pass criteria fixed in the pre-registration) at either
+penalty. Misalignment measured on one half of a patch does predict, weakly, where removing the bend wins on the other
+half: the most misaligned fifth of anchors prefers removal more often than the best aligned fifth by 0.066 at
+α = 100 (interval −0.001 to +0.122) and 0.038 at α\* (+0.010 to +0.070). But a linear twin of each label, which has
+no curvature beyond what a linear readout makes on the sheet, shows part of the same contrast (0.009 and 0.030), and
+the label minus its twin is not above zero at either penalty. Two other results hold. On held-out rows the
+per-neighbourhood exceptions are real and are not the twins' exceptions: at α = 100 removing the bend wins at 0.8 to
+10.5% of anchors, against 0.6 to 5.5% for the twins, and where Γ is negative on one half, removal wins on the other
+more often (+0.118 pooled at α = 100). And Γ reproduces across halves anchor by anchor as a ranking, while a single
+negative Γ does not: negatives in both halves are no more common than noise allows.
 
-The forecast gave the first bar (the contrast above zero) 75% at α = 100 and 60% at α\*, and the twin bar 70% and
-50%. The first held at α\* only; the twin bar failed at both.
+## Files and commands
 
-- Design, statistics, bars, nulls and forecasts, fixed before any label was read: `PREREGISTRATION.md`.
-- Every number below: `TABLE.md` and `summary.json`, written by
+- `PREREGISTRATION.md`: design, statistics, bars, nulls and forecasts, fixed before any label was read.
+- `TABLE.md` and `summary.json`: every number below, written by
   `python -m curvyprobes review-checks-summary records --out .` from `records/`.
-- Records: `records/review_checks_vit_base_d16.{jsonl,npz}` (per-anchor sums, 5.4 MB).
+- `records/review_checks_vit_base_d16.{jsonl,npz}`: the run's records (per-anchor sums, 5.4 MB).
 - Code: `python -m curvyprobes review-checks` (`src/curvyprobes/experiments/review_checks.py`, numerics in
   `review_checks_fit.py`, part 4 in `ridge_shrinkage.py`); statistics in `review_checks_summary.py` and
   `review_checks_table.py`.
-- Notebook that reruns the label-free parts and recomputes every number here from the records:
-  `curvature-experiment/notebooks/10.7_review_checks_replication.ipynb`.
-- Where the probe fits worst, by neighbourhood type (the paper's "local R² is 0.14 to 0.22 lower in the faintest
-  third", the noisier labels there, and the bending strength's +0.30 rank correlation with the smooth fraction):
-  `neighbourhood_thirds.py`, output `neighbourhood_thirds.txt` (5 s on a CPU). It reads this directory's record, the
-  capture-r2 per-anchor local R², the hess-denoise local-chart arrays and `results/reliability/`, and uses the
-  bootstrap helpers of `review_checks_summary.py`.
+- `curvature-experiment/notebooks/10.7_review_checks_replication.ipynb` reruns the label-free parts, recomputes every
+  number here from the records, and checks that the tables and numbers of this README appear in it verbatim.
+- `neighbourhood_thirds.py` writes `neighbourhood_thirds.txt` (5 s on a CPU): where the probe fits worst, by
+  neighbourhood type. It compares the probe's local R² and the label's residual share between the top and bottom
+  thirds of anchors by neighbourhood mean, and rank-correlates the bending strength with each mean. It reads this
+  directory's record, the capture-r2 per-anchor local R², the hess-denoise local-chart arrays and
+  `results/reliability/`, and uses the bootstrap helpers of `review_checks_summary.py`.
+
+Where the paper's numbers come from:
+
+| paper | here |
+|---|---|
+| Section 5: removing the bend wins as often on held-out galaxies | section 1, first table |
+| Section 5 and Appendix B, "Misalignment, held out": the misaligned fifth +0.038 [0.010, 0.070] at α\* | section 1, second table and bars |
+| Section 5: w_N 5.5 to 6.0 times smaller at α = 100, w_T 1.3 to 1.7 | section 4, decoder-frame columns |
+| Appendix B, "Neighbourhood types": tercile cuts and capture by neighbourhood type | section 3 |
+| Appendix B, "Neighbourhood types": local R² in the faintest third, noisier labels there, bending strength +0.30 with the smooth fraction | `neighbourhood_thirds.txt` |
 
 ## Terms
 
@@ -56,23 +66,17 @@ The forecast gave the first bar (the contrast above zero) 75% at α = 100 and 60
   the mean over the four labels (magnitude, redshift, smooth fraction, stellar mass, in that order wherever four
   numbers appear).
 
-## What was fixed in advance, and in what order
+## Pre-registration and gate
 
-A squash merge keeps the content of this branch and not its order. The annotated tag `review-checks-run` points at
-the records commit; the steps below are its ancestors.
+In the private research repository the plan (`65a3cd1`) and the pre-registration (`fb1edb9`) were committed before
+any label was read, then the runner (`c61740c`); the run from an archive of `c61740c` opened the label table once,
+and its records are in `13f6a5b` (2026-11-15, 00:15 to 01:02 UTC). The record carries the code commit (`repo_head`)
+and the pre-registration's sha256 (`0f42ed63…5e55993`).
 
-| step | commit | time (UTC, 2026-11-15) |
-|---|---|---|
-| plan | `65a3cd1` | 00:15 |
-| pre-registration, committed alone, no label read | `fb1edb9` | 00:17 |
-| runner, numerics and unit tests; a label-free smoke run on 16 anchors with synthetic labels | `c61740c` | 00:39 |
-| the pod run from an archive of `c61740c`; the label table opened once, inside the run | records in `13f6a5b` | 00:41 to 01:02 |
-
-The record carries the code commit (`repo_head`) and the pre-registration's sha256 (`0f42ed63…5e55993`). Before any
-statistic was read the run passed its gate: the paper's out-of-fold R² reproduced to 5e-15, the committed geom-control
-intervention sums (in sample and held out) to 8e-11 relative at every anchor, and hess-denoise's Γ > 0 share exactly.
-The summary code was committed (`d00c7a6`) before the records came back. Two things were added to it after the run:
-the full-patch rates of section 1 against the twins (descriptive, marked there), and the pooled held-out link of
+Before any statistic was read the run passed its gate: the paper's out-of-fold R² reproduced to 5e-15, the committed
+geom-control intervention sums (in sample and held out) to 8e-11 relative at every anchor, and hess-denoise's Γ > 0
+share exactly. The summary code was committed before the records came back. Two outputs were added to it after the
+run: the full-patch rates of section 1 against the twins (descriptive, marked there), and the pooled held-out link of
 section 2, which the forecast names but the first version of the code did not compute.
 
 ## 1. Removing the bend on rows the probe never saw (parts 2 and 5)
@@ -96,10 +100,11 @@ Held out and in sample differ by at most 0.4 points, so least squares on the fit
 win. A label that is linear in the embedding, for which ridge is the right model, prefers removal at a third to three
 quarters of the real label's rate at α = 100.
 
-**The owner's test.** At each anchor we measured the alignment on half A only, ranked the anchors by it, and on half
-B only asked whether t = 0 wins, held out. The statistic Δ is the share of t = 0 wins among the fifth of anchors with
-the lowest alignment minus that share among the fifth with the highest. Nulls: the same selection and test on the
-linear twin, and the half-A alignment taken against a random in-sphere bend of the same size in place of the probe's.
+**The misalignment test.** At each anchor we measured the alignment on half A only, ranked the anchors by it, and on
+half B only asked whether t = 0 wins, held out. The statistic Δ is the share of t = 0 wins among the fifth of anchors
+with the lowest alignment minus that share among the fifth with the highest. Nulls: the same selection and test on
+the linear twin, and the half-A alignment taken against a random in-sphere bend of the same size in place of the
+probe's.
 
 | penalty | label | t = 0 wins on B | misaligned / aligned fifth | Δ | twin Δ | random Δ |
 |---|---|---|---|---|---|---|
@@ -119,18 +124,18 @@ linear twin, and the half-A alignment taken against a random in-sphere bend of t
 | α = 100 | +0.066 [-0.001, +0.122], not held | +0.057 [-0.016, +0.132], not held | +0.091 [+0.018, +0.158], held | no |
 | α* | +0.038 [+0.010, +0.070], held | +0.008 [-0.038, +0.062], not held | +0.043 [-0.004, +0.095], not held | no |
 
-So the misaligned anchors do prefer removal more often, by a few points, and the size is about what we forecast
-(+0.08 and +0.05). The test fails on the twin. At α\* the twin's contrast is 0.030 against the label's 0.038, and for
-stellar mass the twin's is larger than the label's. A twin's curvature on the chart is the curvature a linear readout
-has on the data, so where the twin is "misaligned" the decoder's bend disagrees with what the readout actually does
-on those rows. That is a surrogate-fidelity effect, and the label carries it too. The real labels exceed their twins
-by 0.057 at α = 100, with an interval that includes zero.
+So the misaligned anchors do prefer removal more often, by a few points, close to the forecast (+0.08 and +0.05).
+The test fails on the twin. At α\* the twin's contrast is 0.030 against the label's 0.038, and for stellar mass the
+twin's is larger than the label's. A twin's curvature on the chart is the curvature a linear readout has on the data,
+so where the twin is "misaligned" the decoder's bend disagrees with what the readout actually does on those rows. The
+label carries this surrogate-fidelity effect too. The real labels exceed their twins by 0.057 at α = 100, with an
+interval that includes zero.
 
-Two things about who is ranked. The fifths are cut among anchors whose half-A alignment is defined, so the 14 to 29
-anchors per label where the denoised curvature on half A is below its floor sit outside the test, and some of them
-are t = 0 wins (4 of 18 for smooth fraction and 6 of 29 for stellar mass at α = 100). And a twin's half-A curvature
-falls below its floor far more often, at 92 to 114 anchors, so the twin's contrast is read on fewer anchors than the
-label's. Neither changes a bar, but both make the twin comparison looser than its intervals suggest.
+Two caveats on which anchors are ranked. The fifths are cut among anchors whose half-A alignment is defined, so the 14
+to 29 anchors per label where the denoised curvature on half A is below its floor sit outside the test, and some of
+them are t = 0 wins (4 of 18 for smooth fraction and 6 of 29 for stellar mass at α = 100). And a twin's half-A
+curvature falls below its floor far more often, at 92 to 114 anchors, so the twin's contrast is read on fewer anchors
+than the label's. Neither changes a bar, but both make the twin comparison looser than its intervals suggest.
 
 Reported, not bars. The size-aware statistic t̂ on half A in place of the alignment separates the anchors better:
 pooled Δ +0.134 [+0.064, +0.183] at α = 100 and +0.051 [+0.022, +0.081] at α\*, and +0.388 for smooth fraction at
@@ -140,23 +145,18 @@ circular, gives +0.096 and +0.068, larger than the honest version as expected.
 
 **The probe-free version.** With the share of the label's denoised half-A curvature in the sheet's 36 most weakly
 bent patterns in place of the alignment (no probe weight enters), the most weakly bent fifth minus the least gives
-+0.025 [−0.012, +0.063] at α = 100 and +0.007 [−0.017, +0.035] at α\* (bar B4, not held at either). The
-neighbourhoods where removal wins are not picked out by where the label's curvature lies on the sheet alone.
++0.025 [−0.012, +0.063] at α = 100 and +0.007 [−0.017, +0.035] at α\* (bar B4, not held at either). Where the
+label's curvature lies on the sheet does not, alone, pick out the neighbourhoods where removal wins.
 
-**Why it makes sense.** The tensor condition says removal wins where 2⟨R, K_S⟩ < ‖K_S‖², and that depends on the
-size of the label's curvature relative to the bend as much as on its direction, which is why t̂ separates better than
-the cosine. At 1,024 rows a half's label Hessian is about two-thirds noise, so either statistic sorts the anchors
-loosely. And the outcome is not set by the label's curvature alone: the data-side criterion also counts how the
-decoder's quadratic sits against the probe's own readout on the actual rows, which a linear twin shares.
+**Why it makes sense.** The tensor condition says removal wins where 2⟨R, K_S⟩ < ‖K_S‖². That depends on the size of
+the label's curvature relative to the bend as much as on its direction, which is why t̂ separates better than the
+cosine. At 1,024 rows a half's label Hessian is about two-thirds noise, so either statistic sorts the anchors loosely.
+And the label's curvature alone does not set the outcome. The data-side criterion also counts how the decoder's
+quadratic sits against the probe's own readout on the actual rows, which a linear twin shares.
 
 **What it does not show.** That curvature misalignment, as distinct from the decoder's fidelity to the readout,
 causes the exceptions; the twin null leaves that open at α\* and only suggests it at α = 100. Other encoders and
 decoders. Independent anchors (neighbourhoods overlap; the block bootstrap handles that approximately).
-
-**Reviewer point served.** The OLS concern. The held-out rates answer "least squares on the fitted rows": the
-exceptions are there on rows the probe never saw, and the real labels have 1.3 to 3 times as many as linear labels at
-α = 100. The owner's sharper claim, that misalignment located on independent rows predicts them beyond what a linear
-label shows, did not clear its bar.
 
 ## 2. Are the Γ < 0 anchors real? (part 2)
 
@@ -183,10 +183,9 @@ Spearman correlation of the label minus that of the permutation is +0.492 [+0.42
 +0.008 [+0.005, +0.011] and +0.004 [+0.002, +0.007] (bar B6, not held at either: it needed more than 0.025).
 
 So Γ's variation from anchor to anchor is real and reproduces across independent halves (Spearman 0.33 to 0.62,
-against −0.04 to +0.04 for the permuted label). A negative Γ at one anchor is not something the data can confirm. Γ is negative on a
-half at 6 to 19% of anchors, but where it is negative on one half it is negative on the other only 17 to 46% of the
-time, and strongly negative in both almost never. The draft's sentence "a single Γ < 0 proves nothing" is the right
-one.
+against −0.04 to +0.04 for the permuted label). The data cannot confirm a negative Γ at one anchor. Γ is negative on
+a half at 6 to 19% of anchors, but where it is negative on one half it is negative on the other only 17 to 46% of the
+time, and strongly negative in both almost never.
 
 **Where Γ parts from t = 0 winning.** On the full patch with the full fit, the share of anchors negative for each link
 of the chain from the whole-K condition to the exact data-side one:
@@ -204,18 +203,15 @@ of the chain from the whole-K condition to the exact data-side one:
 
 Each link changes one thing. Going from the whole K to the shape term changes the sign at 0.4 to 2.5% of anchors.
 Weighting the same tensors by the patch's actual spread of chart coordinates, in place of equally, changes the
-negative share by −2.4 to +3.7 points. The last step, from the tensors to the exact data-side sums, is where Γ and
-"t = 0 wins" part: the data side also counts the part of the readout's error that the bend absorbs beyond the
-label's chart curvature: the linear mismatch between the label and the base readout, which meets q through the
-patch's third moments, and the base readout's own curvature on the data beyond the sphere term. That absorbed term is positive at the median for magnitude, redshift and stellar
-mass at α = 100, where t = 0 wins three to twelve times less often than Γ is negative. For smooth fraction it is
-negative and the two shares meet.
+negative share by −2.4 to +3.7 points. Γ and "t = 0 wins" part at the last step, from the tensors to the exact
+data-side sums. The data side also counts the part of the readout's error that the bend absorbs beyond the label's
+chart curvature. That absorbed term has two pieces: the linear mismatch between the label and the base readout, which
+meets q through the patch's third moments, and the base readout's own curvature on the data beyond the sphere term.
+It is positive at the median for magnitude, redshift and stellar mass at α = 100, where t = 0 wins three to twelve
+times less often than Γ is negative. For smooth fraction it is negative and the two shares meet.
 
 **What it does not show.** The HC2 standard error is an estimate; if it is too small the 0.025 bound is too loose,
 not too tight, so the null on single anchors stands.
-
-**Reviewer point served.** The OLS concern again, and the draft's limit on Γ: the anchor-level Γ is reproducible as a ranking and
-not as a sign.
 
 ## 3. Physics by neighbourhood type (part 3)
 
@@ -244,17 +240,12 @@ Removal wins more often for smooth fraction at α = 100 in fainter, higher-redsh
 neighbourhoods are also the noisier ones); other encoders. 24 cells per quantity means one or two intervals could
 exclude zero by chance.
 
-**Reviewer point served.** The second reviewer's physics question, at neighbourhood level: how well the probe follows a label's
-curvature depends modestly on the kind of galaxies in the neighbourhood, by up to a tenth of the label's curvature,
-best in smooth and faint neighbourhoods and worst for redshift at high redshift.
-
 ## 4. The shrinkage behind t\* > 1 at α = 100 (part 4)
 
-**What we measured.** Theory report A's Proposition 6 numbers, recomputed and stored. The calibration slope is the
-least-squares slope of y on the paper's out-of-fold prediction. w is the full ridge fit at α = 100 and at the median
-fold penalty (0.316 for all four labels). At each anchor we split w into its part in the top 16 principal directions
-of the patch and the rest, w_T and w_N, and took the median over anchors of the norm at α\* over the norm at
-α = 100. The same in the decoder's tangent frame.
+**What we measured.** The calibration slope is the least-squares slope of y on the paper's out-of-fold prediction. w
+is the full ridge fit at α = 100 and at the median fold penalty (0.316 for all four labels). At each anchor we split w
+into its part in the top 16 principal directions of the patch and the rest, w_T and w_N, and took the median over
+anchors of the norm at α\* over the norm at α = 100. The same in the decoder's tangent frame.
 
 | label | calibration slope α = 100 / α* | ‖w_N‖ shrinks by (patch PCA / decoder) | ‖w_T‖ shrinks by (PCA / decoder) | sd of X w shrinks by | share of ‖w‖ normal to the chart, α = 100 / α* (PCA) |
 |---|---|---|---|---|---|
@@ -263,11 +254,13 @@ of the patch and the rest, w_T and w_N, and took the median over anchors of the 
 | smooth fraction | 1.280 / 1.007 | 5.91 / 5.78 | 1.17 / 1.28 | 1.34 | 0.85 / 0.99 |
 | stellar mass | 1.323 / 1.006 | 6.52 / 5.99 | 1.54 / 1.65 | 1.42 | 0.78 / 0.98 |
 
-Report A's slopes, its w_N and w_T shrinkage (5.9, 6.6, 5.9, 6.5 and 1.4, 1.6, 1.2, 1.5) and its normal shares (98%
-at α\*, 74 to 85% at α = 100) come back to the digits it printed. Its "the predictions shrink by 1.3" does not: the
-standard deviation of X w shrinks by 1.34 to 1.42. The 1.3 matches the calibration slopes, so report A probably meant
-those; the definition is the suspect, not the run. The decoder's frame tells the same story, with w_N shrinking 5.5
-to 6.0 times.
+In the decoder's frame w_N shrinks 5.5 to 6.0 times and w_T 1.28 to 1.65 times; Section 5 of the paper quotes these
+ranges (w_T rounded to 1.3 to 1.7).
+
+The pre-registration took its expected values from theory report A (Proposition 6, computed with scripts that were
+not kept). Its slopes, its w_N and w_T shrinkage (5.9, 6.6, 5.9, 6.5 and 1.4, 1.6, 1.2, 1.5) and its normal shares
+(98% at α\*, 74 to 85% at α = 100) come back to the digits it printed. Its "the predictions shrink by 1.3" does not:
+the standard deviation of X w shrinks by 1.34 to 1.42, and 1.3 matches the calibration slopes instead.
 
 **Why it makes sense.** On a thin manifold the directions normal to the local chart carry the least variance, so
 ridge shrinks w_N about six times as much as the tangent part. The probe's bending K is built from w_N alone, so at
@@ -276,9 +269,8 @@ ridge shrinks w_N about six times as much as the tangent part. The probe's bendi
 **What it does not show.** That shrinkage accounts for t\*'s exact level; t\* also carries how closely the decoder's
 quadratic reproduces the probe's own normal readout.
 
-**Reviewer point served.** The draft's Appendix C paragraph "Why t\* > 1 at α = 100", which states the argument and
-can now cite these numbers. The eight weight vectors are in the record (`weights`), so the notebook recomputes the
-table from the local embeddings.
+The eight weight vectors are in the record (`weights`), so notebook 10.7 recomputes this table from the local
+embeddings.
 
 ## Forecasts against outcomes
 
@@ -307,18 +299,15 @@ table from the local embeddings.
 - The within-patch permutation draws from the stream [20261116, anchor position, label index], and the linear twins'
   residual order from [20261115, label index]. The pre-registration names [20261116, anchor position] and the seed
   20261115 only; the label index keeps each label's draw separate. No statistic's definition changes.
-- After the run, the code review found two slips in the summary code, both fixed before this README was finished:
-  the base rate of t = 0 wins on half B was first computed only over anchors with a defined half-A alignment (the
-  pre-registration means all anchors with a defined outcome), and the weighted median returned the lower of the two
-  middle values at even counts. The first moved the base-rate columns and two forecast verdicts above (both
-  forecasts now hold); the second moved some medians of section 3 in the third decimal. No bar changed.
+- Two slips in the summary code were fixed after the run, before this README was written. The base rate of t = 0
+  wins on half B was first computed only over anchors with a defined half-A alignment (the pre-registration means all
+  anchors with a defined outcome). The weighted median returned the lower of the two middle values at even counts.
+  The first fix moved the base-rate columns and two forecast verdicts above (both forecasts now hold); the second
+  moved some medians of section 3 in the third decimal. No bar changed.
 
 ## Compute
 
-The remote compute server ("the pod"), CPU only, 8 threads, `nice 5`, inside tmux, from a `git archive` of `c61740c` under
-`/path/to/data/effdim/cp-review-exps/` (the only directory written). Inputs checked by sha256 against the
-provenance values before the run. Wall time 21 minutes, of which 12 were the cold start: the CLI's
-runner thread policy imported torch from the Ceph-backed venv (the process sat in IO wait, then went on; the commands
-now take no thread policy and never import torch). The pod footprint is 38 MB (the 33 MB code archive, which holds
-the committed geom-control arrays the gate reads, and the 5.4 MB records). `df -h /path/to/data` showed 14 GB free
-before and after.
+A remote CPU server, 8 threads, from a `git archive` of `c61740c`. Inputs were checked by sha256 against the
+provenance values before the run. Wall time 21 minutes, of which 12 were a cold start: the CLI's runner thread policy
+imported torch from a network-mounted virtual environment and sat in IO wait. The commands now take no thread
+policy and never import torch.

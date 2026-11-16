@@ -197,8 +197,6 @@ We study one galaxy sample, four targets and five encoders. The label Hessian is
 
 \paragraph{Validation on a known surface.} At $D=768$ the in-sphere surface $G(z) = Q\,\mathrm{normalize}([\phi(z);\allowbreak\,0.8\,h(z);\allowbreak\,0\ldots])$ ($\phi$ inverse stereographic $\mathbb{R}^{16}\to S^{16}$, $h$ four Gaussian bumps, $Q$ a rotation) has closed-form curvature. The decoder's in-sphere trace $\Htan$ of $\mathrm{II}$ gives rank 0.94 against the true $\norm{\Htan}$, direction cosine 0.999 and magnitude ratio 1.00. With six labels of known Hessian on the same surface ($d=16$, $n=86{,}471$), the median tensor cosine of the decoder's $K_S$ with the truth is 0.963--0.965 without noise and 0.67--0.84 with isotropic off-surface noise whose size is a quarter of the median patch radius. Mean curvature, the scalar usually reported, keeps only the trace of $\mathrm{II}$ and fails accordingly, since its association with readout accuracy changes sign with the sampling on the known surface and with the latent dimension on galaxies.
 
-% Hand-edited 2026-11-15 (cp-appendix-condense): the APPENDIX and HESSFLOOR blocks below no longer match appendix_gen.py or
-% hess_floor_table_gen.py, and the ABLATION markers are gone; do not rerun either generator until it emits this layout.
 % BEGIN APPENDIX AUTOGEN
 \paragraph{Penalties and encoders.}
 Tables~\ref{tab:xenc} and~\ref{tab:floor} give the probe at the pre-registered

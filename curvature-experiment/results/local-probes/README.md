@@ -1,31 +1,31 @@
 # Local probes on the real labels, ViT-B
 
-Stage R1 found that the paper's tuned probe captures 0.58 to 0.64 of a real label's curvature, where it captures
-0.95 to 0.99 of a linear twin's. This stage asks what the rest is worth. It is the paper owner's experiment: find
-the optimal linear probe, estimate its "shadow", rank neighbourhoods by shadow against the probe's local R², and
-build a probe that reduces the shadow and check its performance.
+Stage R1 (`../real-r1/`) found that the paper's tuned probe captures 0.58 to 0.64 of a real label's curvature and
+0.95 to 0.99 of a linear twin's. This stage measures what the unread rest is worth in local R². In each
+neighbourhood it refits a correction to the tuned probe on one half of the patch and scores it on the other half. The
+bend refit below is the bend correction of the paper's Section 5 and Appendix C.
 
-- Design, gate, predictions and falsifiers, fixed before any real label was read: `PREREGISTRATION.md`.
-- Every number below: `TABLE.md`, written by `make_table.py` from `records/`. Figures: `figures/`, by
-  `make_figures.py`. The owner's test: `owner_test.py`, from the committed per-anchor sums.
-- A notebook that reruns the label-free gate on 16 anchors and recomputes every real-label number from the records:
-  `curvature-experiment/notebooks/10.4_local_probes_replication.ipynb`.
+- `PREREGISTRATION.md`: design, gate, predictions and falsifiers, fixed before any real label was read.
+- `TABLE.md`: every number below, written by `make_table.py` from `records/`. `figures/` is written by
+  `make_figures.py`. `owner_test.py` runs the owner's test (H1 to H4) from the committed per-anchor sums.
+- `curvature-experiment/notebooks/10.4_local_probes_replication.ipynb` reruns the label-free gate on 16 anchors and
+  recomputes every real-label number from the records.
 - Code: `python -m curvyprobes local-probes` (`src/curvyprobes/experiments/local_probes.py`, `local_probes_fit.py`,
   `local_probes_summary.py`, `local_probes_hypothesis.py`).
 
-**Result.** In each neighbourhood we let the tuned probe change on one half of the patch and scored it on the other
-half. A free quadratic in the 16 chart coordinates, which can fit any chart curvature the label has there, raises
-the local R² by 0.0015 to 0.0039. The probes' own local R² is 0.50 to 0.61. The owner's probe stays linear in the
-embedding and moves its weight only along the decoder's 136 normal bending directions. It raises the local R² by
-0.0059 to 0.0095, and its curved part alone matches or beats the free quadratic's. On the labels' linear twins every
-new probe loses 0.0005 to 0.0006. So the curvature the tuned probe leaves unread is real. The free quadratic's
-0.0015 to 0.0039 is what a refit on half a patch, 1,024 rows, realises of it, not what reading all of it is worth.
-The tuned probe leaves 0.0059 of the held-out variance unread as chart curvature for mag_r, 0.0092 for photo_z,
-0.0162 for smooth_fraction and 0.0074 for stellar_mass, and our estimator reads that amount low (section
-"Limitations"). A local change of the linear weight reads as much of it as the free quadratic does. We had forecast
-the opposite, and that forecast failed for all four labels. In the owner's test, a neighbourhood where the label's
-curvature is of another kind than the probe's has a lower local R² for mag_r only. For every label, a free quadratic
-refit gains most where the tuned probe left the most curvature unread.
+**Result.** The tuned probes' own local R² is 0.50 to 0.61. A free quadratic in the 16 chart coordinates (the
+ceiling), which can fit any chart curvature the label has in the neighbourhood, raises it by 0.0015 to 0.0039. The
+bend refit stays linear in the embedding and moves the probe's weight only along the decoder's 136 normal bending
+directions. It raises the local R² by 0.0059 to 0.0095, and its curved part alone is at least the ceiling's gain. On
+the labels' linear twins every refit loses 0.0005 to 0.0006, so the gains come from local structure that a linear
+label does not have. The tuned probe leaves 0.0059 of the held-out variance unread as chart curvature for mag_r,
+0.0092 for photo_z, 0.0162 for smooth_fraction and 0.0074 for stellar_mass, and our estimator reads these amounts low
+(section "Limitations"). The ceiling's 0.0015 to 0.0039 is what a refit on half a patch, 1,024 rows, recovers of it.
+It is not what reading all of it would be worth. We had forecast (N3) that the bend refit's curved gain would be less
+than half the ceiling's, and that forecast failed for all four labels. The owner's test compares, across
+neighbourhoods, how the probe's curvature differs from the label's with the probe's local R². Neighbourhoods where the
+label's curvature is of another kind than the probe's have a lower local R² for mag_r only. For every label, the
+ceiling gains most where the tuned probe left the most curvature unread.
 
 ## Terms
 
@@ -36,54 +36,42 @@ The full definitions are in `PREREGISTRATION.md`, section 2.
   second fundamental form strongest first, and stage K's eight bands of them.
 - **Normal direction n_k.** The direction in the 768-dimensional embedding along which a probe's weight bends it in
   pattern k. A neighbour's **normal coordinate** is n_k·(x − x0).
-- **Optimal probe.** The paper's ridge probe at the tuned penalty α\* = 0.316, out of fold. Stage R1's probe exactly.
-- **Level.** The optimal probe plus the training half's mean residual. Every new probe is read against it.
-- **The new probes (refits).** Level plus a ridge correction fitted to the optimal probe's residual on one half of
-  the patch, on one block of 136 features. The block is first stripped of its straight-line part (1, u) on that half,
-  so the correction changes the probe's curvature and not its slope. Its penalty is chosen by leave-one-out on that
-  half, and "no correction" is one of the choices.
-  - **Bend refit:** the 136 normal coordinates. It is linear in the embedding, the owner's probe.
+- **Optimal probe.** The paper's ridge probe at the tuned penalty α\* = 0.316, out of fold. It is stage R1's probe.
+- **Level.** The optimal probe plus the training half's mean residual. Every refit is read against it.
+- **Refit.** Level plus a ridge correction fitted to the optimal probe's residual on one half of the patch, on one
+  block of 136 features. The block is first stripped of its straight-line part (1, u) on that half, so the correction
+  changes the probe's curvature and not its slope. Leave-one-out on that half chooses the penalty, and "no correction"
+  is one of the choices.
+  - **Bend refit:** the 136 normal coordinates. It is linear in the embedding.
   - **Sheet refit:** the decoder's own heights σ_k ½uᵀV_k u, which is what a normal coordinate is on the decoder's
     sheet. It is the bend refit without the scatter off the sheet.
   - **Ceiling:** the 136 chart monomials ½u_i u_j, any quadratic in the chart.
 - **Gain.** The drop in held-out squared error from level to a refit, in units of the held-out variance about each
-  half's mean: a gain in local R². We split it into the change's straight-line part, its curved part (a chart
+  half's mean: a gain in local R². It splits into the change's straight-line part, its curved part (a chart
   quadratic), and the rest, the **off-chart** part.
-- **Capture.** Stage R1's: the regression coefficient of a probe's chart curvature on the label's, cross-fit on two
+- **Capture.** Stage R1's regression coefficient of a probe's chart curvature on the label's, cross-fit on two
   halves, pooled over anchors and patterns. Here it is computed for every probe.
-- **Linear twin.** Stage R1's: the label's tuned ridge fit plus Gaussian noise at the label's out-of-fold R², eight
-  draws. It has nothing local to find.
+- **Linear twin.** Stage R1's twin: the label's tuned ridge fit plus Gaussian noise at the label's out-of-fold R²,
+  eight draws. It has nothing local to find.
 - **Interval.** The 2.5 to 97.5 percentiles of the 32-block bootstrap over anchors.
 
-## What was fixed in advance, and in what order
+## Order of work
 
-A squash merge keeps the content of this branch and not its order. The annotated tag `local-probes-run` keeps the
-order. It points at the commit that holds the records, on the branch as it stood when the run was made, and the
-steps below are its ancestors (`git log local-probes-run` lists them). They are not ancestors of this branch once
-it is rebased onto a newer base.
-
-| step | commit | time (−0500) |
-|---|---|---|
-| plan, pilot and the owner's choice of probes | `d3721f4`, `d1ea23f` | 2026-11-13 16:37 to 16:59 |
-| code and unit tests, simplification, code review and its fix | `533113b` to `67751f1` | 17:10 to 18:13 |
-| the gate, label-free, all 512 anchors, on the pod (commit `33b87bb`) | | 17:38 to 18:08 |
-| stage K's planted labels, label-free, on the pod (commit `18ffd58`) | | 17:55 to 18:26 |
-| code of the two additions the owner's delegate adopted (D1, D2, W1) | `4eabdbb` | 22:55 |
-| pre-registration, committed alone, no real label read | `98de45da52bbae61eafc803da9e359632f0f5bb2` | 22:55 |
-| the gate alone with D1 and D2, label-free, on the pod | from `98de45d` | 22:56 to 23:31 |
-| the full run: gate, then the four labels | from `98de45d` | 23:31 to 2026-11-14 00:16 |
-| the owner's test, on the workstation, from the records | records in `local-probes-run` | 2026-11-14 |
-
-The record names the code commit it ran from (`98de45d`) and the sha256 of the pre-registration
-(`ecd9a592…3d44493f`). The label table was opened once, inside the full run, after the gate had passed again. It
-stayed on the pod. One departure from the pre-registration's section 12: the code was committed before the
-pre-registration, not after. Nothing from a label had been read before either. We read stage K's planted record
-while the full run was on its gate, before any label result.
+The commits named here are in the private research repository this snapshot comes from
+(`curvature-experiment/README.md`, "Published edits"). The pre-registration was committed alone as
+`98de45da52bbae61eafc803da9e359632f0f5bb2` (2026-11-13 22:55 −0500), before any real label was read. The full run
+started from that commit at 23:31, and its record names the commit (`98de45d`) and the sha256 of the pre-registration
+(`ecd9a592…3d44493f`). It opened the label table once, after the gate had passed again, on the remote server, and the
+table stayed there. Two label-free runs came before the pre-registration: the gate on all 512 anchors (commit `33b87bb`)
+and stage K's planted labels (commit `18ffd58`). One departure from the pre-registration's section 12: the code was
+committed before the pre-registration, not after. No label had been read before either. We read stage K's planted record
+while the full run was on its gate, before any label result. The owner's test ran afterwards on a workstation, from the
+committed records.
 
 ## The pre-registered statements
 
-Each is marked by code at the tuned penalty, once per label (T, N, F, W, H) or once (G, D): G, D, T, N, F and W by
-the run, H by `owner_test.py` from the committed records. The values are in `TABLE.md`.
+Code marks each statement at the tuned penalty, once per label (T, N, F, W, H) or once (G, D). The run marks G, D, T,
+N, F and W; `owner_test.py` marks H from the committed records. The values are in `TABLE.md`.
 
 | id | statement | confidence | mag_r | photo_z | smooth_fraction | stellar_mass |
 |---|---|---|---|---|---|---|
@@ -108,15 +96,15 @@ the run, H by `owner_test.py` from the committed records. The values are in `TAB
 | H3 | the bend refit's curved gain is negatively associated with the alignment, established | 0.25 | held, −0.169 | failed, −0.078 | held, −0.278 | held, −0.198 |
 | H4 | the ceiling's gain is positively associated with the optimal probe's unread curvature, established | 0.65 | held, 0.456 | held, 0.604 | held, 0.707 | held, 0.645 |
 
-N2 failed low for two labels: the ceiling gained less than the 0.002 we set as the lower bound. F2 and F3 were met:
-the bend refit reached the label's curvature, against our reading of the gate, and its reach did not follow the
-height share. The section "Why the bend refit reads the curvature" says what we make of that.
+N2 failed low for two labels: the ceiling gained less than the lower bound of 0.002. F2 and F3 were met: the bend
+refit reached the label's curvature, against our reading of the gate, and its reach did not follow the height share.
+Section "Why the bend refit reads the curvature" gives our reading.
 
 ## The gate
 
-**What we measured.** Before the label table is opened, every refit runs on label-free targets on all 512 anchors:
-stage R1's linear functions of the embedding (16 directions, noise-free and with the labels' noise), and on each
-patch a quadratic in the chart planted at 6% of the target's variance, with and without noise.
+Before the label table is opened, every refit runs on label-free targets on all 512 anchors: stage R1's linear
+functions of the embedding (16 directions, noise-free and with the labels' noise), and on each patch a quadratic in
+the chart planted at 6% of the target's variance, with and without noise.
 
 | id | statement | value | tolerance |
 |---|---|---|---|
@@ -126,11 +114,10 @@ patch a quadratic in the chart planted at 6% of the target's variance, with and 
 | G4 | realised over predicted curved gain, sheet and ceiling, both penalties | 0.89 to 1.00 | 1 ± 0.15 |
 | G5 | the gain split returns the planted curved part, both penalties; straight-line part, fixed penalty | 0.998, 0.996; 0.996 | 1 ± 0.10 |
 
-**Reading.** On linear targets no refit finds anything, and on planted quadratics the sheet refit and the ceiling
-find them. The gain split puts the gain where it was planted, and a refit's curved gain is the unread curvature it
-removes. The gate run from the pre-registered commit reproduced the earlier label-free gate exactly. The bend refit
-was not required to recover planted quadratics. It removed 0.11 of them across all patterns and 0.42 in the strong
-band, with noise.
+On linear targets no refit finds anything. On planted quadratics the sheet refit and the ceiling find them, and the gain
+split puts the gain where it was planted, so a refit's curved gain is the unread curvature it removes. The bend refit
+was not required to recover planted quadratics. With noise it removed 0.11 of them across all patterns and 0.42 in the
+strong band.
 
 **The data-side check (D1, D2).** How much of a normal coordinate is second order in the chart, held out (fitted on
 one half, scored on the other), medians over anchors and the band's patterns:
@@ -150,18 +137,17 @@ one half, scored on the other), medians over anchors and the band's patterns:
 | all | 0.116 | 0.071 | 0.140 |
 
 The decoder's height, with one free coefficient, explains about a fifth of a normal coordinate in the strong band
-and a twentieth in the weak band. A free chart quadratic with its penalty chosen by leave-one-out does no better in
-the strong band (0.188 against 0.192). So D2 held: where the decoder bends most, it describes the second-order
-structure along n_k as well as any chart quadratic that 1,024 rows can fit. In the single strongest pattern and
-beyond rank 16 the ridge quadratic finds more than the decoder's height (0.085 against 0.046 in the weak band).
-There the data hold second-order structure along n_k that the decoder's sheet does not have, but the excess is at
-most 0.04 of the coordinate.
-Either way about four fifths of every normal coordinate is not quadratic in the chart at all.
+and a twentieth in the weak band. In the strong band a free chart quadratic with its penalty chosen by leave-one-out
+does no better (0.188 against 0.192), so D2 held: where the decoder bends most, it describes the second-order
+structure along n_k as well as any chart quadratic that 1,024 rows can fit. In the single strongest pattern and beyond
+rank 16 the ridge quadratic finds more than the decoder's height (0.085 against 0.046 in the weak band). There the
+data hold second-order structure along n_k that the decoder's sheet does not have, at most 0.04 of the coordinate.
+About four fifths of every normal coordinate is not quadratic in the chart.
 
-## The new probes on the real labels
+## The refits on the real labels
 
-**What we measured.** For each label, the held-out gain of each refit over level, pooled over anchors, with the
-same for the eight linear twins pooled. Tuned penalty, in units of local R²:
+The held-out gain of each refit over level, pooled over anchors, with the eight linear twins pooled. Tuned penalty,
+in units of local R²:
 
 | label | optimal probe's local R² | bend refit | sheet refit | ceiling | linear twins, every refit |
 |---|---|---|---|---|---|
@@ -181,15 +167,13 @@ Where the gain lies:
 | smooth_fraction | 0.0039 | 0.0055 | 0.0036 | 0.0038 | 0.81 |
 | stellar_mass | 0.0022 | 0.0037 | 0.0015 | 0.0014 | 0.75 |
 
-**Reading.** Every refit gains on every label and loses 0.0005 to 0.0006 on its twins, so what they find is local
-structure that a linear label does not have. But it is small. The ceiling, which can read any chart quadratic,
-gains 0.0015 to 0.0039: the curvature the tuned probe leaves unread is worth that much local R² to a refit on 1,024
-rows. It realises 0.75 to 0.85 of the gain predicted from the unread curvature it removes, inside N6's range. The
-rest is the cost of fitting 136 coefficients to a noisy label. The bend refit gains two to five times more. More than
-half of its gain is off the chart: the label varies along the normal directions in a way no chart function
-describes, and a local weight on them reads it. Its curved part alone is 0.0022 to 0.0039, at least the ceiling's.
+The ceiling realises 0.75 to 0.85 of the gain predicted from the unread curvature it removes, inside N6's range; the
+rest is the cost of fitting 136 coefficients to a noisy label. The bend refit gains two to five times as much as the
+ceiling. More than half of its gain is off the chart: the label varies along the normal directions in a way no chart
+function describes, and a local weight on them reads it. Its curved part alone is 0.0022 to 0.0039, at least the
+ceiling's.
 
-**Capture.** The shadow after each refit, as stage R1's capture over all patterns:
+Capture over all patterns after each refit (stage R1's statistic):
 
 | label | optimal probe | bend refit | sheet refit | ceiling | label's linear part, optimal probe |
 |---|---|---|---|---|---|
@@ -201,45 +185,45 @@ describes, and a local weight on them reads it. Its curved part alone is 0.0022 
 ![Capture of the label's curvature by band, for the optimal probe and each refit](figures/capture_by_band.png)
 
 Every refit closes a small part of the gap to the twins. By band, the bend refit raises the capture by 0.03 to 0.10
-in every band, strong or weak. The sheet refit raises it most in the strongly bent patterns and by under 0.01 in the
-weakest band, and the ceiling raises it by 0.01 to 0.09 throughout.
+in every band. The sheet refit raises it most in the strongly bent patterns and by under 0.01 in the weakest band.
+The ceiling raises it by 0.01 to 0.09 throughout.
 
 ## Why the bend refit reads the curvature
 
 This section is our reading after the fact. It was not pre-registered.
 
-**The wall forecast (W1) failed for a reason in its own design.** Reach divides the bend refit's added capture by
-the sheet refit's. The sheet refit's features are the decoder's heights, whose size scales with the pattern's
-strength σ_k, which falls to 0.04 of the strongest pattern's in the weak band (median over anchors). We scale each
-block as a whole, so a weak pattern's height needs a weight about 25 times larger, and the ridge penalty shrinks it
-away. The bend refit's normal coordinates are about the same size in every pattern, because they are mostly scatter.
-So the sheet refit cannot read the weak band and its added capture there falls to 0.004 to 0.010; the reach goes
-above 1 and the rank correlation turns negative. W1 tested the sheet refit's penalty, not the wall.
+**W1 failed because of how reach was built.** Reach divides the bend refit's added capture by the sheet refit's. The
+sheet refit's features are the decoder's heights, which scale with the pattern's strength σ_k. In the weak band σ_k
+falls to 0.04 of the strongest pattern's (median over anchors). We scale each block as a whole, so a weak pattern's
+height needs a weight about 25 times larger, and the ridge penalty shrinks it away. The normal coordinates are about
+the same size in every pattern, because they are mostly scatter. So the sheet refit cannot read the weak band, its
+added capture there falls to 0.004 to 0.010, the reach goes above 1, and the rank correlation turns negative. W1
+tested the sheet refit's penalty and not whether scatter off the sheet limits a linear probe.
 
-**Why a linear probe can match the ceiling.** On stage K's planted labels, whose curvature is the decoder's by
-construction and which depend on the embedding only through the decoder's latent code, the ceiling beats the bend
-refit with noise (0.033 to 0.057 against 0.018 to 0.030). It raises the capture to 0.48 to 0.53 where the bend
-refit leaves it at 0.29 to 0.37 (even labels). The real labels reverse this. Our reading: a real label depends on
-the embedding off the decoder's sheet, along the normal directions, and the local weight it needs there changes from
-neighbourhood to neighbourhood. A normal coordinate is a fifth quadratic in the chart, so that local dependence
-shows up partly as chart curvature. The bend refit reads the dependence directly and gets its curved shadow with it,
-with one coefficient per direction and the off-chart signal paying for the fit. That is why it chose "no correction"
-at 3 to 8% of fits where the ceiling did at 14 to 25%. This is stage R1's cause (a), one shared weight: part of the
-curvature the tuned probe leaves unread is what a neighbourhood-specific linear weight would read. We have not
-tested this reading. The section "Limitations" says what would.
+**Why a linear probe can match the ceiling.** Stage K's planted labels take their curvature from the decoder and
+depend on the embedding only through the decoder's latent code. On them, with noise, the ceiling beats the bend refit
+(0.033 to 0.057 against 0.018 to 0.030) and raises the capture to 0.48 to 0.53, where the bend refit leaves it at
+0.29 to 0.37 (even labels). The real labels reverse this. Our reading is that a real label depends on the embedding
+off the decoder's sheet, along the normal directions, with a local weight that changes from neighbourhood to
+neighbourhood. A normal coordinate is a fifth quadratic in the chart, so that local dependence shows up partly as
+chart curvature. The bend refit reads the dependence directly, with one coefficient per direction, and the off-chart
+signal pays for the fit. That is why the bend refit chose "no correction" at 3 to 8% of fits, where the ceiling did
+at 14 to 25%. This is stage R1's cause (a), one weight shared by every neighbourhood: part of the curvature the tuned
+probe leaves unread is what a neighbourhood-specific linear weight would read. We have not tested this reading;
+section "Limitations" says what would.
 
 ## The owner's test
 
-**What we measured.** For each label, across the anchors where it is defined: the Spearman correlation of a shadow
-quantity with the optimal probe's local R², partial on ranks under the paper's controls (log distance to the 16th,
-64th, 256th, 1,024th and 2,048th neighbour, the label's local variance, the count of finite neighbours). The shadow
-of a neighbourhood comes from stage R1's cross-fit sums at that anchor: the **shape gap**, 1 − alignment, is the
-share of the label's curvature of another kind than the probe's; the **length error** is the part of the right kind
-that the probe bends too little or too much. The p is Freedman–Lane with 10,000 permutations, the interval the
-32-block bootstrap. The null is the same partial for each of the eight twins, with the twin's own shadow and local
-R². A statement is **established** when the partial has the stated sign, p < 0.05, its interval excludes zero and it
-lies beyond the twins' range. We also asked where the refits gain: is the bend refit's curved gain larger where the
-alignment is lower (H3), and does the ceiling gain where the optimal probe left more unread curvature (H4)?
+For each label, across the anchors where it is defined, we take the Spearman correlation of a shadow quantity with the
+optimal probe's local R², partial on ranks under the paper's controls (log distance to the 16th, 64th, 256th, 1,024th
+and 2,048th neighbour, the label's local variance, the count of finite neighbours). A neighbourhood's shadow is measured
+in two ways from stage R1's cross-fit sums at that anchor. The **shape gap**, 1 − alignment, is the share of the label's
+curvature that is of another kind than the probe's. The **length error** is the part of the right kind that the probe
+bends too little or too much. The p is Freedman–Lane with 10,000 permutations, the interval the 32-block bootstrap. The
+null is the same partial for each of the eight twins, with the twin's own shadow and local R². A statement is
+**established** when the partial has the stated sign, p < 0.05, its interval excludes zero and it lies beyond the twins'
+range. H3 asks whether the bend refit's curved gain is larger where the alignment is lower, and H4 whether the ceiling
+gains where the optimal probe left more unread curvature.
 
 | statement | label | partial ρ | p | interval | twins' range |
 |---|---|---|---|---|---|
@@ -262,33 +246,29 @@ alignment is lower (H3), and does the ceiling gain where the optimal probe left 
 
 ![Each association's partial Spearman for the label, with its interval, against the eight twins' range](figures/owner_test.png)
 
-The strong-band and weak-band versions are in the figure and in `TABLE.md`. They were recorded without a statement.
+The strong-band and weak-band versions, recorded without a statement, are in the figure and in `TABLE.md`.
 
-**Reading.** The owner's hypothesis in its direct form, that a neighbourhood where the label's curvature is of
-another kind than the probe's is read worse, holds for mag_r and for no other label. There the partial is −0.144,
-outside the twins' range, with an interval that clears zero by 0.011. We forecast this at 0.30 and it came in at one
-label of four. The length error points the same way for every label, and for photo_z (−0.216, p = 0.0001) and
-smooth_fraction (−0.144) it is beyond the twins' range. It is not established for either, because the bootstrap
-interval reaches zero (to 0.028 and 0.005). The block bootstrap is the stricter of the two conditions here.
+H1, that a neighbourhood where the label's curvature is of another kind than the probe's is read worse, holds for
+mag_r and for no other label. For mag_r the partial is −0.144, outside the twins' range, with an interval that clears
+zero by 0.011. We forecast H1 at 0.30 per label. The length error (H2) points the same way for every label, and for
+photo_z (−0.216, p = 0.0001) and smooth_fraction (−0.144) it lies beyond the twins' range. It is not established for
+either, because the bootstrap interval reaches zero (to 0.028 and 0.005). The block bootstrap is the stricter of the
+two conditions here.
 
-Where the refits gain is clearer. The ceiling gains where the optimal probe left the most unread curvature, at a
-partial of 0.46 to 0.71 against twins at most 0.21 (H4, all four labels). So the per-anchor shadow, in variance
-units, does locate the curvature a refit can read. The bend refit's curved gain is larger where the alignment is
-lower for three labels (H3). Its twins show the same sign, −0.01 to −0.17, so part of that association comes from
-the statistic and not from the label, and the label is read against that range.
+The ceiling gains where the optimal probe left the most unread curvature, at a partial of 0.46 to 0.71 against twins
+at most 0.21 (H4, all four labels). So the per-anchor shadow, in variance units, locates the curvature a refit can
+read. The bend refit's curved gain is larger where the alignment is lower for three labels (H3). Its twins show the
+same sign, −0.01 to −0.17, so part of that association comes from the statistic and not from the label.
 
-Together: neighbourhoods differ in how much curvature the tuned probe leaves unread, and a refit gains where there is
-more of it. But the shadow does not order neighbourhoods by the optimal probe's accuracy, except weakly for mag_r.
-Section 10 of the pre-registration reads this outcome, "H1 fails, H4 holds", as the unread curvature being too small
-a part of local R² to do so. These records give the amounts: the tuned probe leaves 0.0059 to 0.0162 of the
-held-out variance unread as chart curvature, an amount our estimator reads low, and a ceiling refit on half a patch
-realises 0.0015 to 0.0039 of local R² from it. The second is what 1,024 rows read, not what reading all of the
-unread curvature is worth.
+Neighbourhoods differ in how much curvature the tuned probe leaves unread, and a refit gains where there is more of it,
+but the shadow does not order neighbourhoods by the optimal probe's accuracy, except weakly for mag_r. Section 10 of the
+pre-registration reads this outcome ("H1 fails, H4 holds") as the unread curvature being too small a part of local R² to
+order them.
 
 ## Stage K's planted labels
 
-**What we measured.** All refits on stage K2's planted labels (even, flip, linear; eight draws each; with and without
-stage K's noise), label-free, on the pod from the decoder weights. Tuned penalty, ranges over the eight draws:
+All refits on stage K2's planted labels (even, flip, linear; eight draws each; with and without stage K's noise),
+label-free, run on the remote server from the decoder weights. Tuned penalty, ranges over the eight draws:
 
 | labels | bend refit | sheet refit | ceiling | capture: optimal, bend, sheet, ceiling |
 |---|---|---|---|---|
@@ -299,10 +279,10 @@ stage K's noise), label-free, on the pod from the decoder weights. Tuned penalty
 | linear | 0.000 to 0.000 | 0.000 to 0.000 | 0.000 to 0.000 | 0.962 to 0.971 / 0.976 to 0.984 / 0.973 to 0.980 / 0.970 to 0.977 |
 | linear, with noise | −0.000 to −0.000 | −0.000 to −0.000 | −0.000 to −0.000 | 0.962 to 1.016 / 0.963 to 1.017 / 0.963 to 1.016 / 0.962 to 1.016 |
 
-**Reading.** On labels whose curvature is the decoder's own, the sheet refit and the ceiling read most of what the
-tuned probe misses, and the bend refit reads little of it. On linear labels nothing gains. The planted record ran
-from commit `18ffd58`, which differs from the pre-registered one only in how records are stored and in the two
-additions; the per-anchor numerics are the same code.
+On labels whose curvature is the decoder's own, the sheet refit and the ceiling read most of what the tuned probe
+misses, and the bend refit reads little of it. On linear labels nothing gains. The planted record ran from commit
+`18ffd58`, which differs from the pre-registered commit only in how records are stored and in the two additions (D1
+and D2, W1); the per-anchor numerics are the same code.
 
 ## Checks on the instrument
 
@@ -313,45 +293,45 @@ additions; the per-anchor numerics are the same code.
 - **Anchors.** All 512 entered for mag_r and smooth_fraction, 509 for photo_z and stellar_mass, as in stage R1.
 - **Two runs of the gate.** The gate-only run and the full run of the same commit gave identical gate arrays, and
   both equal the earlier label-free gate run to the printed digits.
-- **Known answers** (`tests/unit/experiments/test_local_probes*.py`). On a synthetic sheet: exact leave-one-out,
-  a label the probe reads gains nothing, a planted quadratic the probe misses is recovered by every refit with the
-  bend refit's fitted bends equal to the probe's unread amounts, a label with missing rows gives stage R1's sums, and
-  the held-out shares of a scattered sheet equal its in-sample share.
+- **Known answers** (`tests/unit/experiments/test_local_probes*.py`). On a synthetic sheet: leave-one-out is exact;
+  a label the probe reads gains nothing; every refit recovers a planted quadratic the probe misses, with the bend
+  refit's fitted bends equal to the probe's unread amounts; a label with missing rows gives stage R1's sums; and the
+  held-out shares of a scattered sheet equal its in-sample share.
 
-## Limitations, sorted
+## Limitations
 
 **Wrong.**
 
-- *W1 did not test the wall.* As built, the sheet refit's penalty grows with the weakness of a pattern (previous
-  section), so the reach's denominator falls toward zero in the weak bands by construction. W1's failure and F3 say
-  nothing about whether scatter off the sheet limits a linear probe. A reach against the ceiling, whose monomials are
-  all one size, would have been the test; on these records it is above 1 in most bands and falls toward the weak
-  band, but that comparison was not fixed in advance.
+- *W1 did not test the wall* (whether scatter off the sheet limits a linear probe). As built, the sheet refit's
+  penalty grows with the weakness of a pattern, so the reach's denominator falls toward zero in the weak bands by
+  construction. W1's failure and F3 say nothing about the wall. A reach against the ceiling, whose monomials are all
+  one size, would have been the test. On these records it is above 1 in most bands and falls toward the weak band,
+  but that comparison was not fixed in advance.
 
 **Needs a qualification.**
 
 - *The unread curvature's absolute level is biased low.* We take a label's curvature energy as the product of its
   chart quadratics fitted on two halves. For a function with structure off the chart, the two halves' fitting errors
-  are not independent: they are complementary, and they cancel. On the noise-free linear part, which the probe reads
+  are not independent. They are complementary, and they cancel. On the noise-free linear part, which the probe reads
   almost exactly, the optimal probe's unread share comes out at −0.21 to −0.26 of the curvature instead of near 0.
-  The differences between arms cancel this term exactly, so every gain, predicted gain, G4 and N6 stand. The share
-  of planted curvature removed (G3) is a ratio with the biased level in its denominator, so its values are too high;
-  G3's gains themselves, and G4, are unaffected.
+  Differences between arms cancel this term exactly, so every gain and predicted gain, G4 and N6 stand. G3's share
+  of planted curvature removed has the biased level in its denominator, so its values are too high; G3's gains are
+  unaffected.
 - *H4 reads the per-anchor unread curvature, whose level carries that bias.* The bias changes from anchor to anchor
   with the label's off-chart structure, so part of the rank association could be that structure. The twins carry
   the same kind of term and read at most 0.21.
 - *"Gain" is what a refit on 1,024 rows reads.* A refit on more rows would read more, the ceiling most, since it pays
   the largest fitting cost.
-- *The off-chart part is defined by the chart.* "Off-chart" is everything a quadratic in 16 chart coordinates does
-  not hold, measured over the whole patch.
+- *"Off-chart" is defined by the chart.* It is everything a quadratic in 16 chart coordinates does not hold, measured
+  over the whole patch.
 - *One encoder, one decoder seed, one patch size, one chart dimension.*
 
 **Wants more.**
 
 - Planted labels that depend on the normal coordinates with a weight that varies by neighbourhood. They would test
-  the reading that the bend refit reads a local weight and gets its curved shadow with it.
+  the reading that the bend refit reads a local weight and gets the curvature with it.
 - A cross-fit of the curvature energy from disjoint thirds, or with the off-chart part removed first, to measure the
-  bias of the absolute unread share. It may touch stage R1's capture as well. Stage R1's twins read 0.95 to 0.99
+  bias of the absolute unread share. It may touch stage R1's capture as well: stage R1's twins read 0.95 to 0.99
   instead of 1, which may be the same effect.
 - The sheet refit with each pattern scaled to unit variance, and W1 re-read against it and against the ceiling.
 - The other four encoders, and decoder seeds 1 and 2.
@@ -363,7 +343,7 @@ additions; the per-anchor numerics are the same code.
       --embeddings <record store>/physics_embeddings_ecb80982ad81fd93.npz \
       --decoder-weights <decoder_d16_seed0.pt> --out <directory> --threads 8
 
-    # on the pod (CPU, inside tmux), from an archive of the commit: the gate alone, then the full run
+    # on the remote CPU server, from an archive of the commit: the gate alone, then the full run
     python -m curvyprobes local-probes --encoder vit_base --stage gate --commit <commit> --threads 8 \
       --embeddings /path/to/data/EffDim/sweep-out/hf/physics/vit_base_test.parquet --embedding-column vit_base_galaxies \
       --geometry /path/to/data/EffDim/sweep-out/geometry/vit_base/09_probe_facing_geometry_d16_seed0.npz \
@@ -376,27 +356,30 @@ additions; the per-anchor numerics are the same code.
     python curvature-experiment/results/local-probes/make_table.py
     python curvature-experiment/results/local-probes/make_figures.py
 
-Records (`records/`): `local_probes_vit_base_d16.jsonl` (environment, gate and its marks, data-side marks, a `label`
-row and eleven marks per label, `done`) and `.npz` (per anchor: the gate's sums pooled by target group, and for each
-label, its linear part and each twin the refits' held-out errors, gains by part, cross-fit sums by band, unread
-curvature, penalty choices, local R², local variance and count; bootstrap counts). It holds no label value and
-nothing per row. `local_probes_vit_base_d16_gate.jsonl` is the gate-only run; its arrays equal the gate arrays in
-the full record and are not kept twice. `local_probes_vit_base_d16_planted.jsonl` is stage K's planted labels; its
-per-anchor arrays (58 MB, per target) stay on the pod. `local_probes_owner_test_vit_base_d16.jsonl` is the owner's
-test.
+Records (`records/`):
+
+- `local_probes_vit_base_d16.jsonl`: environment, gate and its marks, data-side marks, a `label` row and eleven marks
+  per label, `done`. The `.npz` holds, per anchor, the gate's sums pooled by target group, and for each label, its
+  linear part and each twin, the refits' held-out errors, gains by part, cross-fit sums by band, unread curvature,
+  penalty choices, local R², local variance and count, plus the bootstrap counts. Neither holds a label value or
+  anything per row.
+- `local_probes_vit_base_d16_gate.jsonl`: the gate-only run. Its arrays equal the gate arrays in the full record and
+  are not kept twice.
+- `local_probes_vit_base_d16_planted.jsonl`: stage K's planted labels. Its per-anchor arrays (58 MB, per target)
+  were not brought back from the remote server.
+- `local_probes_owner_test_vit_base_d16.jsonl`: the owner's test.
 
 ## Compute
 
 | run | where | wall |
 |---|---|---|
-| the gate alone with the data-side check, 512 anchors | pod CPU, 8 threads | 35 min, 13 of them imports and the parquet read |
-| the full run: spectra check, gate, four labels, 512 anchors | pod CPU, 8 threads | 44.6 min |
-| the label-free gate before the pre-registration, 512 anchors | pod CPU, 8 threads | 30 min |
-| stage K's planted labels, 512 anchors | pod CPU, 8 threads | 30.4 min |
+| the gate alone with the data-side check, 512 anchors | remote server CPU, 8 threads | 35 min, 13 of them imports and the parquet read |
+| the full run: spectra check, gate, four labels, 512 anchors | remote server CPU, 8 threads | 44.6 min |
+| the label-free gate before the pre-registration, 512 anchors | remote server CPU, 8 threads | 30 min |
+| stage K's planted labels, 512 anchors | remote server CPU, 8 threads | 30.4 min |
 | the owner's test, 10,000 permutations per association | workstation, 4 threads | about 28 min |
 | pilots, scratch, 4 to 32 anchors | workstation, at most 8 threads | about 1 h in all |
 
-No GPU. On the pod everything was written under `/path/to/data/effdim/cp-local-probes/`: three deployed trees (2.2
-to 2.3 MB each), the decoder weights (5 MB), the gate records of the two label-free gate runs (37 MB and 4.8 MB), the
-planted record (57 MB), the label record (21 MB) and the logs, 131 MB in all. The volume had 14 GB free before and
-after. The label table never left the pod.
+No GPU. On the remote server the runs wrote 131 MB in all under `/path/to/data/effdim/cp-local-probes/`, most of it
+the gate records of the two label-free gate runs (37 MB and 4.8 MB), the planted record (57 MB) and the label record
+(21 MB). The label table never left the server.

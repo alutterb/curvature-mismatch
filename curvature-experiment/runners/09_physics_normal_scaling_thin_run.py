@@ -1,12 +1,13 @@
 """Thin the counterfactual's anchors to pairwise-disjoint neighbourhoods, for a sign test with independent units.
 
 The 512 anchors of ``09_physics_normal_scaling_run.py`` have overlapping 2,048-neighbourhoods on 86,471 points, so a
-sign test over all of them is anticonservative. This script recomputes the same anchors and k-NN panel (deterministic:
-same seeds, same X), computes the full pairwise neighbourhood-overlap matrix, and keeps anchors greedily in anchor order whenever their
-overlap with every kept anchor is at most a threshold fraction of k (thresholds 0, 0.01, 0.02, 0.05, 0.10; exact
-disjointness from the union of kept sets keeps only 6-7 anchors, since a few kept sets already cover ~14% of the data). The sign tests themselves are computed offline from the mask and the per-anchor arrays.
+sign test over all of them is anticonservative. This script recomputes the same anchors and k-NN panel (same seeds,
+same X), computes the pairwise neighbourhood-overlap matrix, and keeps anchors greedily in anchor order whenever their
+overlap with every kept anchor is at most a threshold fraction of k (thresholds 0, 0.01, 0.02, 0.05, 0.10). Exact
+disjointness from the union of kept sets keeps only 6-7 anchors, since a few kept sets already cover ~14% of the data.
+The sign tests are computed offline from the mask and the per-anchor arrays.
 
-NOT PRE-REGISTERED, GATES NOTHING.
+Not pre-registered; gates nothing.
 
 Usage:
     python curvature-experiment/runners/09_physics_normal_scaling_thin_run.py --parquet-path <...> --embedding-column vit_base_galaxies \\

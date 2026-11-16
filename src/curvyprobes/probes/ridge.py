@@ -67,27 +67,19 @@ def predict_probe(fit: Dict[str, Any], X: np.ndarray) -> np.ndarray:
 
 
 def oof_ridge_predictions(X: np.ndarray, y: np.ndarray, alpha: float, n_folds: int, fold_seed: int) -> np.ndarray:
-    """Explicit ``sklearn.model_selection.KFold(n_splits=n_folds, shuffle=True,
-    random_state=fold_seed)``; for each fold calls ``linear_probe.fit_probe`` on the train rows
-    with an ``alpha_grid`` holding exactly ONE DISTINCT value (pinning alpha with no selection
-    possible) and ``linear_probe.predict_probe`` on the held-out rows, writing into a
-    full-length output array pre-filled with NaN. The fold structure is supplied here and never
-    by the estimator's own internal machinery; a single whole-dataset fit is not an out-of-fold
-    prediction. Raises ``ValueError`` when any output entry is still NaN after the loop, which is the
-    structural proof every row got exactly one held-out prediction.
+    """Out-of-fold ridge predictions at one fixed ``alpha``.
 
-    ``alpha_grid`` is passed as ``(float(alpha), float(alpha))`` (a two-entry tuple whose
-    entries are bit-identical) rather than the more obvious one-element ``(float(alpha),)``.
-    This is a measured, sealed-module-adjacent workaround (Rule 1/3, documented in
-    ``09-01-SUMMARY.md``): ``sklearn==1.9.0``'s ``RidgeCV.fit`` mutates ``self.alphas[0]``
-    in-place on the single-candidate fast path, which raises ``TypeError`` when ``alphas`` is an
-    immutable one-element tuple (as ``linear_probe.fit_probe`` always constructs, regardless of
-    what the caller passes in) but not when it holds two or more entries. Measured bit-identical
-    to a genuine single-alpha ``sklearn.linear_model.Ridge`` fit (same ``coef_``, same
-    predictions) because a candidate grid with only one DISTINCT value cannot select anything
-    but that value, so "no selection possible" is preserved exactly; only the sklearn-internal
-    fast-path branch changes. ``linear_probe.py`` is sealed and is not edited to work around
-    this."""
+    Splits with ``KFold(n_splits=n_folds, shuffle=True, random_state=fold_seed)``; for each
+    fold, ``fit_probe`` on the train rows and ``predict_probe`` on the held-out rows, written
+    into a full-length array pre-filled with NaN. Raises ``ValueError`` if any entry is not
+    finite after the loop, which proves every row got exactly one held-out prediction.
+
+    ``alpha_grid`` is ``(float(alpha), float(alpha))``, two identical entries, instead of
+    ``(float(alpha),)``. ``sklearn==1.9.0``'s ``RidgeCV.fit`` mutates ``self.alphas[0]`` in
+    place on the single-candidate path, which raises ``TypeError`` on the immutable
+    one-element tuple ``fit_probe`` builds, but not with two or more entries. A grid with one
+    distinct value cannot select anything else, and the result was measured bit-identical to
+    a single-alpha ``sklearn.linear_model.Ridge`` fit (same ``coef_``, same predictions)."""
     from sklearn.model_selection import KFold
 
     X = np.asarray(X, dtype=np.float64)

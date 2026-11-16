@@ -1,4 +1,4 @@
-"""The owner's test of the local-probe stage: does the optimal probe read less of a neighbourhood where its shadow is larger?
+"""Hypothesis test of the local-probe stage: does the optimal probe read less of a neighbourhood where its shadow is larger?
 
 The shadow of a neighbourhood is the curvature of the label that the optimal probe cannot reach there, from stage R1's
 cross-fit sums at one anchor: with alignment = N^2 / (HH KK) and size = N / KK,
