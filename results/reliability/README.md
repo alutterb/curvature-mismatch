@@ -1,19 +1,34 @@
-# Reliability of the published per-anchor statistics across independent halves (ViT-B, d = 16, alpha = 100)
+# Split-half reliability of the per-anchor statistics (ViT-B, d = 16, alpha = 100)
 
-This run asks whether each per-anchor statistic of the published computation ranks the 512 anchors the same way when
-computed from two disjoint halves of the galaxies. The published computation is `09_physics_probe_facing_split` at
-d = 16. The run first recomputes it on all galaxies and checks it against every stored summary of the published record
-(sha `09e869ff...`), and stops if any differs. It then computes it on each half of ksplit's point partition (sha
-`9b2d4df2...`). Inside each half it refits the probe, its out-of-fold predictions, the label and probe quadratics, and
-local R² with its controls. The anchors, the sealed decoder geometry (sha `477886ad...`) and the 2,048-neighbour panel
-stay fixed. The run is descriptive; the categories were fixed before it.
+This run asks whether each per-anchor statistic of the published computation, `09_physics_probe_facing_split` at
+d = 16, ranks the 512 anchors the same way when computed from two disjoint halves of the galaxies. The curvature
+columns (`pf_*`) agree at ρ 0.997 to 0.999 for all four labels, and the label-Hessian and mismatch columns at 0.904 to
+0.936. The alignment cosine `align_cos_full` is the least stable column, at 0.415 to 0.666.
 
-The curvature columns (`pf_*`) agree at ρ 0.997 to 0.999 for all four labels, and the label-Hessian and mismatch columns
-at 0.904 to 0.936. The alignment cosine `align_cos_full` is the least stable column, at 0.415 to 0.666.
+The run first recomputes it on all galaxies and stops unless every stored summary of the published record (sha
+`09e869ff...`) matches. It then recomputes it on each half of ksplit's point partition (sha `9b2d4df2...`), refitting
+the probe, its out-of-fold predictions, the label and probe quadratics, and local R² with its controls inside each half.
+The anchors, the sealed decoder geometry (sha `477886ad...`) and the 2,048-neighbour panel stay fixed. The run is
+descriptive, with categories fixed in advance.
+
+## Columns
+
+- ρ is the Spearman correlation across the 512 anchors between the values from half P0 and half P1, with categories
+  by the point estimate: high for ρ ≥ 0.7, moderate for 0.4 ≤ ρ < 0.7, low for ρ < 0.4. They describe the statistic as
+  published, not how much label signal it carries. Partial ρ controls both halves' local label variance and point count.
+  Spearman-Brown 2ρ/(1 + ρ) is a rough guide only, shown for ρ > 0.
+- A neighbourhood's P0 and P1 counts add up to its full count (less the missing labels), so the count column is
+  "complementary by construction", near -1. It is listed because the spec lists the controls.
+- Cross-half: each half's column against the other half's local R², raw and partial on the target half's `sealed`
+  controls, averaged over both directions. The Freedman-Lane p is per direction (2,000 permutations), not of the
+  average.
+- Aggregate: the published partials, under its two control sets `sealed` and `multiscale`, on all galaxies (full)
+  and within each half.
+- Intervals: 32-block bootstrap over anchors, 1,000 replicates, 1.25th to 98.75th percentiles.
 
 ## Run
 
-Code: `src/curvyprobes/experiments/split_reliability.py` (research-repository commit 46cf07f), one label per call:
+Code: `src/curvyprobes/experiments/split_reliability.py` (research-repository commit 46cf07f):
 
 ```bash
 for L in mag_r photo_z smooth_fraction stellar_mass; do
@@ -22,32 +37,16 @@ done
 ```
 
 It ran on a remote CPU server at 16 threads, 2026-10-17 10:16 to 10:45 UTC. Inputs, each checked by sha256: the ViT-B
-embeddings, the galaxy label table, the sealed d = 16 geometry, ksplit's frozen split (its partition only), and the
-stored d = 16 summaries in `reference_09_physics_probe_facing_split_d16.json`. Outputs: `reliability.jsonl` (one row per
-label), `reliability_<label>.json` and `reliability_<label>_arrays.npz` (per-anchor columns per half).
+embeddings, the galaxy label table, the sealed d = 16 geometry, ksplit's frozen split (its partition only) and the
+stored d = 16 summaries in `reference_09_physics_probe_facing_split_d16.json`. Outputs: `reliability.jsonl` (one row
+per label), `reliability_<label>.json` and `reliability_<label>_arrays.npz` (per-anchor columns per half).
 
-Two scripts under `tools/reliability/` add the rest:
-
-- `python tools/reliability/anchor_labels_pod.py` wrote `anchor_labels.npz`, the four labels of the 512 anchor galaxies,
-  through `split_reliability`'s sha-checked loader. It ran on the remote server; its output path is a
-  `/path/to/data/...` placeholder.
-- `python tools/reliability/astro_view.py` writes `astro_view.json` from the per-half arrays and `anchor_labels.npz`. It
-  is descriptive and post hoc, outside this run's spec: for `photo_z` and `mag_r`, it asks whether the mismatch from one
-  half flags low local R² in the other half beyond the anchor's own redshift and magnitude.
-
-## Columns
-
-- ρ: Spearman across the 512 anchors between the values from half P0 and half P1. Category by the point estimate: ρ ≥
-  0.7 high, 0.4 ≤ ρ < 0.7 moderate, ρ < 0.4 low. The categories describe the statistic as published, not its label
-  signal.
-- Partial ρ: controlling both halves' local label variance and point count.
-- Spearman-Brown 2ρ/(1 + ρ) is a rough guide only, shown for ρ > 0.
-- Count: a neighbourhood's P0 and P1 counts add up to its full count (less the missing labels), so the count's agreement
-  is "complementary by construction" and near -1. It is reported because the spec lists the controls.
-- Intervals: 32-block bootstrap over anchors, 1,000 replicates, 1.25th to 98.75th percentiles.
-- Cross-half: each half's column against the other half's local R², raw and partial with the target half's sealed
-  controls, both directions averaged. The Freedman-Lane p is per direction (2,000 permutations), not of the average.
-- Aggregate: the published partials, on all galaxies (full) and within each half.
+Two scripts under `tools/reliability/` add the rest; run each as `python tools/reliability/<script>`.
+`anchor_labels_pod.py` wrote `anchor_labels.npz`, the four labels of the 512 anchor galaxies, through
+`split_reliability`'s sha-checked loader; it ran on the remote server, and its output path is a `/path/to/data/...`
+placeholder. `astro_view.py` writes `astro_view.json` from the per-half arrays and `anchor_labels.npz`. It is post hoc
+and outside this run's spec: for `photo_z` and `mag_r` it asks whether the mismatch from one half flags low local R² in
+the other half beyond the anchor's own redshift and magnitude.
 
 ## mag_r
 reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; masked anchors P0/P1 0/0; anchors without a label quadratic P0/P1 0/0; global OOF R² full/P0/P1 0.516/0.450/0.458
@@ -181,21 +180,18 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 39747/39743; mask
 | align_cos_tan | sealed | +0.023 (p 0.6117) | -0.016 (p 0.7286) | +0.067 (p 0.1264) |
 | align_cos_tan | multiscale | +0.008 (p 0.8556) | -0.010 (p 0.8206) | +0.074 (p 0.1034) |
 
-
 ## Method notes
 
-- `split_reliability.label_pass` calls the library functions of `probe_facing_split.run` in the same order with the same
-  arguments, one label at a time; `probe_facing_split` itself runs every label and both d at once and imports torch. The
-  reference check on all galaxies and a smoke test against `probe_facing_split --mode smoke` (the published code's small
-  mode on the in-sphere fixture `fixtures.SMOKE`) show the two agree.
-- The reference file holds the source path and sha, and per label every key of the stored d = 16 result row that the
-  check compares (`REFERENCE_KEYS`); the command refuses a file taken from another record. Before the run,
-  `compare_reference` found zero differences for all four labels between the stored record and the `r1-main` replication
-  output (`/path/to/data/EffDim/curvyprobes-replication/r1/new/r1-main/09_physics_probe_facing_split.jsonl`). The run
-  itself checks against the stored summaries only.
-- ksplit's split is read by `nonlinear_gain.load_ksplit_split`, a read-only loader with sha, anchor, X and panel checks;
-  only its `part` is used.
+- `split_reliability.label_pass` makes the same library calls as `probe_facing_split.run`, in the same order with the
+  same arguments, for one label at a time. The reference check and a smoke test against `probe_facing_split --mode
+  smoke` on the in-sphere fixture `fixtures.SMOKE` show the two agree.
+- The reference file holds the source path and sha and, per label, the keys of the stored d = 16 row that the check
+  compares (`REFERENCE_KEYS`); the command refuses a file from another record. Before the run, `compare_reference` found
+  no difference for any label between the stored record and the `r1-main` replication output
+  (`/path/to/data/EffDim/curvyprobes-replication/r1/new/r1-main/09_physics_probe_facing_split.jsonl`).
+- ksplit's split is read by `nonlinear_gain.load_ksplit_split`, a read-only loader with sha, anchor, X and panel
+  checks; only its `part` is used.
 - One set of 1,000 block draws per label (`block_weights`) serves every column and the cross-half statistics. A draw
   whose partial is undefined is left out of the percentiles.
-- Seeds: the permutations keep the published `prereg_stats.PERMUTATION_SEED`; the bootstrap uses 20261018; the half
+- Seeds: the permutations keep the published `prereg_stats.PERMUTATION_SEED`, the bootstrap uses 20261018, and the half
   partition is ksplit's (`curvature_split.SEED` 20261016, partition offset 0).

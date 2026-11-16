@@ -1,12 +1,14 @@
 # curvature-experiment/
 
-The runners that made the paper's records, one directory per later stage with its records and the script that
-tabulates them, the replication notebooks, and the two decoders the notebooks read. Each runner parses its arguments
-and calls `curvyprobes.experiments` (`../src/curvyprobes/`); the later stages run as `python -m curvyprobes <command>`.
+This folder holds the runners that made the paper's records, one directory per later stage with its records and the
+script that tabulates them, the replication notebooks, and the two decoders the notebooks read. Each runner parses its
+arguments and calls `curvyprobes.experiments` (`../src/curvyprobes/`); the later stages run as
+`python -m curvyprobes <command>`.
 
-The instrument is the paper's (Section 2): a plain auto-encoder (three hidden layers, SiLU) on the unit-normalized
-embeddings, with the decoder projected onto the sphere, `F/||F||`. Autodiff gives `J`, `g = J^T J` and
-`II = P_N D^2F`; the probe-facing curvature is `<w_N, II>` for a fitted ridge weight `w`.
+The instrument is the paper's (Section 2). A plain auto-encoder (three hidden layers, SiLU) is fitted to the
+unit-normalized embeddings, and its decoder is projected onto the sphere, `F/||F||`. Autodiff gives the Jacobian `J`,
+the metric `g = J^T J` and the second fundamental form `II = P_N D^2F`. For a fitted ridge weight `w` with normal part
+`w_N`, the probe-facing curvature is `<w_N, II>`.
 
 ## Layout
 
@@ -39,14 +41,14 @@ embeddings, with the decoder projected onto the sphere, `F/||F||`. Autodiff give
 | `../results/{floor,nlgain,reliability,ksplit}/` | ViT-B follow-ups: the linear-readout floor, nonlinear gain, split-half reliability of the per-anchor statistics, the curvature split | `README.md` in each |
 
 The galaxy runs ran on a remote CPU server that held the label table and the per-anchor decoder geometry. Only
-per-anchor sums and aggregates came back, and that is what `records/` holds. The one exception is
+per-anchor sums and aggregates came back from it, and those are what `records/` holds. The one exception is
 `../results/reliability/anchor_labels.npz`, the four labels of the 512 anchor galaxies (from the public catalogue).
 
 ## Replication notebooks
 
 Each notebook reruns the label-free part of its stage on a subset of anchors and compares it with the committed
-record, recomputes every number of the stage's README from the committed per-anchor sums with the package's own
-functions, and asserts that each printed number is in the README.
+record. It then recomputes every number in the stage's README from the committed per-anchor sums, with the package's
+own functions, and asserts that each printed number appears in the README.
 
 | Notebook | Recomputes | Needs, besides committed files | Run time |
 |---|---|---|---|
@@ -98,8 +100,8 @@ uv run pytest tests
 uv run python curvature-experiment/runners/<runner>.py --mode smoke ...
 ```
 
-Every `09_*` CLI runner except `09_physics_normal_scaling_thin_run.py` has a smoke mode: the same code at small `n`.
-It reproduces no paper number.
+Every `09_*` CLI runner except `09_physics_normal_scaling_thin_run.py` has a smoke mode, which runs the same code at
+small `n` and reproduces no paper number.
 
 ## Reproducing the records
 

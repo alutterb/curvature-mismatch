@@ -1,58 +1,56 @@
 # Planted labels on the real embeddings (stage K), ViT-B
 
-How much of a label's curvature does a linear probe capture on the galaxy embeddings? A real label cannot answer
-this, because about half of a fitted label Hessian's squared norm is fitting noise. So this stage keeps the real
-manifold and plants labels whose curvature is known, then reads how much of it a probe captures without fitting any
-Hessian. No real label is read anywhere in this run. The paper does not cite stage K.
+How much of a label's curvature does a linear probe capture on the galaxy embeddings? A real label cannot answer this,
+because about half of a fitted label Hessian's squared norm is fitting noise. So this stage keeps the real manifold and
+plants labels whose curvature is known, then reads how much of it a probe captures without fitting any Hessian. No
+real label is read anywhere in this run, and the paper does not cite it.
 
-- `PREREGISTRATION.md`: design, statistics, seeds, predictions and falsifiers.
-- `TABLE.md`: every statistic of the run, written by `make_table.py` from `records/`.
-- Code: `python -m curvyprobes planted-k` (`src/curvyprobes/experiments/planted_k.py`, `planted_k1.py`,
-  `planted_k2.py`, `planted_k2_summary.py`, `planted_labels.py`).
+All thirteen predictions held and neither falsifier was met, on all 512 ViT-B anchors. A probe fitted on one
+neighbourhood reads about half of a curvature the manifold itself bends in, and reads the decoder's strong bending
+patterns better than its weak ones. One weight shared by all neighbourhoods keeps 0.81 of what a probe per
+neighbourhood reads when the planted curvature keeps its sign, and 0.39 when it reverses across the latent space. With
+label noise at the level of the real labels the first of these two costs disappears and the second stays.
+
+The stage has two parts. K1 plants, at each anchor, a label that curves exactly as the manifold does and fits a probe on
+that neighbourhood alone. K2 plants labels on all rows and compares the paper's one global probe with a probe per
+neighbourhood.
+
+`PREREGISTRATION.md` (design, statistics, seeds, predictions and falsifiers) was committed alone before this code ran on
+the real embeddings, in the private research repository (tag `planted-k-run`, commit `0b88e97`; `2bb97cd` after a
+rebase). Its only later change is a dated clarification of one descriptor. The predictions came from a pilot on a
+subset of these anchors.
+
+- Command: `python -m curvyprobes planted-k` (`src/curvyprobes/experiments/planted_k.py`, `planted_k1.py`,
+  `planted_k2.py`, `planted_k2_summary.py`, `planted_labels.py`). It needs the ViT-B embeddings and the seed-0 decoder
+  weights, and took 28.8 minutes on 8 CPU threads; see "Reproducing" and "Compute".
+- `TABLE.md` holds every statistic of the run, written by `make_table.py` from `records/`.
 - Notebook 10.2, which reran 128 of the anchors against `records/`, is not published.
-
-**Result.** All thirteen predictions held and neither falsifier was met, on all 512 ViT-B anchors. A probe fitted
-on one neighbourhood reads about half of a curvature the manifold itself bends in, and reads the decoder's strong
-bending patterns better than its weak ones. One weight shared by all neighbourhoods keeps 0.81 of what a probe per
-neighbourhood reads when the planted curvature keeps its sign, and 0.39 when it reverses across the latent space.
-With label noise at the level of the real labels the first of these two costs disappears and the second stays.
 
 ## Terms
 
-- **Anchor, patch.** ViT-B has 512 held-out anchor galaxies, the committed draw. A patch is an anchor's 2,048
-  nearest neighbours in the embedding.
-- **Chart coordinates u.** The 16 coordinates of a neighbour in the decoder's tangent plane at the anchor.
-- **Bending pattern, strength.** At an anchor the decoder's in-sphere second fundamental form lists 136 symmetric
-  matrices V_1, …, V_136 with strengths σ_1 ≥ … ≥ σ_136: unit weight along the k-th normal direction bends a probe
-  by σ_k V_k.
-- **Flat readout.** The least-squares affine function of u.
-- **Probe, penalty.** Ridge regression on the 768 embedding coordinates with a fitted intercept; the penalty α is
-  added to the Gram matrix of the centred training rows. A local probe is fitted on one patch, the global probe on
-  all 86,471 rows. α\* is the paper's tuned penalty, 0.316 on ViT-B.
-- **Normalised gain.** (SSE_flat − SSE_probe)/SSE_flat out of fold: the share of what the flat readout misses that
-  the probe recovers. 1 is all of the curvature, 0 is none.
-- **Curved part, captured share.** On a set of rows of a patch, the curved part c of a label is its chart quadratic
-  minus its chart-affine fit. The captured share of a probe is the regression coefficient of its out-of-fold
-  prediction p on c, pooled over anchors: Σ⟨p, c⟩/Σ⟨c, c⟩.
-- **Even, flip, linear.** The three kinds of label K2 plants on all rows: a quadratic in the whitened decoder latent
-  z; the same with its sign reversed on one side of the hyperplane z_1 = 0 (the flip boundary); a linear function
-  of the embedding, the control.
-- **Own side.** The neighbours of an anchor that sit on the anchor's side of the flip boundary.
-- **Interval.** The 2.5 to 97.5 percentile range of a 32-block bootstrap over anchors, 2,000 resamples.
-
-## Order of work
-
-In the private research repository (tag `planted-k-run`), the pre-registration was committed alone (`0b88e97`,
-2026-11-12 00:20 −0500) before this code ran on the real embeddings. Its only later change is a dated clarification
-of one descriptor (`4208e2e`). The full run started from a clean tree at `6d63562` (01:04 to 01:33, records in
-`e4c2e7b`). After a rebase the same commits are `2bb97cd`, `6794883` and `80a2b5e`, records in `fa053e6`.
-
-Before the full run the code touched the real embeddings in two ways only. An 8-anchor run (positions 0 to 7, three
-times) checked that the code runs and that the simplification and the code-review fixes changed no number; its
-statistics are not reported. `pilot_check.py` reran the earlier pilot and only reproduces numbers the pilot had
-already printed.
+- An **anchor** is one of 512 held-out ViT-B galaxies, the committed draw. Its **patch** is its 2,048 nearest
+  neighbours in the embedding. The **chart coordinates** u are a neighbour's 16 coordinates in the decoder's tangent
+  plane at the anchor.
+- At an anchor the decoder's in-sphere second fundamental form gives 136 **bending patterns**, symmetric matrices
+  V_1, …, V_136 with **strengths** σ_1 ≥ … ≥ σ_136. Unit weight along the k-th normal direction bends a probe by
+  σ_k V_k.
+- The **flat readout** is the least-squares affine function of u.
+- The **probe** is ridge regression on the 768 embedding coordinates with a fitted intercept; the penalty α is added to
+  the Gram matrix of the centred training rows. A **local probe** is fitted on one patch, the **global probe** on all
+  86,471 rows. α\* is the paper's tuned penalty, 0.316 on ViT-B.
+- The **normalised gain** is (SSE_flat − SSE_probe)/SSE_flat out of fold, the share of what the flat readout misses
+  that the probe recovers. 1 is all of the curvature, 0 is none.
+- On a set of rows of a patch, the **curved part** c of a label is its chart quadratic minus its chart-affine fit. The
+  **captured share** of a probe is the regression coefficient of its out-of-fold prediction p on c, pooled over
+  anchors: Σ⟨p, c⟩/Σ⟨c, c⟩.
+- K2 plants three kinds of label. **Even** is a quadratic in the whitened decoder latent z; **flip** is the same with
+  its sign reversed on one side of the hyperplane z_1 = 0 (the **flip boundary**); **linear** is a linear function of
+  the embedding, the control. An anchor's **own side** is its neighbours on the anchor's side of the flip boundary.
+- An **interval** is the 2.5 to 97.5 percentile range of a 32-block bootstrap over anchors, 2,000 resamples.
 
 ## The pre-registered statements
+
+The ids are the ones in the record and in `TABLE.md`.
 
 | id | statement | value | result |
 |---|---|---|---|
@@ -72,73 +70,63 @@ already printed.
 | F1 | falsifier: the interval of (16 strongest − 36 weakest) at α = 0.316 includes zero | [0.162, 0.189] | not met |
 | F2 | falsifier: the interval of R(flip) − R(even), own side, includes zero or lies above it | [−0.676, −0.302] | not met |
 
-Two of these held with less room than the others. K2-P3's value is inside its range and its interval, [0.762,
-0.875], reaches above it. And the pilot's absolute levels for K2 did not all come back: the local probe reads 0.53
-of an even label's curvature here where the pilot's four draws gave 0.62 (section K2).
-
-The predictions came from a pilot on a subset of these anchors. On the 384 anchors that no check of the earlier
-review touched, the six K1 statistics read 0.526, 0.383, 0.348, 0.173, 0.718 and −0.007, so all six hold there
-too. The K2 labels are new draws.
+The even-label ratio, 0.805, is inside its range, but its interval, [0.762, 0.875], reaches above it. On the 384
+anchors that no check of an earlier review touched, the six K1 statistics read 0.526, 0.383, 0.348, 0.173, 0.718 and
+−0.007, so all six hold there too. The K2 labels are new draws.
 
 ## K1: which curvature a probe on one neighbourhood reads
 
-**What we planted.** At each anchor, for each of the decoder's 136 bending patterns, the noise-free label
-y_k = ½uᵀV_k u on the anchor's 2,048 neighbours. The manifold bends exactly as V_k in one normal direction. So the
-angle between the manifold's bending and the label's Hessian is 0 for every one of these labels, and a law in that
-angle alone says a probe reads all of each.
-
-**What we measured.** The flat readout and a ridge probe on the 768 coordinates, both out of fold in five folds
-inside the patch, at the penalties 0.01 and 0.316. Then the normalised gain of each label, averaged over the
-patterns of a band. Median over anchors, interval in square brackets:
+At each anchor, for each of the 136 bending patterns, we plant the noise-free label y_k = ½uᵀV_k u on the anchor's
+2,048 neighbours. The manifold bends exactly as V_k in one normal direction, so the angle between the manifold's
+bending and the label's Hessian is 0, and a law in that angle alone would say a probe reads all of it. We fit the flat
+readout and a ridge probe, both out of fold in five folds inside the patch, at the penalties 0.01 and 0.316, and
+average the normalised gain over the patterns of a band. Median over anchors:
 
 | penalty | 16 strongest | 36 weakest | strongest − weakest | best-read tenth | worst-read tenth |
 |---|---|---|---|---|---|
 | 0.01 | 0.529 [0.514, 0.551] | 0.384 [0.364, 0.423] | 0.145 [0.123, 0.155] | 0.719 [0.704, 0.739] | −0.007 [−0.019, 0.000] |
 | 0.316 | 0.351 [0.325, 0.386] | 0.173 [0.143, 0.220] | 0.178 [0.162, 0.189] | 0.438 [0.396, 0.474] | 0.014 [0.011, 0.017] |
 
-**A probe reads about half, with the angle at zero.** The gain is 0.53 for the strong patterns and 0.38 for the
-weak ones at the penalty that suits a noise-free label. The angle is 0 in every column, so it explains none of
-this. The pilot measured why (its check C4, not repeated here): along its own bending directions the data follow the
-decoder's second-order term at a squared correlation of 0.05 to 0.21, so the height a probe has to read sits in
-coordinates that carry mostly something else.
+At the penalty that suits a noise-free label, a probe reads 0.53 of the strong patterns and 0.38 of the weak ones, with
+the angle at 0 in every column. The pilot measured why (its check C4, not repeated here): along its own bending
+directions the data follow the decoder's second-order term at a squared correlation of only 0.05 to 0.21, so the height
+a probe has to read sits in coordinates that carry mostly something else.
 
-**The decoder's ranking carries information, weakly.** The 16 strongest patterns are read better than the 36
-weakest at 98.6% of anchors at 0.01 and at 99.8% at 0.316, and the interval of the difference stays away from zero,
-so F1 is not met. The order is not clean, though. By band of strength the gain at 0.01 runs 0.47, 0.51, 0.54, 0.54,
-0.53, 0.49, 0.44, 0.38: the single strongest pattern is read less well than patterns 5 to 32, and the weakest band
-keeps 0.38 with a strength that is 4% of the strongest.
+The decoder's ranking carries information, weakly. The 16 strongest patterns are read better than the 36 weakest at
+98.6% of anchors at 0.01 and at 99.8% at 0.316, and the interval of the difference stays away from zero. The order is
+not clean, though. By band of strength the gain at 0.01 runs 0.47, 0.51, 0.54, 0.54, 0.53, 0.49, 0.44, 0.38: the single
+strongest pattern is read less well than patterns 5 to 32, and the weakest band keeps 0.38 with a strength that is 4%
+of the strongest.
 
-**Direction decides more than strength.** Ridge is linear in the label, so the 136 fits give the gain of every
-Hessian. We chose the best-read and the worst-read tenth of Hessian directions on three folds' test points and
-scored them on the other two. The best-read tenth reads 0.72 and the worst-read tenth reads nothing. The patch
-separates them. Beyond its chart-affine fit, the height ½uᵀHu of a best-read Hessian has variance 1.04 s⁴/2 on the
-patch, and that of a worst-read one 0.17, with s² the mean variance of a chart coordinate. The curvatures a probe
-cannot read lie along chart directions where the patch is thin. The decoder's ranking finds part of this: the
-best-read tenth has 0.31 of its energy in the 16 strongest patterns and the worst-read 0.18, against 0.12 by chance.
+Direction matters more than strength. Ridge is linear in the label, so the 136 fits give the gain of every Hessian. We
+chose the best-read and worst-read tenth of Hessian directions on three folds' test points and scored them on the other
+two: 0.72 against nothing. Beyond its chart-affine fit, the
+height ½uᵀHu of a best-read Hessian has variance 1.04 s⁴/2 on the patch and that of a worst-read one 0.17, with s² the
+mean variance of a chart coordinate. So the curvatures a probe cannot read lie along chart directions where the patch
+is thin. The decoder's ranking finds part of this: the best-read tenth has 0.31 of its energy in the 16 strongest
+patterns and the worst-read 0.18, against 0.12 by chance.
 
-**The penalty.** At 0.316, the penalty the pilot's noisy labels selected, every band reads less and the gap between
-strong and weak widens from 0.145 to 0.178.
+At 0.316, the penalty the pilot's noisy labels selected, every band reads less and the gap between strong and weak
+widens from 0.145 to 0.178.
 
-**What K1 does not show.** The labels are noise-free and are functions of the decoder's chart, which contains the
-tangent projection of the data's scatter off the sheet. The gain is counted beyond a flat readout that already
-explains 0.39 to 0.52 of a pure quadratic on these patches. Nothing here is a real label.
+These labels are noise-free and are functions of the decoder's chart, which contains the tangent projection of the
+data's scatter off the sheet. The gain is counted beyond a flat readout that already explains 0.39 to 0.52 of a pure
+quadratic on these patches. Nothing here is a real label.
 
 ## K2: one weight against a probe per neighbourhood
 
-**What we planted.** On all 86,471 rows, eight draws of each kind, standardised: even_j = ½zᵀB_j z with B_j a random
-symmetric matrix; flip_j = sign(z_1) even_j; linear_j = v_j · x.
+On all 86,471 rows we plant eight draws of each kind, standardised: even_j = ½zᵀB_j z with B_j a random symmetric
+matrix, flip_j = sign(z_1) even_j, linear_j = v_j · x. We fit the paper's global ridge, out of fold on the paper's
+folds, at α = 100 and α\*, and a ridge probe on each patch, out of fold inside the patch. For each we read the captured
+share of the planted curved part, pooled over anchors and averaged over the eight draws. R is the global probe's share
+at α\* over the local probe's.
 
-**What we measured.** The paper's global ridge, out of fold on the paper's folds, at α = 100 and α\*; and a ridge
-probe on each patch, out of fold inside the patch. For each we read the captured share of the planted curved part,
-pooled over anchors, then averaged over the eight draws.
-
-**Two scorings.** The flip boundary runs through almost every patch: 5 of the 512 patches lie wholly on one side.
-There a flip label is not a quadratic in u, and its chart quadratic misses 0.41 of the patch variance against 0.10
-for an even label. So the pre-registration scores each anchor on its own side: the median anchor keeps 1,608 of its
-2,048 neighbours, and 11 anchors with fewer than 512 are left out. On its own side a flip label is its even partner
-up to sign and a constant, and the local probe reads the same share of both (at every anchor the two shares agree
-to 1 × 10⁻⁷ in the stored arrays). The comparison of the two kinds then rests on the global probe alone. Statements
-about the linear and even labels use the full patch, as the pilot did.
+The flip boundary runs through all but 5 of the 512 patches. On a split patch a flip label is not a quadratic in u
+(its chart quadratic misses 0.41 of the patch variance, against 0.10 for an even label), so the pre-registration scores
+each anchor on its own side. The median anchor keeps 1,608 of its 2,048 neighbours, and 11 anchors with fewer than 512
+are left out. On its own side a flip label is its even partner up to sign and a constant, and the local probe reads the
+same share of both (to 1 × 10⁻⁷ at every anchor), so the comparison of the two kinds rests on the global probe alone.
+Statements about the linear and even labels use the full patch, as the pilot did.
 
 Noise-free, captured share:
 
@@ -150,34 +138,30 @@ Noise-free, captured share:
 | flip, own side | 0.027 | 0.201 [0.103, 0.277] | 0.223 | 0.519 [0.438, 0.584] | 0.388 [0.235, 0.475] |
 | flip, full patch | 0.027 | 0.204 [0.140, 0.264] | 0.228 | 0.513 [0.457, 0.560] | 0.398 [0.302, 0.475] |
 
-**The control passes.** A linear label can be fitted exactly, and the global probe at α\* captures 0.966 of its
-curved part, 1.000 near least squares.
+The control passes: the global probe at α\* captures 0.966 of a linear label's curved part, 1.000 near least squares.
+At α = 100 it captures 0.28 of the curvature of a label it could fit exactly, and 0.07 of an even label's, while its R²
+over all rows is still 0.79 for the linear labels. So the penalty takes the curvature first.
 
-**The penalty takes the curvature first.** At α = 100 the global probe captures 0.28 of the curvature of a label it
-could fit exactly, and 0.07 of an even label's, while its R² over all rows is still 0.79 for the linear labels.
+Where the curvature keeps its sign, one weight costs about a fifth. For even labels the global probe at α\* captures
+0.42 and a probe per neighbourhood 0.53, so R = 0.81. The near-least-squares global probe reads 0.46, so the penalty is
+not what holds the global probe back. One weight has to serve every neighbourhood, and it also gets the local slope
+wrong: on a patch the global probe's R² at α\* is 0.35 where the flat readout's is 0.50, while it captures 0.42 of the
+curvature. A normalised gain would be negative here and would hide the capture.
 
-**One weight costs a fifth where the curvature keeps its sign.** For even labels the global probe at α\* captures
-0.42 and a probe per neighbourhood 0.53, so R = 0.81. The near-least-squares global probe reads 0.46, so the
-penalty is not what holds the global probe back. One weight has to serve every neighbourhood, and it also gets the
-local slope wrong: on a patch the global probe's R² at α\* is 0.35 where the flat readout's is 0.50, while it
-captures 0.42 of the curvature. A normalised gain would be negative here and would hide the capture.
-
-**It costs three fifths where the curvature reverses.** On its own side a flip label is as readable as its even
-partner for a local probe (0.519 for both). The global probe captures 0.20 of it against 0.43, and R falls from
-0.82 to 0.39. The difference is −0.44 [−0.68, −0.30], and the flip ratio is below the even ratio in each of the
-eight draws (0.29 to 0.51 against 0.77 to 0.86), so F2 is not met. A weight that bends the probe the right way on
-one side of the boundary bends it the wrong way on the other. The own-side scoring does not cause this: on the full
-patch R(flip) is 0.40.
+Where the curvature reverses, one weight costs about three fifths. On its own side a flip label is as readable as its
+even partner for a local probe (0.519 for both). The global probe captures 0.20 of it against 0.43, and R falls from
+0.82 to 0.39. The difference is −0.44 [−0.68, −0.30], and the flip ratio is below the even ratio in each of the eight
+draws (0.29 to 0.51 against 0.77 to 0.86). A weight that bends the probe the right way on one side of the boundary
+bends it the wrong way on the other. The own-side scoring does not cause this, since on the full patch R(flip) is 0.40.
 
 ### With label noise at the real level
 
-**How the level was set.** For each real label the committed hess-denoise record holds the median over anchors of
-the share of a patch's label variance that the label's own chart quadratic leaves unexplained: 0.449, 0.470, 0.577
-and 0.485 on ViT-B. We added independent Gaussian noise to each planted label until its own median share reached
-their median, 0.4774. That took a noise standard deviation of 0.29 to 0.48 of the label's.
-
-**What we measured.** The same captured shares, against the noise-free curved part, with the probes fitted on the
-noisy labels. The local probe's penalty was selected per label from the noisy label's out-of-fold R² alone.
+For each real label the committed hess-denoise record holds the median over anchors of the share of a patch's label
+variance that the label's own chart quadratic leaves unexplained: 0.449, 0.470, 0.577 and 0.485 on ViT-B. We added
+independent Gaussian noise to each planted label until its own median share reached their median, 0.4774, which took a
+noise standard deviation of 0.29 to 0.48 of the label's. The shares below are still measured against the noise-free
+curved part, with the probes fitted on the noisy labels. The local probe's penalty was selected per label from the
+noisy label's out-of-fold R² alone.
 
 | kind, scoring | global, α\* | local at 0.01 | selected local penalty | local at the selected penalty | R = global α\* / local |
 |---|---|---|---|---|---|
@@ -186,53 +170,47 @@ noisy labels. The local probe's penalty was selected per label from the noisy la
 | even, own side | 0.428 | 0.520 | 0.1, all eight draws | 0.369 [0.264, 0.455] | 1.160 [0.994, 1.519] |
 | flip, own side | 0.201 | 0.518 | 0.1, all eight draws | 0.368 [0.263, 0.455] | 0.547 [0.393, 0.617] |
 
-**Noise moves no share at a fixed penalty.** Every readout is linear in the label and the noise is independent of
-the curved part, so the expected share is unchanged. The global shares moved by at most 0.002, and the local share
-at 0.01 reads 0.526 with and without noise.
-
-**Noise moves the penalty, and with it the local probe.** A noisy label selects 0.1 where a noise-free one is best
-read at 0.01, and at 0.1 the local probe captures 0.37 of an even label's curvature where it captured 0.53. The
+At a fixed penalty noise moves no share, since every readout is linear in the label and the noise is independent of the
+curved part. The global shares moved by at most 0.002, and the local share at 0.01 reads 0.526 with and without noise.
+Noise does move the selected penalty, and with it the local probe. A noisy label selects 0.1 where a noise-free one is
+best read at 0.01, and at 0.1 the local probe captures 0.37 of an even label's curvature where it captured 0.53. The
 global probe is fitted on 69,000 rows and keeps α\*. So at this noise level the shared weight reads more of an even
-label's curvature than a probe per neighbourhood: R = 1.14, in each of the eight draws (1.08 to 1.20).
+label's curvature than a probe per neighbourhood: R = 1.14, in each of the eight draws (1.08 to 1.20). Where the
+curvature reverses the cost stays: the global probe captures 0.20 of a flip label and the local probe at its selected
+penalty 0.37, R = 0.55, and the flip ratio is below the even ratio in each of the eight draws.
 
-**Where the curvature reverses the cost stays.** The global probe captures 0.20 of a flip label and the local
-probe at its selected penalty 0.37, R = 0.55, and the flip ratio is below the even ratio in each of the eight draws.
+## Limitations
 
-**What K2 does not show.**
-
-- Anything about a real label. The planted curvature is 0.37 to 0.38 of the patch variance for the even and flip
-  labels. An earlier review estimated 0.04 to 0.10 for a real label, so a real label's curvature is harder to read
-  than these.
-- The noise is independent and equal across rows, and all of a real label's residual was counted as noise. Part of
-  that residual is signal off the chart that a linear probe can read.
-- One penalty per noisy label, selected over all anchors. A penalty selected patch by patch was not tried.
-- One encoder, one decoder seed, one patch size, one flip boundary (the first latent coordinate), and labels that
-  are quadratics in the decoder's own latent.
-- The pilot's levels. Its four draws on 64 anchors gave 0.62 for the local probe on even labels and R = 0.73; eight
-  new draws on 512 anchors give 0.53 and 0.81. The per-draw local shares here run from 0.49 to 0.60, so the draw of
-  B matters at that size.
-
-On a real manifold that bends in every pattern, then, the angle between bending and a label's Hessian says little
-about what a probe reads. That depends on where the curvature lies in the patch, on the penalty, and on whether one
-weight has to serve regions that curve in opposite ways. Stage R1 (`../real-r1/`) reads real labels by band of
-decoder strength; F1 not being met means the bands differ in how well they can be read, which is what that reading
-needs. Stage K says nothing about what a real label's curvature is.
+- Nothing here is a real label. The planted curvature is 0.37 to 0.38 of the patch variance for the even and flip
+  labels; an earlier review estimated 0.04 to 0.10 for a real label, so a real label's curvature is harder to read.
+  Stage R1 (`../real-r1/`) reads real labels by band, which needs the bands to differ in how well they can be read, as
+  they do here.
+- The noise is independent and equal across rows, and all of a real label's residual was counted as noise, though part
+  of it is signal off the chart that a linear probe can read. One penalty per noisy label was selected over all
+  anchors; a penalty selected patch by patch was not tried.
+- One encoder, one decoder seed, one patch size, one flip boundary (the first latent coordinate), and labels that are
+  quadratics in the decoder's own latent.
+- The pilot's levels did not all come back. Its four draws on 64 anchors gave 0.62 for the local probe on even labels
+  and R = 0.73; eight new draws on 512 anchors give 0.53 and 0.81. The per-draw local shares here run from 0.49 to
+  0.60, so the draw of B matters at that size.
 
 ## Checks on the instrument
 
-- **Decoder gate.** The decoder's in-sphere singular values at the 512 anchors differ from the committed ii-rank
-  spectra by a median 4.6 × 10⁻⁵ and a 95th percentile 1.6 × 10⁻⁴, against limits of 10⁻³ and 10⁻². The run stops
-  before planting a label if either limit is passed. Weights sha256 `593274be…856c8163`.
+- **Decoder gate.** The decoder's in-sphere singular values at the 512 anchors differ from the committed ii-rank spectra
+  by a median 4.6 × 10⁻⁵ and a 95th percentile 1.6 × 10⁻⁴, against limits of 10⁻³ and 10⁻². The run stops before
+  planting a label if either limit is passed. Weights sha256 `593274be…856c8163`.
 - **Anchor draw.** Equal to the committed anchors, or the run stops.
-- **Bootstrap blocks.** 32 of 32 realised; the run stops if the clustering returns fewer, since a collapsed
-  bootstrap gives intervals of zero width.
+- **Bootstrap blocks.** 32 of 32 realised. The run stops if the clustering returns fewer, since a collapsed bootstrap
+  gives intervals of zero width.
 - **Against the pilot** (`pilot_check.py`). On the pilot's 64 anchors with the pilot's labels, this code gives the
-  pilot's K1 band gains to 0.001 (0.534, 0.382, 0.367, 0.175 against 0.534, 0.381, 0.367, 0.176) and its K2 shares
-  per draw to 0.013 at most. Only the fold draws differ.
-- **Known answers** (`tests/unit/experiments/test_planted_*.py`). On a synthetic sheet that bends in one pattern Q,
-  the gain of the label ½uᵀHu is cos² of the Frobenius angle between H and Q, for H and for −H. On a sheet with
-  two far patches, one weight reads a curvature that keeps its sign and loses one that reverses.
-- **Clean tree.** The environment row records the commit and that no tracked file differed from it.
+  pilot's K1 band gains to 0.001 (0.534, 0.382, 0.367, 0.175 against 0.534, 0.381, 0.367, 0.176) and its K2 shares per
+  draw to 0.013 at most. Only the fold draws differ.
+- **Known answers** (`tests/unit/experiments/test_planted_*.py`). On a synthetic sheet that bends in one pattern Q, the
+  gain of the label ½uᵀHu is cos² of the Frobenius angle between H and Q, for H and for −H. On a sheet with two far
+  patches, one weight reads a curvature that keeps its sign and loses one that reverses.
+- **Clean tree.** The environment row records the commit and that no tracked file differed from it. Before the full
+  run the code touched the real embeddings only in an 8-anchor run (three times, statistics not reported) and in
+  `pilot_check.py`.
 
 ## Reproducing
 
@@ -241,36 +219,33 @@ needs. Stage K says nothing about what a real label's curvature is.
       --decoder-weights <decoder_d16_seed0.pt> --out <directory> --threads 8
     python curvature-experiment/results/planted-k/make_table.py <directory> <directory>/TABLE.md
 
-The decoder weights are committed as `curvature-experiment/decoders/decoder_d16_seed0.pt`; their sha256 is in the
-record's environment row, and the command checks any decoder against the committed spectra before it plants a
-label. Without `--decoder-weights` the command refits the decoder with the production call (about 51 minutes at four
-threads on the workstation; `--save-decoder` keeps the weights). `--anchors START:STOP` runs a subset of the anchors,
-which reproduces the full run's K1 arrays and noise-free K2 arrays at those anchors; the noisy K2 labels take their
-noise level from the anchors that are run, so their arrays differ from the full run's. `--stage k1` or `--stage k2`
-runs one stage.
+The decoder weights are committed as `curvature-experiment/decoders/decoder_d16_seed0.pt`, and the command checks any
+decoder against the committed spectra before it plants a label. Without `--decoder-weights` it refits the decoder with
+the production call (about 51 minutes at four threads on the workstation; `--save-decoder` keeps the weights).
+`--anchors START:STOP` runs a subset of the anchors and reproduces the full run's K1 arrays and noise-free K2 arrays
+there. The noisy K2 labels take their noise level from the anchors that are run, so their arrays differ from the full
+run's. `--stage k1` or `--stage k2` runs one part.
 
-Record layout (`records/planted_k_vit_base_d16.jsonl`): an `environment` row (commit, input hashes, seeds,
-constants, thread pools), a `k1` and a `k2` row with the statistics above, one `mark` row per pre-registered
-statement, and a `done` row. The per-anchor arrays are in `planted_k_vit_base_d16_k1.npz` (gain of every pattern at
-every anchor) and `_k2.npz` (numerators and denominators of every captured share).
+`records/planted_k_vit_base_d16.jsonl` holds an `environment` row (commit, input hashes, seeds, constants, thread
+pools), a `k1` and a `k2` row with the statistics above, one `mark` row per pre-registered statement, and a `done` row.
+The per-anchor arrays are in `planted_k_vit_base_d16_k1.npz` (gain of every pattern at every anchor) and `_k2.npz`
+(numerators and denominators of every captured share).
 
 ## Other encoders
 
 Only ViT-B was run. The runner takes `dinov3_vitb16`, `clip_base`, `convnext_base` and `vit_large` by name, with
 `--embeddings <parquet> --embedding-column <enc>_galaxies` (the encoder's `physics/<enc>_test.parquet` in the pinned
-snapshot, on a remote server). K2 needs the latent code of every row, so the stored d = 16 geometry at the anchors is
-not enough: each encoder needs a seed-0 decoder refit by the production call, which the command does when no weights
-are given. By the ViT-B timings that takes about an hour per encoder, and the two stages half an hour, at 8 threads
-on CPU. The gate then compares the refit with the committed `ii_rank_<enc>_d16_spectra.npz`. These encoders' labels
-selected two values of α\* (0.1 and 0.316), so the global probe runs at both and every statement about α\* is marked
-at each, with the value appended to its id. The noise target is each encoder's own median residual share (0.44 to
-0.51). The predictions came from a ViT-B pilot, so before a run on another encoder an amendment to the
-pre-registration has to say which predictions carry over unchanged and which are ViT-B numbers.
+snapshot, on a remote server). K2 needs the latent code of every row, so each encoder needs a seed-0 decoder refit,
+which the command does when no weights are given: about an hour per encoder, and the two parts half an hour, at 8
+threads by the ViT-B timings. The gate then compares the refit with the committed `ii_rank_<enc>_d16_spectra.npz`.
+These encoders' labels selected two values of α\* (0.1 and 0.316), so the global probe runs at both, with the value
+appended to each statement's id. The noise target is each encoder's own median residual share (0.44 to 0.51). Since
+the predictions came from a ViT-B pilot, a run on another encoder first needs an amendment to the pre-registration
+saying which predictions carry over.
 
 ## Compute
 
-Workstation CPU (i7-1280P), 8 BLAS threads, three other jobs on the machine (load 8 to 9). No GPU and no decoder
-refit.
+Workstation CPU (i7-1280P), 8 BLAS threads, three other jobs on the machine (load 8 to 9). No GPU and no decoder refit.
 
 | run | wall | CPU (user) |
 |---|---|---|

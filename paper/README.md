@@ -24,11 +24,11 @@ uv run pytest paper/tests tests/data_gated                # main.tex is reproduc
 bash paper/latex/check.sh                                 # builds the PDF and checks the page limit
 ```
 
-`check.sh` needs TeX Live (XeLaTeX, BibTeX, Liberation fonts) and poppler (`pdfinfo`, `pdftotext`). The two splicing
-generators leave `main.tex` unchanged when the records are unchanged; that is what `tests/test_generators.py` checks.
+`check.sh` needs TeX Live (XeLaTeX, BibTeX, Liberation fonts) and poppler (`pdfinfo`, `pdftotext`). When the records
+are unchanged, the two splicing generators leave `main.tex` unchanged, and `tests/test_generators.py` checks this.
 `generate/` also holds the generators of the earlier, longer appendices (`appendix_a`, `appendix_b`, `ablation_gen.py`,
-`counterfactual_gen.py`, `table_main_gen.py`); the camera-ready condensed those appendices, and the functions are kept
-with their guard tests.
+`counterfactual_gen.py`, `table_main_gen.py`). The camera-ready condensed those appendices; the functions stay, with
+their guard tests.
 
 ## Every number of the paper
 
