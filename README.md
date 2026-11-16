@@ -38,8 +38,9 @@ this order; times are wall clock on a laptop CPU (Intel Core i7-1280P).
    this machine) and `tests/integration/test_qm9_e2e.py::test_molecule_battery_end_to_end_on_cpu`, which the research
    repository's CI deselects. All six fail the same way on the research repository's own code here, so they come from
    the machine, not from this snapshot.
-2. **Tables, typed numbers and Figure 1** from `paper/records/` and `curvature-experiment/results/` (CPU, about a
-   second each; `paper/README.md` maps every paper element to its script):
+2. **Every number, the tables and Figure 1** from `paper/records/` and `curvature-experiment/results/` (CPU, about a
+   second each). `paper/LEDGER.md` gives each number of the paper with the command that prints it;
+   `uv run python paper/ledger/check.py` checks all of them against the paper and the records in 40 s:
 
    ```bash
    uv run python paper/generate/appendix_gen.py           # Appendix A, Table tab:xenc (spliced into main.tex)
