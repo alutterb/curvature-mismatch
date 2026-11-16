@@ -1,0 +1,13 @@
+{
+ "encoder": "vit_base",
+ "embeddings": "physics_embeddings_ecb80982ad81fd93.npz",
+ "sha256": "14e6f4962e5e0d14ab7f26a9c80390890fd7d8a00187b7ca200d6d3947eb926c",
+ "n_holdout": 17294,
+ "split_seed": 20260813,
+ "holdout_fraction": 0.2,
+ "mean_sq_norm_holdout": 1.0,
+ "mean_alone_uncentred": 0.7129309616173285,
+ "pca_dim": 16,
+ "pca_plane_centred": 0.7041689468660705,
+ "conversion": "centred = 1 - (1 - var_explained) / (1 - mean_alone_uncentred)"
+}

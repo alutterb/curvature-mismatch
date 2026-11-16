@@ -45,6 +45,14 @@ def test_paper_invocations_build_a_config_without_io(name, argv):
         assert cfg.runtime.threads == cfg.threads
 
 
+def test_split_denoise_flags_default_off():
+    cfg = _cfg("probe_facing_split", ["--mode", "smoke"])
+    assert (cfg.xfit_product, cfg.phi_hessian) == (False, False)
+    cfg = _cfg("probe_facing_split", ["--mode", "physics", "--xfit-product", "--phi-hessian"])
+    assert (cfg.xfit_product, cfg.phi_hessian, cfg.floor_correction) == (True, True, False)
+    assert _cfg("probe_facing_split", ["--mode", "physics", "--floor-correction"]).floor_correction is True
+
+
 def test_split_alpha_fit_seed_and_hidden_semantics():
     assert _cfg("probe_facing_split", ["--mode", "physics", "--alpha", "1"]).probe == ProbeConfig(alpha=1.0)
     assert _cfg("probe_facing_split", ["--mode", "smoke", "--alpha", "1"]).probe.alpha == 1.0       # every reader

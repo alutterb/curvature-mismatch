@@ -230,5 +230,5 @@ strict = true
 
 [[tool.mypy.overrides]]
 # libraries of the locked set without type information; no stub package is added (uv.lock stays as it is)
-module = ["pandas", "pandas.*", "pyarrow", "pyarrow.*", "scipy", "scipy.*", "sklearn", "sklearn.*", "yaml"]
+module = ["pandas", "pandas.*", "pyarrow", "pyarrow.*", "scipy", "scipy.*", "sklearn", "sklearn.*", "threadpoolctl", "yaml"]
 ignore_missing_imports = true

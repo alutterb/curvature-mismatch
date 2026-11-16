@@ -1,0 +1,132 @@
+{
+ "experiment": "nonlinear-gain",
+ "label": "mag_r",
+ "n_rows_finite": 86471,
+ "n_anchors_finite": 512,
+ "n_anchors_valid": 512,
+ "n_blocks_found": 32,
+ "y_sha256": "10594f61e9675a33e361d26983428eb7697a4356a9e23bb14f97ba03082bb99c",
+ "alpha_star": 0.1,
+ "feature_gate": {
+  "rho_P0_P1": 0.3344660342203336,
+  "ok": false,
+  "n_valid": 512,
+  "clipped": {
+   "curv_resid": [
+    31,
+    60
+   ],
+   "curv_resid_traceless": [
+    35,
+    59
+   ]
+  },
+  "ties": {
+   "local_label_var": [
+    0,
+    0
+   ],
+   "log_patch_radius": [
+    0,
+    0
+   ],
+   "count": [
+    405,
+    405
+   ],
+   "density": [
+    0,
+    0
+   ],
+   "quad_resid_var": [
+    0,
+    0
+   ],
+   "curv_noise": [
+    0,
+    0
+   ],
+   "resid_var": [
+    0,
+    0
+   ],
+   "curv_resid": [
+    30,
+    59
+   ]
+  },
+  "reliability": {
+   "local_label_var": 0.988555953954521,
+   "log_patch_radius": 1.0,
+   "count": -0.9999999999999998,
+   "density": 0.9988648848147765,
+   "quad_resid_var": 0.9815592956420731,
+   "curv_noise": 0.9623875971320996,
+   "resid_var": 0.9894846276650531,
+   "curv_resid": 0.3344660342203336
+  }
+ },
+ "seed_offsets": {
+  "sub_split": 0,
+  "landmarks": 1,
+  "cv_folds": 2,
+  "distance_pairs": 3,
+  "bootstrap": 4,
+  "permutations": 5
+ },
+ "config": {
+  "n_splits": 5,
+  "n_landmarks": 8000,
+  "gamma_c": [
+   0.0625,
+   0.125,
+   0.25,
+   0.5,
+   1.0,
+   2.0,
+   4.0
+  ],
+  "lam_k": [
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_cv_folds": 5,
+  "n_pairs": 2000,
+  "min_target": 200,
+  "n_boot": 1000,
+  "n_perm": 200,
+  "n_radius_bins": 8,
+  "n_blocks": 32,
+  "min_rows": 32,
+  "contrast_ridge": 1.0,
+  "seed": 20261017
+ },
+ "provenance": {
+  "parquet_sha256": "398f2b31d4a841b08f568f132ade3ba27be9ecb364f02f5a392c3004e19929a6",
+  "label_table_sha256": "60f2f82e64e4036eb4eff9a448b15365dd1e974e52779fe7c1323db0d9dabfd9",
+  "geometry_sha256": "e0e8eca81a8532e05a08293fba65a75af9fde9a1f39198e11cb17c22721538bf",
+  "X_content_sha256": "8c34e797465db3b8977b6e31039c8a5ab2c70d73190b267597182b76324c470d",
+  "test0_spectra_max_rel_dev": 1.7113089180741513e-07,
+  "numpy": "2.5.1",
+  "python": "3.14.7",
+  "panel_sha256": "4426c6598f4230e0751711fc614daf2d1b5fc8490cc7f3ee9e6699e58a74046d",
+  "ksplit_split_sha256": "9b2d4df2018c59439e6d6328ce1f9884eca26762d8ccaa2909020fd817180236",
+  "subsplit_sha256": "bd7f197699d07f4e3cab9522e6199e2b539fcac858094f555cf5f9942b24ee26",
+  "threads": 16
+ },
+ "stopped_after_prepass": true,
+ "reading": "not interpretable: the residual curvature is not reliably measured per anchor",
+ "timings_s": {
+  "pre-pass": 100.5
+ },
+ "wall_s": 100.65955401025712
+}

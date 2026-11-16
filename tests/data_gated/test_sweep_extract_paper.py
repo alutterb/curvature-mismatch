@@ -40,4 +40,4 @@ def test_cf_summary_matches_tab_cf():
     tex = MAIN_TEX.read_text()
     block = tex[tex.index(r"\label{tab:cf}") - 8000: tex.index(r"\label{tab:cf}")]
     v = cf["mag_r"]["S_model"]
-    assert f"{v['help']:.2f}" in block and f"{v['t_star']:.1f}" in block
+    assert f"{v['help']:.2f}" in block and f"{v['t_star']:.2f}" in block

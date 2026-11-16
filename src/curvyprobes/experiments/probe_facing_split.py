@@ -23,10 +23,12 @@ from curvyprobes.config.schema import AEConfig, ProbeConfig, RuntimeConfig, Spli
 from curvyprobes.data.embeddings import physics_readers
 from curvyprobes.data.labels import load_physics
 from curvyprobes.data.sampling import anchor_indices
+from curvyprobes.experiments import hessian_denoise as hd
 from curvyprobes.fixtures import SMOKE, SMOKE_EPOCHS, load_smoke
-from curvyprobes.geometry.algebra import g_inner, local_quadratics, metric_norms
+from curvyprobes.geometry.algebra import local_quadratics
 from curvyprobes.geometry.decoder import decoder_geometry, geometry_forward_mode, geometry_from_arrays, scored_geometry
 from curvyprobes.models.fit import fit_decoder
+from curvyprobes.probes.alpha_star import load_table, oof_fold_alphas
 from curvyprobes.probes.panels import knn_panel, local_r2_panel
 from curvyprobes.probes.probe_facing import split_columns
 from curvyprobes.probes.ridge import oof_predictions_finite
@@ -144,10 +146,27 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="override the probe ridge alpha (sealed: 100); sensitivity to shrinkage",
     )
+    p.add_argument("--alpha-table", type=str, default=None, help="committed alpha-select record: per-label alpha*")
     p.add_argument(
         "--hessian-xfit",
         action="store_true",
         help="split each patch into halves; fit Hess_M y on one half, score local R^2 on the other",
+    )
+    p.add_argument(
+        "--xfit-product",
+        action="store_true",
+        help="cross-fit product <Hess_A y, Hess_B y>_g on the --hessian-xfit halves: ||Hess_M y||^2 without its noise floor",
+    )
+    p.add_argument(
+        "--phi-hessian",
+        action="store_true",
+        help="Hessian of a smooth held-out-validated predictor phi(x) of each label, by the same local quadratic",
+    )
+    p.add_argument(
+        "--floor-correction",
+        action="store_true",
+        help="analytic noise-floor correction of ||Hess_M y||^2 (homoscedastic and HC2), the probe gain Gamma, the "
+        "scale-free comparisons and the SSE decomposition, with the paper's partials",
     )
     p.add_argument(
         "--label-table",
@@ -161,6 +180,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def run(cfg: SplitRunConfig) -> None:
+    if cfg.alpha_table and cfg.alpha is not None:
+        raise SystemExit("--alpha and --alpha-table are exclusive")
     if cfg.deterministic:
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         torch.use_deterministic_algorithms(True)
@@ -207,6 +228,7 @@ def run(cfg: SplitRunConfig) -> None:
         else load_smoke(cfg)
     )
     X, labels, in_dim = data["X"], data["labels"], data["X"].shape[1]
+    table = load_table(cfg.alpha_table, list(labels), X, cfg.embedding_column) if cfg.alpha_table else None
     n = X.shape[0]
     k = cfg.anchors.k if cfg.mode == "physics" else SMOKE["k"]
     n_anchors = cfg.anchors.n_anchors if cfg.mode == "physics" else SMOKE["n_anchors"]
@@ -232,7 +254,7 @@ def run(cfg: SplitRunConfig) -> None:
             "label_table_sha256": label_table_sha,
             "fit_seed": cfg.fit_seed,
             "hidden": cfg.hidden,
-            "alpha": cfg.probe.alpha,
+            "alpha": None if table else cfg.probe.alpha,
             "hessian_xfit": cfg.hessian_xfit,
             "parquet_path": cfg.parquet_path,
             "embedding_column": cfg.embedding_column,
@@ -247,6 +269,8 @@ def run(cfg: SplitRunConfig) -> None:
             "gpu_name": gpu_name,
             "cuda_version": torch.version.cuda,
             **domain_env(cfg),
+            **({"alpha_table": cfg.alpha_table, "alpha_table_sha256": table["_sha256"]} if table else {}),
+            **hd.env_keys(cfg, k),
         },
         record_path,
     )
@@ -262,12 +286,18 @@ def run(cfg: SplitRunConfig) -> None:
     per_label: Dict[str, Dict[str, Any]] = {}
     for name, y in labels.items():
         y = np.asarray(y, dtype=np.float64)
-        y_hat = oof_predictions_finite(X, y, cfg.probe.alpha, cfg.probe.n_folds, cfg.probe.fold_seed)
+        alpha = table[name]["alpha"] if table else cfg.probe.alpha
+        if table:  # nested: each outer fold at its own alpha; w at the median (probes/alpha_star.py)
+            y_hat = oof_fold_alphas(X, y, table[name]["fold_alphas"], cfg.probe.n_folds, cfg.probe.fold_seed)
+        else:
+            y_hat = oof_predictions_finite(X, y, cfg.probe.alpha, cfg.probe.n_folds, cfg.probe.fold_seed)
         loc = local_r2_panel(y, y_hat, panel["indices"], cfg.probe.min_finite)
         fin = np.isfinite(y)
-        ridge = Ridge(alpha=cfg.probe.alpha).fit(X[fin], y[fin])
+        ridge = Ridge(alpha=alpha).fit(X[fin], y[fin])
         per_label[name] = {
             "y": y,
+            "y_hat": y_hat,
+            "alpha": alpha,
             "r2": loc["r2"],
             "Z_sealed": np.column_stack([log_r, loc["local_label_variance"], loc["local_evaluation_count"]]),
             "Z_multi": np.column_stack([log_r_multi, loc["local_label_variance"], loc["local_evaluation_count"]]),
@@ -281,6 +311,10 @@ def run(cfg: SplitRunConfig) -> None:
             f"[probe] {name}: global OOF R2 {per_label[name]['global_oof_r2']:.3f}, masked anchors {loc['n_masked_anchors']}",
             flush=True,
         )
+
+    phi = hd.train_phi(per_label, X) if cfg.phi_hessian else None
+    denoise = cfg.xfit_product or cfg.phi_hessian or cfg.floor_correction
+    blocks = hd.anchor_blocks(panel["indices"]) if denoise else None
 
     for d in d_values:
         print("\n" + "=" * 78 + f"\nd={d}\n" + "=" * 78, flush=True)
@@ -413,6 +447,7 @@ def run(cfg: SplitRunConfig) -> None:
                     "label": name,
                     "timestamp": utc_now(),
                     "global_oof_r2": L["global_oof_r2"],
+                    **({"alpha": L["alpha"]} if table else {}),
                     "n_masked_anchors": L["n_masked"],
                     "local_r2_p05_p50_p95": [float(v) for v in np.nanpercentile(r2, [5, 50, 95])],
                     "checks": sc["checks"],
@@ -432,69 +467,15 @@ def run(cfg: SplitRunConfig) -> None:
                 },
                 record_path,
             )
-        if cfg.hessian_xfit:
-            rng = np.random.default_rng(20260913)
-            idx = panel["indices"]
-            perm = np.array([rng.permutation(idx.shape[1]) for _ in range(idx.shape[0])])
-            half = idx.shape[1] // 2
-            neigh_A = np.take_along_axis(idx, perm[:, :half], axis=1)
-            neigh_B = np.take_along_axis(idx, perm[:, half:], axis=1)
-            targets_y = {f"y:{name}": L["y"] for name, L in per_label.items()}
-            lqA = local_quadratics(X, a, neigh_A, geo, targets_y, cfg.probe.min_finite)
-            lqB = local_quadratics(X, a, neigh_B, geo, targets_y, cfg.probe.min_finite)
-
-            def r2_half(y: np.ndarray, y_hat: np.ndarray, neigh: np.ndarray) -> np.ndarray:
-                out = np.full(neigh.shape[0], np.nan)
-                for i in range(neigh.shape[0]):
-                    yy = y[neigh[i]]
-                    hh = y_hat[neigh[i]]
-                    m = np.isfinite(yy) & np.isfinite(hh)
-                    if m.sum() >= cfg.probe.min_finite:
-                        out[i] = 1.0 - float(
-                            ((yy[m] - hh[m]) ** 2).sum() / max(((yy[m] - yy[m].mean()) ** 2).sum(), 1e-300)
-                        )
-                return out
-
-            for name, L in per_label.items():
-                y_hat = oof_predictions_finite(X, L["y"], cfg.probe.alpha, cfg.probe.n_folds, cfg.probe.fold_seed)
-                r2A, r2B = r2_half(L["y"], y_hat, neigh_A), r2_half(L["y"], y_hat, neigh_B)
-                HA, HB = lqA["hess"][f"y:{name}"], lqB["hess"][f"y:{name}"]
-                scA = split_columns(geo, L["w"], L["b0"], HA, lq["hess"][f"p:{name}"], d)["cols"]
-                scB = split_columns(geo, L["w"], L["b0"], HB, lq["hess"][f"p:{name}"], d)["cols"]
-                rel = g_inner(HA, HB, geo["ginv"]) / np.maximum(
-                    metric_norms(HA, geo["ginv"])["fro"] * metric_norms(HB, geo["ginv"])["fro"], 1e-300
-                )
-                xrows = {}
-                for c in ("hess_mismatch_dec", "align_cos_tan", "hess_label"):
-                    pAB = partial_row(scA[c], r2B, L["Z_multi"], n_perm)
-                    pBA = partial_row(scB[c], r2A, L["Z_multi"], n_perm)
-                    same = partial_row(scA[c], r2A, L["Z_multi"], n_perm)
-                    xrows[c] = {"fitA_scoreB": pAB, "fitB_scoreA": pBA, "fitA_scoreA": same}
-                    print(
-                        f"[xfit d={d}] {name:16s} {c:18s} A->B {pAB['partial']:+.3f} (p={pAB['p']:.3f})  B->A {pBA['partial']:+.3f} (p={pBA['p']:.3f})  A->A {same['partial']:+.3f}",
-                        flush=True,
-                    )
-                print(
-                    f"[xfit d={d}] {name:16s} split-half Hessian cosine p25/p50/p75 {np.nanpercentile(rel, 25):+.2f}/{np.nanpercentile(rel, 50):+.2f}/{np.nanpercentile(rel, 75):+.2f}; "
-                    f"rho(||Hess_A||,||Hess_B||) {spearman_finite(scA['hess_label'], scB['hess_label']):+.2f}; rho(r2_A, r2_B) {spearman_finite(r2A, r2B):+.2f}",
-                    flush=True,
-                )
-                append(
-                    {
-                        "experiment": EXPERIMENT,
-                        "row": "xfit",
-                        "mode": cfg.mode,
-                        "d": d,
-                        "label": name,
-                        "timestamp": utc_now(),
-                        "half": int(half),
-                        "hessian_split_half_cos_p25_p50_p75": [float(v) for v in np.nanpercentile(rel, [25, 50, 75])],
-                        "rho_hess_norm_A_B": spearman_finite(scA["hess_label"], scB["hess_label"]),
-                        "rho_r2_A_B": spearman_finite(r2A, r2B),
-                        "columns": xrows,
-                    },
-                    record_path,
-                )
+        lqA = lqB = None
+        if cfg.hessian_xfit or cfg.xfit_product:
+            neigh_A, neigh_B, half = hd.random_halves(panel["indices"])
+            lqA, lqB = hd.half_quadratics(cfg, X, a, neigh_A, neigh_B, geo, per_label)
+            if cfg.hessian_xfit:
+                hd.xfit_block(cfg, X, a, neigh_A, neigh_B, half, geo, per_label, lq, lqA, lqB, d, n_perm, record_path)
+        if denoise:
+            assert blocks is not None
+            hd.denoise_block(cfg, X, a, panel, geo, per_label, lq, lqA, lqB, phi, d, n_perm, blocks, record_path)
     print("\nDONE")
 
 
@@ -533,7 +514,11 @@ def config_from_args(args: argparse.Namespace) -> SplitRunConfig:
         parquet_path=args.parquet_path,
         embedding_column=args.embedding_column,
         alpha=args.alpha,
+        alpha_table=args.alpha_table,
         hessian_xfit=args.hessian_xfit,
+        xfit_product=args.xfit_product,
+        phi_hessian=args.phi_hessian,
+        floor_correction=args.floor_correction,
         label_table=args.label_table,
         expected_rows=args.expected_rows,
         label_map=args.label_map,

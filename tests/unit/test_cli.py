@@ -21,6 +21,7 @@ SPEC = {  # spec 5.5: command -> (old entry point, thread policy)
     "normal-scaling-thin": ("09_physics_normal_scaling_thin_run.py", "NONE"),
     "review-robustness": ("11_review_robustness_run.py", "RUNNER"),
     "review-robustness-report": ("11_review_robustness_report.py", "NONE"),
+    "hess-denoise-report": ("hess-denoise-report", "NONE"),
     "tensor-fidelity": ("10_tensor_fidelity_run.py", "RUNNER"),
     "tensor-fidelity-report": ("10_tensor_fidelity_report.py", "NONE"),
     "ii-rank": ("12_ii_rank_run.py", "II_RANK"),
@@ -31,6 +32,15 @@ SPEC = {  # spec 5.5: command -> (old entry point, thread policy)
     "floor": ("floor", "II_RANK"),  # the linear-readout error split: a new command
     "bending": ("bending", "II_RANK"),  # the bending intervention: a new command
     "witness": ("witness", "RUNNER"),  # the affine witness: a new command (torch in its prepare stage)
+    "alpha-select": ("alpha-select", "RUNNER"),  # the alpha* selection of probes/alpha_star.py
+    "planted-k": ("planted-k", "RUNNER"),  # the planted-label test, stage K (torch for the decoder geometry)
+    "real-r1": ("real-r1", "RUNNER"),  # real labels by band of decoder bending, stage R1 (stage K's loaders import torch)
+    "local-probes": ("local-probes", "RUNNER"),  # local probes on the real labels (stage K's loaders import torch)
+    "decoder-fit": ("decoder-fit", "RUNNER"),  # the seed-0 decoder, its anchor geometry and spectra (torch)
+    "review-checks": ("review-checks", "NONE"),  # held-out keep against remove, split-half Gamma (never imports torch)
+    "curv-additive": ("curv-additive", "NONE"),  # the held-out additive curvature test (never imports torch)
+    "curv-additive-analyse": ("curv-additive-analyse", "NONE"),  # its gains and intervals from the stored arrays
+    "review-checks-summary": ("review-checks-summary", "NONE"),  # the review checks' statistics from the sums
     "adjudicate": ("09_instrument_adjudication_run.py", "RUNNER"),
     "fixture-decodability": ("09_fixture_probe_decodability_run.py", "RUNNER"),
     "fixture-probe-facing": ("09_fixture_probe_facing_run.py", "RUNNER"),

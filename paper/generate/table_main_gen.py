@@ -13,16 +13,18 @@ def cell(r, c, ctrl="multiscale"):
     v = r["columns"][c][ctrl]
     star = "^{*}" if v["p"] > 0.05 else ""
     return f"${v['partial']:+.2f}{star}$"
-def main_rows(records, ctrl="multiscale", cols=cols):
+def main_rows(records, ctrl="multiscale", cols=cols, star=None):
     """LaTeX table rows, one per label: label, then each column at d=16 and d=20."""
     res = _results(records)
+    res_star = _results(star) if star is not None else None
     lines = []
     for lab in labels:
         out = [lab.replace("_", "\\_")]
         for c in cols:
             for d in (16, 20):
-                r = res.get((lab, d))
-                out.append(cell(r, c, ctrl) if r else "--")
+                for src in ([res] if res_star is None else [res, res_star]):
+                    r = src.get((lab, d))
+                    out.append(cell(r, c, ctrl) if r else "--")
         lines.append(" & ".join(out) + " \\\\")
     return lines
 def check_lines(records):

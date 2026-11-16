@@ -1,14 +1,19 @@
 exit=1
 reproduction guard FAILED at alpha = 100 (no new numbers written):
+  mag_r hess_mismatch_dec: partial -0.190989 vs published -0.254197
   mag_r hess_mismatch_emp: partial +0.182381 vs published +0.183356
   mag_r align_cos_tan: partial -0.139545 vs published +0.162834
+  photo_z hess_mismatch_dec: partial +0.010093 vs published -0.012199
   photo_z hess_mismatch_emp: partial +0.017573 vs published -0.090775
   photo_z hess_mismatch_emp: p 0.476190 vs published 0.095238
   photo_z align_cos_tan: partial +0.091718 vs published +0.193707
+  smooth_fraction hess_mismatch_dec: partial -0.016073 vs published +0.150045
+  smooth_fraction hess_mismatch_dec: p 0.857143 vs published 0.047619
   smooth_fraction hess_mismatch_emp: partial +0.032337 vs published +0.138934
   smooth_fraction hess_mismatch_emp: p 0.476190 vs published 0.047619
   smooth_fraction align_cos_tan: partial +0.101997 vs published -0.042508
   smooth_fraction align_cos_tan: p 0.047619 vs published 0.333333
+  stellar_mass hess_mismatch_dec: partial -0.707879 vs published -0.621846
   stellar_mass hess_mismatch_emp: partial -0.710178 vs published -0.648877
   stellar_mass align_cos_tan: partial -0.055569 vs published -0.085686
   stellar_mass align_cos_tan: p 0.428571 vs published 0.190476

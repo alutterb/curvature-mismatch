@@ -1,13 +1,14 @@
 """Per-anchor neighbourhood panels (spec 5.4 probes/panels.py): the k-NN panel and the local out-of-fold R^2 panel of
 pu_manifold/physics_curvature_probe.py. The runner-file probe panels join at step 8."""
 
-from collections.abc import Iterable
-from typing import Any, Dict
+from collections.abc import Iterable, Sequence
+from typing import Any, Dict, Optional
 
 import numpy as np
 
 from curvyprobes.config import prereg_stats
 from curvyprobes.config.schema import MULTISCALE_KS, ProbeConfig
+from curvyprobes.probes.alpha_star import oof_fold_alphas
 from curvyprobes.probes.ridge import oof_predictions_grid, oof_ridge_predictions
 
 
@@ -86,11 +87,20 @@ def probe_outcome(X: np.ndarray, y: np.ndarray, panel: Dict[str, np.ndarray], pr
 
 
 def probe_panel(
-    X: np.ndarray, y: np.ndarray, a: np.ndarray, panel: Dict[str, np.ndarray], alpha_grid: Iterable[float]
+    X: np.ndarray,
+    y: np.ndarray,
+    a: np.ndarray,
+    panel: Dict[str, np.ndarray],
+    alpha_grid: Iterable[float],
+    fold_alphas: Optional[Sequence[float]] = None,
 ) -> Dict[str, Any]:
-    """The split runner's per-label probe block (OOF predictions, local R^2, multi-scale controls), at an alpha grid."""
+    """The split runner's per-label probe block (OOF predictions, local R^2, multi-scale controls), at an alpha grid,
+    or with fold_alphas at those fixed per-fold alphas (alpha*, probes/alpha_star.py; alpha_grid unused)."""
     y = np.asarray(y, dtype=np.float64)
-    y_hat, fold_alphas = oof_predictions_grid(X, y, alpha_grid)
+    if fold_alphas is None:
+        y_hat, fold_alphas = oof_predictions_grid(X, y, alpha_grid)
+    else:
+        y_hat, fold_alphas = oof_fold_alphas(X, y, fold_alphas), [float(f) for f in fold_alphas]
     loc = local_r2_panel(y, y_hat, panel["indices"], prereg_stats.MIN_FINITE_NEIGHBOURS)
     k = panel["indices"].shape[1]
     log_r_multi = np.column_stack([np.log(panel["distances"][:, kk - 1]) for kk in MULTISCALE_KS if kk <= k])

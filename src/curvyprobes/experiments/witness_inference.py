@@ -21,6 +21,7 @@ class Affine:
     lev: np.ndarray  # (n,) leverage of [1, X]
     rank: int
     Phi: np.ndarray  # (n, 1+D) the design, for the orthogonality check
+    colnorm: np.ndarray  # (1+D,) column norms of Phi
 
     def resid(self, v: np.ndarray) -> np.ndarray:
         return np.asarray(v - self.Qphi @ (self.Qphi.T @ v))
@@ -33,7 +34,7 @@ def affine_space(X: np.ndarray) -> Affine:
     dg = np.abs(np.diag(Rf))
     rank = int((dg > max(Phi.shape) * np.finfo(float).eps * dg[0]).sum())
     Q = Qf[:, :rank]
-    return Affine(Q, (Q**2).sum(1), rank, Phi)
+    return Affine(Q, (Q**2).sum(1), rank, Phi, np.linalg.norm(Phi, axis=0))
 
 
 def _bound(
@@ -78,7 +79,7 @@ def witness_test(
     se = float(np.sqrt(np.sum(q**2 * (e / (1.0 - lev)) ** 2)) / qq)
     sd_q2 = float(np.std(q**2, ddof=1))
     ci, v_lo, L_lo = _bound(alpha, se, v_hat, sd_q2, n, level_coef, level_var)
-    colnorm = np.linalg.norm(aff.Phi, axis=0)
+    colnorm = aff.colnorm
     orth = float(np.max(np.abs(aff.Phi.T @ q) / np.where(colnorm > 0, colnorm, 1.0)) / np.sqrt(qq))
     diff = 0.0
     if check_lstsq:
