@@ -1,14 +1,13 @@
 """Probe-facing curvature on the sphere fixture, decomposed into in-sphere and radial parts, with alignment.
 
-PURPOSE. ``09_fixture_probe_facing_run.py`` computed ``pf_curv = |<w_N, II>|_g`` from the full
-second fundamental form of the in-sphere generator. On the unit sphere ``<x0, II_ij> = -g_ij``, so
-``<w_N, II> = <w_N, II_tan> - (w.x0) g``; the second term is the prediction level times the metric.
-This runner rebuilds the same samples, labels, probe and geometry bit-for-bit (by importing that
-runner unchanged) and adds: ``pf_tan = |<w_N, II_tan>|_g``, ``pf_rad = sqrt(d) |w.x0|``, and the
-alignment ``align_cos = cos_g(Hess_M y, <w_N, II>)`` (and its in-sphere variant), plus the signed
-cross term ``<Hess_M y, <w_N, II>>_g`` that the residual expansion's ``|Delta|^2`` contains.
+On the unit sphere ``<x0, II_ij> = -g_ij``, so ``<w_N, II> = <w_N, II_tan> - (w.x0) g``; the
+second term is the prediction level times the metric. This runner rebuilds the samples, labels,
+probe and geometry of ``09_fixture_probe_facing_run.py`` bit-for-bit (by importing it unchanged)
+and adds ``pf_tan = |<w_N, II_tan>|_g``, ``pf_rad = sqrt(d) |w.x0|``, the alignment
+``align_cos = cos_g(Hess_M y, <w_N, II>)`` and its in-sphere variant, and the signed cross term
+``<Hess_M y, <w_N, II>>_g`` that the residual expansion's ``|Delta|^2`` contains.
 
-NOT PRE-REGISTERED, GATES NOTHING.
+Not pre-registered; gates nothing.
 
 Usage:
     python curvature-experiment/runners/09_fixture_probe_facing_split_run.py --mode smoke --threads 8

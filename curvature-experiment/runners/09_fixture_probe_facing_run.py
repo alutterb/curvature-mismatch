@@ -1,14 +1,9 @@
 """Probe-facing curvature on the sphere fixture: the local-residual theorem, term by term.
 
-PURPOSE. Earlier fixture runs measured the local-R^2 statistic (controlled
-partial of ``||H_tan||`` against the local R^2 of a global ridge probe) on the adjudication fixture
-with exact curvature, and found a curve in the density-curvature coupling: −0.29 at coupling +0.80,
-a plateau near +0.22 for coupling below +0.15. Why an intrinsic-linear label reads POSITIVE at
-zero coupling was left unresolved. This runner computes, per anchor and from exact geometry, the
-quantities the second-order expansion of the residual contains, and asks which of them
-carries the association.
+Computes, per anchor of the adjudication fixture and from exact geometry, each term of the
+second-order expansion of a global probe's local residual, and correlates each with local R^2.
 
-THE EXPANSION. Global affine probe ``yhat = w.x + b0`` on a d-manifold M in R^D. At an anchor x0
+Expansion. Global affine probe ``yhat = w.x + b0`` on a d-manifold M in R^D. At an anchor x0
 with orthonormal tangent frame, second fundamental form II and normal part w_N of w:
 
     Hess_M(yhat) = <w_N, II>                  (restriction of a linear map to a submanifold)
@@ -18,24 +13,24 @@ with ``c`` the residual at the anchor, ``delta = grad_M y - grad_M yhat`` the gr
 ``Delta = Hess_M y - <w_N, II>`` the Hessian mismatch, ``s^2`` the isotropic second moment of the
 patch, and all norms in the induced metric. Local R^2 = 1 - E[r^2] / Var_patch(y).
 
-EXACT GEOMETRY. The fixture generator is ``G(z) = Q v(z)/|v(z)|`` with ``v`` supported on d+2
+Exact geometry. The fixture generator is ``G(z) = Q v(z)/|v(z)|`` with ``v`` supported on d+2
 coordinates, so all geometry is computed in the unrotated R^(d+2) by central finite differences
 (J, second derivatives), and ``w`` is rotated into that frame by ``Q^T``. Christoffel symbols come
 from the tangential part of the second derivative, ``Gamma^k_ij = (g^{-1} J^T d_i d_j f)^k``, and
 ``Hess_M y = d^2 y - Gamma . dy`` for a label given in the chart coordinates z.
 This finite-difference field matches the autodiff field at rank 1.000000.
 
-PER-ANCHOR COLUMNS (all exact): ``exact_H_tan`` (reference, the sealed verdict field),
+Per-anchor columns (all exact): ``exact_H_tan`` (reference, the verdict field),
 ``pf_curv`` = |<w_N, II>|_g, ``pf_trace_tan`` = <w_N, H_tan>, ``pf_trace_rad`` = -d <w, x0>,
 ``hess_mismatch`` = |Delta|_g, ``grad_mismatch`` = |delta|_g, ``bias_sq`` = c^2, ``pred_resid``
 = the expansion's E[r^2] with s^2 = r_k^2/(d+2), ``pred_local_r2`` = 1 - pred_resid / pred_var.
 Each is (i) Spearman-correlated with the measured local R^2 and with ``exact_H_tan``, and (ii)
-run through the sealed three-control partial against the measured local R^2.
+run through the three-control partial against the measured local R^2.
 
 Samples are rebuilt bit-for-bit as ``09_fixture_probe_decodability_run.py`` builds them (same
 pool, seeds, weighting, anchors, labels, probe), by importing that runner unchanged.
 
-NOT PRE-REGISTERED, GATES NOTHING.
+Not pre-registered; gates nothing.
 
 Usage:
     python curvature-experiment/runners/09_fixture_probe_facing_run.py --mode smoke --threads 8

@@ -11,48 +11,38 @@ from curvyprobes.geometry.point_cloud import median_relative_error, spearman_gat
 
 
 def curvature_fidelity_report(H_est: Any, H_true: Any, min_true_norm: float = 1e-12) -> Dict[str, Any]:
-    """Compare an estimated mean curvature FIELD against a known analytic one on three
-    separate axes (direction, magnitude, and calibration) and deliberately never collapse
-    them into a single score.
+    """Compare an estimated mean curvature field against a known analytic one on three
+    separate axes (direction, magnitude, calibration), never collapsed into one score.
 
     ``H_est``, ``H_true``: ``(n, D)`` mean curvature vectors (numpy arrays or torch tensors),
     in the same ambient frame.
 
-    **Why this function exists** (``02.5-NOTE-randomized-trace.md`` Addendum C and
-    ``02.5-NOTE-high-d-curvature-approaches.md`` Section 2d). The decoder arm's curvature
-    ``H_F`` is the exact curvature of the LEARNED manifold ``M_F = F(R^d)``, not of the data
-    manifold. A decoder trained to reconstruct will happily regularize the bumps flatter than
-    they are, producing a field that is smooth, well ordered, highly rank-correlated with the
-    truth, and systematically wrong in amplitude. Both stage-1 gating statistics
-    (``spearman_rho`` and ``quantile_bin_concordance``) are rank-based and score such a
-    decoder a perfect ``1.0``. The worked example, recorded because it is the sharpest form of
-    the point: a decoder learning ``y = 0.7 a x^2`` where the truth is ``y = a x^2`` has tiny
-    reconstruction error wherever the sampled ``x`` sit near zero, while its second derivative
-    is ``1.4a`` instead of ``2a``, i.e. 30% curvature attenuation with no reconstruction signal at
-    all. **Reconstruction quality can never validate a curvature estimate.**
+    A decoder's curvature ``H_F`` is the exact curvature of the learned manifold
+    ``M_F = F(R^d)``, not of the data manifold. A decoder can flatten the bumps and still
+    order points correctly, so the rank statistics ``spearman_rho`` and
+    ``quantile_bin_concordance`` score it ``1.0``. For example, a decoder learning
+    ``y = 0.7 a x^2`` where the truth is ``y = a x^2`` reconstructs well where the sampled
+    ``x`` sit near zero, while its second derivative is ``1.4a`` instead of ``2a``, a 30%
+    curvature attenuation with no reconstruction signal. So reconstruction quality cannot
+    validate a curvature estimate.
 
-    **Why three numbers and not one.** ``H`` is vector-valued, so amplitude attenuation and
-    orientation error are DISTINCT failure modes with different remedies; a single scalar
-    would let either hide behind the other.
+    ``H`` is a vector, so amplitude attenuation and orientation error are separate failure
+    modes, and each gets its own number:
 
       1. ``direction``, the per-point cosine similarity between ``H_est`` and ``H_true``.
-      2. ``magnitude``, the per-point ratio ``||H_est|| / ||H_true||``, reported as BOTH the
-         median AND the coefficient of variation. Both are required and neither suffices:
-         Section 1a measured the point-cloud estimator at ``d = 2`` giving median 0.905 at
-         CV 0.250 ("a mild underestimate with modest scatter -- a correctable signature") and
-         at ``d = 20`` giving CV 2.250 with a median that is not even monotone in ``d`` ("the
-         scatter is 2.25x the mean ... there is no scale factor to calibrate out"). The pair
-         separates *attenuated but calibratable* from *destroyed*; either number alone does
-         not.
-      3. ``calibration slope``, a least-squares regression of ``||H_est||`` on ``||H_true||``,
-         checking ``a ~= 1`` and ``b ~= 0``. A rank statistic cannot see ``a = 0.5``; this can.
+      2. ``magnitude``, the per-point ratio ``||H_est|| / ||H_true||``, as both the median and
+         the coefficient of variation. The pair separates an attenuated but calibratable
+         field from a destroyed one. The point-cloud estimator gave median 0.905 at CV 0.250
+         at ``d = 2`` (a mild, correctable underestimate) and CV 2.250 at ``d = 20`` with a
+         median not monotone in ``d`` (no scale factor to calibrate out).
+      3. ``calibration slope``, a least-squares regression of ``||H_est||`` on
+         ``||H_true||``, checking ``a ~= 1`` and ``b ~= 0``. A rank statistic cannot see
+         ``a = 0.5``.
 
-    Points where ``||H_true|| <= min_true_norm`` carry no direction and no meaningful ratio
-    (a flat point has no curvature to get right), so they are excluded from all three
-    statistics and counted in ``"n_excluded"`` rather than silently contributing a division by
-    something near zero. The CV uses the sample standard deviation (``ddof=1``).
-
-    Gates nothing on its own: it produces the numbers that a pre-registered stage-2 rule reads.
+    Points with ``||H_true|| <= min_true_norm`` have no direction and no meaningful ratio,
+    so they are excluded from all three statistics and counted in ``"n_excluded"``. The CV
+    uses the sample standard deviation (``ddof=1``). The function gates nothing; a
+    pre-registered rule reads its numbers.
     """
     est = np.asarray(
         H_est.detach().cpu().numpy() if isinstance(H_est, torch.Tensor) else H_est,
@@ -130,15 +120,11 @@ def fidelity_axes(H_est: np.ndarray, H_true: np.ndarray) -> Dict[str, Any]:
     magnitude and calibration; ``spearman_gate_statistic`` supplies rank;
     ``median_relative_error`` is context. Nothing here combines them.
 
-    **The flat control has no fidelity axes, and this is mathematics rather than a special
-    case.** Its analytic ``H`` is the exactly-zero vector at every point, so cosine similarity
-    against it is undefined, the magnitude ratio divides by zero, and a calibration regression
-    on a constant-zero predictor has no slope. ``curvature_fidelity_report`` refuses such an
-    input outright ("A fidelity report over fewer than two points is not a measurement"), and
-    that refusal is correct. What the flat fixture measures instead is the pipeline's NOISE
-    FLOOR: every value it reports is artifact, recorded under ``noise_floor``. Returning a
-    not-applicable marker here keeps that distinction visible rather than manufacturing four
-    numbers that would each be a division by zero wearing a float."""
+    The flat control has no fidelity axes. Its analytic ``H`` is zero at every point, so the
+    cosine is undefined, the magnitude ratio divides by zero and a regression on a constant
+    zero predictor has no slope; ``curvature_fidelity_report`` refuses such input. The flat
+    fixture measures the pipeline's noise floor instead, recorded under ``noise_floor``, and
+    this function returns a not-applicable marker for it."""
     h_true_norm_all = np.linalg.norm(H_true, axis=-1)
     if not np.any(h_true_norm_all > MIN_TRUE_NORM):
         return {

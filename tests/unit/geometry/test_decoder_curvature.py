@@ -1,16 +1,10 @@
 """
-Fast synthetic-fixture tests for the ``pu_manifold.decoder_curvature`` module.
+Fast synthetic-fixture tests for the ``pu_manifold.decoder_curvature`` module; no HuggingFace
+access, no gitignored cache.
 
-No HuggingFace access, no gitignored cache. Not collected by the core `effdim` test suite
-(``pyproject.toml``'s ``testpaths = ["tests"]`` excludes this directory); run explicitly:
-
-    python -m pytest curvature-experiment/tests/test_decoder_curvature.py -q
-
-Every test here pins a function against an input whose answer is known independently (a
-sphere, a flat linear map, a ReLU decoder that must raise, the sealed
-``curvature_probe.swiss_roll_analytic_H_scaled`` module) or against an equivalent
-reimplementation, never merely "plausible", same discipline as
-``test_curvature_probe.py``.
+Every test pins a function against an input whose answer is known independently (a sphere, a
+flat linear map, a ReLU decoder that must raise, ``curvature_probe.swiss_roll_analytic_H_scaled``)
+or against an equivalent reimplementation.
 """
 from _helpers.paths import CE  # noqa: E402  (P3 step 14)
 
@@ -202,36 +196,23 @@ def test_swiss_roll_analytic_H_vector_norm_pins_sealed_module():
 
 
 def test_plain_decoder_curvature_batch_split_is_bit_identical():
-    """The property VMAP_CHUNK's fixed autodiff width is *supposed* to guarantee, per its
-    own docstring: a row's result should not depend on which other rows share its chunk,
-    so an arbitrary caller-side split should reproduce the whole-batch result exactly.
-    Split at 50/70 deliberately (not a multiple of VMAP_CHUNK=32) so the split lands
-    mid-chunk, the interesting case.
+    """A caller-side split at 50/70 (mid-chunk, not a multiple of VMAP_CHUNK=32) should
+    reproduce the whole-batch result.
 
-    **Measured correction to that docstring's claim, on a REAL trained decoder (not the
-    tiny toy fixtures the claim was originally measured against).** Determinism (calling
-    ``plain_decoder_curvature`` twice on the IDENTICAL ``z``) is exact ``torch.equal``
-    bit-identity, asserted below; this module has no source of randomness. But the
-    cross-split comparison (a DIFFERENT chunk composition sharing row 54, say,
-    with rows 32-63 in one call and rows 50-69 padded with row 69 in the other) is NOT
-    exact bit-identity for this hidden=(64,64,64) architecture: measured max abs diff
-    ~7e-14 (repeatable across the identical fixture/seed/split used here), verified to
-    originate not from the Jacobian or Hessian themselves (those agree to ~2e-17, i.e. ~1
-    ULP, across both chunk compositions, exactly what the docstring's claim is
-    about) but from the pullback metric ``g``'s own conditioning: at ``cond(g) ~ 470`` for
-    the affected rows, ``torch.linalg.solve``'s two chained calls amplify that ~1-ULP
-    Jacobian noise by roughly ``cond(g)^2``, landing at the observed ~1e-13-1e-11 scale.
-    Confirmed independently to be a property of the SEALED ``chart_curvature.chart_mean_curvature``
-    itself (via a duck-typed decoder of the same hidden width), not a decoder_curvature.py
-    regression; the "regardless of which other rows share its chunk" half of
-    VMAP_CHUNK's docstring claim was measured true only at chart_curvature.py's own
-    tiny-toy-decoder scale and does not transfer to production-sized hidden widths.
+    Calling ``plain_decoder_curvature`` twice on the same ``z`` is exactly ``torch.equal``
+    (asserted below). Across different chunk compositions (row 54 with rows 32-63 in one call,
+    with rows 50-69 padded with row 69 in the other) results are not bit-identical on this
+    trained hidden=(64,64,64) decoder: max abs diff ~7e-14, repeatable for this fixture, seed
+    and split. The Jacobian and Hessian agree to ~2e-17 (~1 ULP); the pullback metric ``g`` at
+    ``cond(g) ~ 470`` amplifies that through ``torch.linalg.solve``'s two chained calls by
+    roughly ``cond(g)^2``, to ~1e-13-1e-11. The same happens in
+    ``chart_curvature.chart_mean_curvature`` with a duck-typed decoder of the same width, so it
+    is not a decoder_curvature.py regression. VMAP_CHUNK's docstring claim of independence from
+    chunk neighbours holds only at tiny toy-decoder widths.
 
-    ``atol=1e-9`` here is ~4 orders of magnitude above the measured ~7e-14, a tight,
-    principled margin (not a loosened "just pass" tolerance) that would still fail on a
-    genuine row-reordering or re-widthing bug, which the sealed
-    ``test_chart_curvature_field_reassembles_in_row_order`` precedent shows produces
-    differences at the ~5e-15-and-up scale from width alone, let alone a real bug.
+    ``atol=1e-9`` is ~4 orders of magnitude above ~7e-14 and still fails on a row-reordering or
+    re-widthing bug, which ``test_chart_curvature_field_reassembles_in_row_order`` shows produces
+    differences from ~5e-15 upward from width alone.
     """
     model, fixture = _trained_plain_ae(n=70, epochs=15, seed=1)
     X = torch.tensor(fixture["X"], dtype=torch.float64)

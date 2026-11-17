@@ -23,26 +23,22 @@ def load_physics_embeddings(
     normalize: bool,
     cache_dir: Path,
 ) -> Dict[str, Any]:
-    """Column-projected read of the Physics ViT-B embeddings parquet. ``parquet_path``,
-    ``column`` and ``expected_rows`` each default to ``None`` meaning "read the frozen
-    constant" (``PHYSICS_PARQUET_PATH``, ``PHYSICS_COLUMN``, ``EXPECTED_N_PHYSICS_ROWS``); an
-    explicit value overrides it; the override path is what lets ``--mode manifest`` run
-    before the freeze without weakening any post-freeze call site, which passes nothing and
-    therefore gets the frozen values. Raises ``RuntimeError`` naming the UNSET constant(s) when
-    no override is supplied and the frozen value is still UNSET.
+    """Column-projected read of the Physics ViT-B embeddings parquet.
 
-    Reads with ``pyarrow.parquet.read_table(path, columns=[column])``, converts to a float64
-    ``(n, 768)`` array, raises ``ValueError`` when the table has zero rows or the width is not
-    768, then calls :func:`assert_expected_rows` against the resolved expected row count. When
-    ``normalize`` is true the array is passed through ``subsample.l2_normalize`` and the raw
-    (pre-normalization) row norms are returned alongside it, so the sphere premise the radial
-    curvature decomposition rests on can be checked numerically later; ``EMBEDDING_NORMALIZATION``
-    is recorded in the returned dict as provenance regardless.
+    ``resolved_path``, ``resolved_column`` and ``resolved_expected_rows`` are the caller's
+    values: an explicit override, or else the frozen ``PHYSICS_PARQUET_PATH``,
+    ``PHYSICS_COLUMN`` and ``EXPECTED_N_PHYSICS_ROWS``. The override lets ``--mode manifest``
+    run before the freeze. If any is ``None`` (constant still UNSET and no override), raises
+    ``RuntimeError``.
 
-    Caches the result under ``cache.npz_cache`` keyed on a cfg dict carrying the resolved URL,
-    column name, expected row count and normalisation, so a re-run on the execution host does
-    not re-download and a changed upstream file (a different resolved cfg) misses the cache
-    rather than silently reusing a stale array.
+    Reads with ``pyarrow.parquet.read_table(path, columns=[column])`` into a float64
+    ``(n, 768)`` array; raises ``ValueError`` on zero rows or a width other than 768, then
+    calls :func:`assert_expected_rows`. With ``normalize`` the array is L2-normalized and the
+    raw row norms are returned alongside, so the sphere premise of the radial curvature
+    decomposition can be checked; ``EMBEDDING_NORMALIZATION`` is recorded either way.
+
+    Cached with ``npz_cache`` under a key built from the URL, column, expected row count and
+    normalization, so a re-run does not re-download and a changed source misses the cache.
 
     Returns ``{"X", "row_norm", "n_rows", "n_features", "source_url", "normalization"}``.
     """

@@ -1,15 +1,9 @@
 """
-Fast synthetic-fixture tests for the ``pu_manifold.curvature_probe`` module.
+Fast synthetic-fixture tests for the ``pu_manifold.curvature_probe`` module; no HuggingFace
+access, no torch, only synthetic point clouds generated in-test.
 
-No HuggingFace access, no torch, no fixtures beyond synthetic point clouds generated
-in-test. Not collected by the core `effdim` test suite (``pyproject.toml``'s
-``testpaths = ["tests"]`` excludes this directory); run explicitly:
-
-    python -m pytest curvature-experiment/tests/test_curvature_probe.py -q
-
-Every test here exists to prove a function correct against a synthetic input whose
-answer is known independently (a flat plane, a sphere, the Swiss roll's own closed-form
-mean curvature), not merely plausible, same discipline as ``test_geometry_probes.py``.
+Every test checks a function against an input whose answer is known independently (a flat
+plane, a sphere, the Swiss roll's closed-form mean curvature).
 """
 from _helpers.paths import CE  # noqa: E402  (P3 step 14)
 
@@ -316,19 +310,13 @@ def test_spearman_gate_recovers_ordering():
 
 
 def test_chart_curvature_fidelity_report_separates_amplitude_from_direction():
-    """The specific way Arm B can look successful while being wrong.
+    """A decoder can regularize bumps flatter than they are and give a curvature field that is
+    well rank-correlated with the truth but wrong in amplitude: if the true surface is
+    ``y = a x^2`` and the decoder learns ``y = 0.7 a x^2``, reconstruction error stays tiny for
+    ``x`` near zero while the second derivative is ``1.4a`` instead of ``2a``.
 
-    ``02.5-NOTE-high-d-curvature-approaches.md`` Section 2d: a decoder trained to reconstruct
-    will happily regularize the bumps flatter than they are, producing a curvature field that
-    is smooth, well-ordered, highly rank-correlated with the truth, and systematically wrong
-    in amplitude. The note's worked example: if the true local surface is ``y = a x^2`` and the
-    decoder learns ``y = 0.7 a x^2``, reconstruction error stays tiny wherever the sampled
-    ``x`` sit near zero while the second derivative is ``1.4a`` instead of ``2a``. Reconstruction
-    quality can never validate a curvature estimate.
-
-    ``H`` is vector-valued, so amplitude attenuation and orientation error are DISTINCT failure
-    modes and must never be collapsed into one scalar. This test constructs each in isolation
-    and requires the report to name the right one each time.
+    ``H`` is vector-valued, so amplitude attenuation and orientation error are separate failure
+    modes. This test constructs each in isolation and requires the report to name the right one.
     """
     from pu_manifold import chart_curvature as cc
 

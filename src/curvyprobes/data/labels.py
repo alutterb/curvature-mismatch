@@ -132,24 +132,18 @@ class _hf_cache_env_override:
 
 
 def load_label_table(columns: Any, expected_rows: int, repo: str, revision: str, split: str, n_shards: int) -> Any:
-    """Column-projected, revision-pinned read of ``LABEL_REPO@LABEL_REVISION``'s
-    ``LABEL_SPLIT`` shards, concatenated in ascending shard-index order (the entire basis of
-    the positional row-index join with the embeddings side,
-    :data:`LABEL_SHARD_ORDER_RULE`). ``expected_rows`` defaults to ``None`` meaning
-    ``EXPECTED_N_PHYSICS_ROWS``, overridable for the same pre-freeze reason
-    :func:`load_physics_embeddings` documents. Raises ``RuntimeError`` naming the first UNSET
-    label-source constant (:func:`_require_label_source_constants`) when the repo/revision/
-    split/shard-count are not yet frozen.
+    """Column-projected, revision-pinned read of ``split``'s ``n_shards`` shards of
+    ``repo@revision``, concatenated in ascending shard-index order. That order is what the
+    positional row-index join with the embeddings relies on (:data:`LABEL_SHARD_ORDER_RULE`).
 
-    Before the first shard read, verifies shard 0's schema contains every requested column and
-    raises ``KeyError`` naming the missing column(s), the repository and the revision when it
-    does not, so a future ``v3.0`` fails loudly instead of silently returning an empty label
-    set. After concatenation, raises ``ValueError`` on a zero-row result and calls
-    :func:`assert_expected_rows` against the resolved expected row count.
+    Before the first shard read, checks that shard 0's schema has every requested column and
+    raises ``KeyError`` naming the missing column(s), the repository and the revision, so a
+    later dataset version (``v3.0``) without them fails loudly instead of returning an empty
+    label set. After concatenation, raises ``ValueError`` on zero rows and calls
+    :func:`assert_expected_rows`.
 
-    Honours :func:`resolve_hf_cache_dir` by exporting its resolved value into the environment
-    for the duration of the read only if not already set (:class:`_hf_cache_env_override`),
-    never overriding a value the execution host chose.
+    Reads inside :class:`_hf_cache_env_override`, which exports :func:`resolve_hf_cache_dir`'s
+    value for the duration of the read only if the variable is not already set.
 
     Returns a ``pandas.DataFrame``.
     """

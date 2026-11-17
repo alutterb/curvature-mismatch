@@ -23,19 +23,14 @@ if TYPE_CHECKING:
 def assert_c2_activation(model: Any) -> str:
     """Raise ``ValueError`` naming the activation unless ``model.activation`` is C2-smooth.
 
-    RESEARCH Pitfall 4 and threat T-02.5-06. A piecewise-linear activation's second
-    derivative is a sum of Dirac deltas at the kinks, which is numerically **exactly zero**
-    everywhere autodiff evaluates it. Differentiating such a decoder does not fail: it
-    returns a second fundamental form of exactly ``0.0`` at every point, which reads
-    downstream as a perfectly flat manifold. That is a silent wrong answer, and it is the
-    single most dangerous failure mode in this module.
+    A piecewise-linear activation's second derivative is a sum of Dirac deltas at the kinks,
+    which autodiff evaluates as exactly zero. Differentiating such a decoder does not fail:
+    it returns a second fundamental form of ``0.0`` at every point, which reads downstream
+    as a flat manifold. The check reads the recorded ``activation`` attribute, not the cache
+    stem name, and raises instead of warning, since a warning inside a batch runner goes
+    unseen.
 
-    Pitfall 4's own stated mitigation is to confirm this at load time by checking the
-    recorded attribute rather than trusting the cache stem name; implemented exactly that
-    way here. This function RAISES rather than warning, because a warning emitted inside a
-    batch runner is a silent failure with extra steps.
-
-    Returns the (lower-cased) activation name on success, so a caller can record it.
+    Returns the lower-cased activation name, so a caller can record it.
     """
     if not hasattr(model, "activation"):
         raise ValueError(
@@ -94,28 +89,18 @@ def _pad_to_chunk(rows: torch.Tensor) -> torch.Tensor:
 
 
 def assert_c2_decoder(model: Any) -> str:
-    """Raise ``ValueError`` unless ``model``'s decoder is built entirely from C2-smooth
-    activations, and return a description of what was checked on success.
+    """Raise ``ValueError`` unless ``model``'s decoder is built only from C2-smooth
+    activations; on success return a description of what was checked.
 
-    Two branches:
-
-    1. ``model`` has an ``.activation`` attribute (the ``cae.ChartAutoEncoder`` shape, and
-       any duck-typed fixture that mimics it): delegate to the sealed
-       ``chart_curvature.assert_c2_activation(model)`` and return its result UNCHANGED, so
-       CAE-shaped models keep the sealed behaviour exactly; this module never re-derives
-       that check.
-    2. ``model`` has no ``.activation`` attribute (``cae.PlainAutoEncoder``'s actual shape,
-       verified during planning): inspect the decoder's own modules instead.
-       ``getattr(model, "decoder", model)`` is required to expose ``.modules()``, raising
-       ``ValueError`` naming the model type if it does not, the same "refuse to
-       differentiate an uninspectable decoder twice" posture the sealed guard takes for a
-       missing attribute. Every submodule that is not the container itself and not
-       ``torch.nn.Linear`` contributes its lower-cased class name to a collected set; if
-       any collected name is in the sealed ``ZERO_SECOND_DERIVATIVE_ACTIVATIONS``
-       frozenset, raise ``ValueError`` naming the offending activation. On success, return
-       the sorted, comma-joined collected names, or the literal ``"no-activation-modules"``
-       when the set is empty (a decoder built only from linear layers, or a closed-form
-       map with no ``nn.Module`` activation at all, is C2 by construction).
+    1. ``model`` has an ``.activation`` attribute (``cae.ChartAutoEncoder`` and fixtures that
+       mimic it): return ``assert_c2_activation(model)`` unchanged.
+    2. Otherwise (``cae.PlainAutoEncoder``): ``getattr(model, "decoder", model)`` must expose
+       ``.modules()``, or ``ValueError`` names the model type. Every submodule other than the
+       container itself and ``torch.nn.Linear`` adds its lower-cased class name to a set; a
+       name in ``ZERO_SECOND_DERIVATIVE_ACTIVATIONS`` raises ``ValueError`` naming it. On
+       success, return the sorted names joined with ``", "``, or ``"no-activation-modules"``
+       when the set is empty (a decoder of linear layers only, or a closed-form map with no
+       ``nn.Module`` activation, is C2 by construction).
     """
     if hasattr(model, "activation"):
         return assert_c2_activation(model)
@@ -172,10 +157,10 @@ def plain_decoder_curvature(model: Any, z: torch.Tensor) -> Dict[str, Any]:
     """Exact mean curvature vector of the manifold parameterized by ``model``'s decoder
     alone, at each latent coordinate in ``z``.
 
-    Mirrors ``chart_curvature.chart_mean_curvature``'s body exactly (A-03): the ``d x d``
-    solve, trace-first-then-project form, never an explicit ``(out_dim, out_dim)``
-    projector or a materialized second-fundamental-form tensor; at the PU regime's
-    ``out_dim = 768`` that would be 151 MB of float64 per chunk.
+    Same computation as ``chart_curvature.chart_mean_curvature``: a ``d x d`` solve, trace
+    first and then project, never an explicit ``(out_dim, out_dim)`` projector or a stored
+    second fundamental form tensor (at ``out_dim = 768`` that would be 151 MB of float64 per
+    chunk).
 
         J    = D F(z)                            (out_dim, latent_dim)
         g    = J^T J                             (latent_dim, latent_dim) pullback metric
@@ -183,13 +168,11 @@ def plain_decoder_curvature(model: Any, z: torch.Tensor) -> Dict[str, Any]:
         II   = P_N D^2 F(z)                      second fundamental form
         H    = tr_g(II) = sum_jk g^jk II_jk      (out_dim,)
 
-    Guard order: :func:`assert_c2_decoder` first, then ``_assert_float64`` (imported
-    unchanged from ``chart_curvature``; its message names ``z_chart`` because it is the
-    sealed guard reused verbatim rather than forked; the fix it names, ``model.double()``,
-    is correct here too).
+    Guards, in order: :func:`assert_c2_decoder`, then ``_assert_float64``, which refuses
+    anything but float64 (its message names ``z_chart``; its fix, ``model.double()``,
+    applies here too).
 
-    Returns a dict with the same keys ``chart_mean_curvature`` returns minus ``chart_idx``,
-    which has no meaning for a decoder with no chart index:
+    Returns the keys of ``chart_mean_curvature`` except ``chart_idx``:
 
       ``"H_vec"``                    ``(batch, out_dim)``  mean curvature vectors, ``tr_g(II)``
       ``"H_norm"``                   ``(batch,)``          ``||H||``
@@ -198,8 +181,6 @@ def plain_decoder_curvature(model: Any, z: torch.Tensor) -> Dict[str, Any]:
       ``"hessian_shape"``            tuple                 as produced, for the shape assertion
       ``"activation"``                                     :func:`assert_c2_decoder`'s return
       ``"curvature_convention"``                            this module's ``CURVATURE_CONVENTION``
-
-    Runs in float64 throughout; ``_assert_float64`` refuses anything else.
     """
     activation = assert_c2_decoder(model)
     _assert_float64(model, z)

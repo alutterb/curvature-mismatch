@@ -1,25 +1,56 @@
-# Reliability of the published per-anchor statistics across independent halves (ViT-B, d = 16, alpha = 100)
+# Split-half reliability of the per-anchor statistics (ViT-B, d = 16, alpha = 100)
 
-Spec: an internal design note (2026-10-17; unblinded,
-descriptive; the categories fixed before the run). Code: commit 46cf07f. Pod run: 2026-10-17 10:16 to 10:45 UTC,
-16 threads, CPU.
+This run asks whether each per-anchor statistic of the published computation, `09_physics_probe_facing_split` at
+d = 16, ranks the 512 anchors the same way when computed from two disjoint halves of the galaxies. The curvature
+columns (`pf_*`) agree at ρ 0.997 to 0.999 for all four labels, and the label-Hessian and mismatch columns at 0.904 to
+0.936. The alignment cosine `align_cos_full` is the least stable column, at 0.415 to 0.666.
 
-The published computation (`09_physics_probe_facing_split`, d = 16) was recomputed on all galaxies and matched every
-stored summary of the published record (sha `09e869ff...`; the P4 `r1-main` replication output agrees with it under the
-same check); then it was computed on each half of ksplit's point partition (sha `9b2d4df2...`), with the probe, its
-out-of-fold predictions, the label and probe quadratics, local R² and its controls refitted inside the half, and the
-anchors, the sealed decoder geometry (sha `477886ad...`) and the 2,048-neighbour panel unchanged.
+The run first recomputes it on all galaxies and stops unless every stored summary of the published record (sha
+`09e869ff...`) matches. It then recomputes it on each half of ksplit's point partition (sha `9b2d4df2...`), refitting
+the probe, its out-of-fold predictions, the label and probe quadratics, and local R² with its controls inside each half.
+The anchors, the sealed decoder geometry (sha `477886ad...`) and the 2,048-neighbour panel stay fixed. The run is
+descriptive, with categories fixed in advance.
 
-ρ: Spearman across the 512 anchors between the P0 and P1 values. Categories by the point estimate: ρ ≥ 0.7 high,
-0.4 ≤ ρ < 0.7 moderate, ρ < 0.4 low; they describe the statistic as published, not its label signal. Partial ρ:
-controlling both halves' local label variance and point count. Spearman-Brown 2ρ/(1 + ρ) is a rough guide only (shown
-for ρ > 0). The count's ρ is marked "complementary by construction": the two halves' counts add up to the panel size.
-Intervals: 32-block bootstrap over anchors, 1,000 replicates, 1.25th to 98.75th percentiles. Cross-half: each half's
-column against the other half's local R², raw and partial with the target half's sealed controls, both directions
-averaged; Freedman-Lane p per direction, 2,000 permutations. Aggregate: the published partials within each half.
+## Columns
+
+- ρ is the Spearman correlation across the 512 anchors between the values from half P0 and half P1, with categories
+  by the point estimate: high for ρ ≥ 0.7, moderate for 0.4 ≤ ρ < 0.7, low for ρ < 0.4. They describe the statistic as
+  published, not how much label signal it carries. Partial ρ controls both halves' local label variance and point count.
+  Spearman-Brown 2ρ/(1 + ρ) is a rough guide only, shown for ρ > 0.
+- A neighbourhood's P0 and P1 counts add up to its full count (less the missing labels), so the count column is
+  "complementary by construction", near -1. It is listed because the spec lists the controls.
+- Cross-half: each half's column against the other half's local R², raw and partial on the target half's `sealed`
+  controls, averaged over both directions. The Freedman-Lane p is per direction (2,000 permutations), not of the
+  average.
+- Aggregate: the published partials, under its two control sets `sealed` and `multiscale`, on all galaxies (full)
+  and within each half.
+- Intervals: 32-block bootstrap over anchors, 1,000 replicates, 1.25th to 98.75th percentiles.
+
+## Run
+
+Code: `src/curvyprobes/experiments/split_reliability.py` (research-repository commit 46cf07f):
+
+```bash
+for L in mag_r photo_z smooth_fraction stellar_mass; do
+  python -m curvyprobes reliability --label $L --out <dir> --threads 16
+done
+```
+
+It ran on a remote CPU server at 16 threads, 2026-10-17 10:16 to 10:45 UTC. Inputs, each checked by sha256: the ViT-B
+embeddings, the galaxy label table, the sealed d = 16 geometry, ksplit's frozen split (its partition only) and the
+stored d = 16 summaries in `reference_09_physics_probe_facing_split_d16.json`. Outputs: `reliability.jsonl` (one row
+per label), `reliability_<label>.json` and `reliability_<label>_arrays.npz` (per-anchor columns per half).
+
+Two scripts under `tools/reliability/` add the rest; run each as `python tools/reliability/<script>`.
+`anchor_labels_pod.py` wrote `anchor_labels.npz`, the four labels of the 512 anchor galaxies, through
+`split_reliability`'s sha-checked loader; it ran on the remote server, and its output path is a `/path/to/data/...`
+placeholder. `astro_view.py` writes `astro_view.json` from the per-half arrays and `anchor_labels.npz`. It is post hoc
+and outside this run's spec: for `photo_z` and `mag_r` it asks whether the mismatch from one half flags low local R² in
+the other half beyond the anchor's own redshift and magnitude.
 
 ## mag_r
 reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; masked anchors P0/P1 0/0; anchors without a label quadratic P0/P1 0/0; global OOF R² full/P0/P1 0.516/0.450/0.458
+
 | column | ρ (P0 vs P1) [interval] | category | Spearman-Brown | partial ρ given lv, count [interval] | anchors |
 |---|---|---|---|---|---|
 | hess_label | +0.926 [+0.853, +0.955] | high | +0.962 | +0.875 [+0.752, +0.917] | 512 |
@@ -33,10 +64,12 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; mask
 | local_r2 | +0.969 [+0.933, +0.983] | high | +0.984 | +0.971 [+0.933, +0.984] | 512 |
 | local_label_variance | +0.989 [+0.980, +0.993] | high | +0.994 | – | 512 |
 | count | -1.000 [-1.000, -1.000] | complementary by construction | – | – | 512 |
+
 | cross-half | raw ρ [interval] | partial ρ, target half's controls [interval] | Freedman-Lane P0→P1 | P1→P0 |
 |---|---|---|---|---|
 | hess_mismatch_dec | +0.006 [-0.387, +0.458] | -0.431 [-0.639, -0.120] | -0.439 (p 0.0005) | -0.422 (p 0.0005) |
 | align_cos_full | +0.284 [-0.044, +0.477] | +0.403 [+0.151, +0.548] | +0.409 (p 0.0005) | +0.396 (p 0.0005) |
+
 | aggregate | controls | full | P0 | P1 |
 |---|---|---|---|---|
 | hess_mismatch_dec | sealed | -0.375 (p 0.0005) | -0.448 (p 0.0005) | -0.442 (p 0.0005) |
@@ -50,6 +83,7 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; mask
 
 ## photo_z
 reference check: pass=True (14 columns); blocks 32; rows P0/P1 40023/40012; masked anchors P0/P1 0/0; anchors without a label quadratic P0/P1 0/0; global OOF R² full/P0/P1 0.508/0.442/0.448
+
 | column | ρ (P0 vs P1) [interval] | category | Spearman-Brown | partial ρ given lv, count [interval] | anchors |
 |---|---|---|---|---|---|
 | hess_label | +0.904 [+0.797, +0.948] | high | +0.950 | +0.896 [+0.796, +0.932] | 512 |
@@ -63,10 +97,12 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 40023/40012; mask
 | local_r2 | +0.972 [+0.945, +0.985] | high | +0.986 | +0.973 [+0.939, +0.983] | 512 |
 | local_label_variance | +0.976 [+0.952, +0.985] | high | +0.988 | – | 512 |
 | count | +0.035 [-0.412, +0.447] | complementary by construction | +0.067 | – | 512 |
+
 | cross-half | raw ρ [interval] | partial ρ, target half's controls [interval] | Freedman-Lane P0→P1 | P1→P0 |
 |---|---|---|---|---|
 | hess_mismatch_dec | -0.457 [-0.729, -0.092] | -0.375 [-0.580, -0.043] | -0.386 (p 0.0005) | -0.363 (p 0.0005) |
 | align_cos_full | +0.146 [+0.012, +0.232] | +0.147 [+0.028, +0.217] | +0.200 (p 0.0005) | +0.095 (p 0.0340) |
+
 | aggregate | controls | full | P0 | P1 |
 |---|---|---|---|---|
 | hess_mismatch_dec | sealed | -0.445 (p 0.0005) | -0.367 (p 0.0005) | -0.388 (p 0.0005) |
@@ -80,6 +116,7 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 40023/40012; mask
 
 ## smooth_fraction
 reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; masked anchors P0/P1 0/0; anchors without a label quadratic P0/P1 0/0; global OOF R² full/P0/P1 0.534/0.475/0.480
+
 | column | ρ (P0 vs P1) [interval] | category | Spearman-Brown | partial ρ given lv, count [interval] | anchors |
 |---|---|---|---|---|---|
 | hess_label | +0.917 [+0.852, +0.935] | high | +0.957 | +0.885 [+0.762, +0.915] | 512 |
@@ -93,10 +130,12 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; mask
 | local_r2 | +0.960 [+0.939, +0.970] | high | +0.980 | +0.948 [+0.881, +0.962] | 512 |
 | local_label_variance | +0.985 [+0.976, +0.989] | high | +0.993 | – | 512 |
 | count | -1.000 [-1.000, -1.000] | complementary by construction | – | – | 512 |
+
 | cross-half | raw ρ [interval] | partial ρ, target half's controls [interval] | Freedman-Lane P0→P1 | P1→P0 |
 |---|---|---|---|---|
 | hess_mismatch_dec | +0.340 [-0.072, +0.671] | -0.265 [-0.521, +0.148] | -0.246 (p 0.0005) | -0.285 (p 0.0005) |
 | align_cos_full | +0.139 [-0.079, +0.310] | +0.193 [-0.035, +0.323] | +0.119 (p 0.0085) | +0.267 (p 0.0005) |
+
 | aggregate | controls | full | P0 | P1 |
 |---|---|---|---|---|
 | hess_mismatch_dec | sealed | -0.206 (p 0.0005) | -0.279 (p 0.0005) | -0.251 (p 0.0005) |
@@ -110,6 +149,7 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 43235/43236; mask
 
 ## stellar_mass
 reference check: pass=True (14 columns); blocks 32; rows P0/P1 39747/39743; masked anchors P0/P1 0/0; anchors without a label quadratic P0/P1 0/0; global OOF R² full/P0/P1 0.477/0.418/0.415
+
 | column | ρ (P0 vs P1) [interval] | category | Spearman-Brown | partial ρ given lv, count [interval] | anchors |
 |---|---|---|---|---|---|
 | hess_label | +0.924 [+0.855, +0.943] | high | +0.960 | +0.872 [+0.778, +0.908] | 512 |
@@ -123,10 +163,12 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 39747/39743; mask
 | local_r2 | +0.950 [+0.884, +0.976] | high | +0.974 | +0.936 [+0.875, +0.965] | 512 |
 | local_label_variance | +0.969 [+0.948, +0.977] | high | +0.984 | – | 512 |
 | count | +0.077 [-0.349, +0.453] | complementary by construction | +0.143 | – | 512 |
+
 | cross-half | raw ρ [interval] | partial ρ, target half's controls [interval] | Freedman-Lane P0→P1 | P1→P0 |
 |---|---|---|---|---|
 | hess_mismatch_dec | -0.222 [-0.544, +0.162] | -0.155 [-0.321, +0.076] | -0.140 (p 0.0020) | -0.171 (p 0.0005) |
 | align_cos_full | +0.081 [-0.153, +0.283] | +0.027 [-0.115, +0.143] | -0.025 (p 0.5652) | +0.080 (p 0.0735) |
+
 | aggregate | controls | full | P0 | P1 |
 |---|---|---|---|---|
 | hess_mismatch_dec | sealed | -0.010 (p 0.8146) | -0.147 (p 0.0020) | -0.171 (p 0.0010) |
@@ -138,15 +180,18 @@ reference check: pass=True (14 columns); blocks 32; rows P0/P1 39747/39743; mask
 | align_cos_tan | sealed | +0.023 (p 0.6117) | -0.016 (p 0.7286) | +0.067 (p 0.1264) |
 | align_cos_tan | multiscale | +0.008 (p 0.8556) | -0.010 (p 0.8206) | +0.074 (p 0.1034) |
 
-## Decisions made while planning
+## Method notes
 
-- **"Reusing probe_facing_split's functions".** `probe_facing_split.run` is one function (record writing, smoke decoder fits, all labels and both d at once) and its module imports torch, which an L5 module may not. So `split_reliability.label_pass` calls the same library functions in the same order with the same arguments for one label; the reference check on all galaxies, and the smoke test against the published code's own run, prove the composition equals it. Calling `local_quadratics` per label (two targets) instead of for all labels at once (eight targets) changes nothing: each target is its own least-squares fit.
-- **The test fixture.** The spec names "the existing `fixture_probe_facing_split` path"; that module is a different experiment (finite-difference geometry on the sphere fixture, its own columns), not the published computation. The tests use `probe_facing_split --mode smoke` instead: the published code's own small mode on the same in-sphere fixture generator (`fixtures.SMOKE`: d = 4, D = 64, n = 4,000, k = 128, 64 anchors, two labels, one with missing values), which runs the physics mode's code path except that the geometry comes from a decoder fit (deterministic on CPU) instead of the sealed npz.
-- **The P4 comparison (spec step 1).** The P4 `r1-main` output (`/path/to/data/EffDim/curvyprobes-replication/r1/new/r1-main/09_physics_probe_facing_split.jsonl`, and a fetched local copy) was compared with the stored record while planning, by `compare_reference`: zero differences for all four labels. The reference file records its sha and that count; the pod run checks against the stored summaries only.
-- **The reference file.** `results/reliability/reference_09_physics_probe_facing_split_d16.json`: the source path and sha, the P4 comparison, and per label every key of the stored d = 16 result row that the check compares (`REFERENCE_KEYS`); written in Task 3 from the record store (read only); the command refuses a file taken from another record.
-- **The frozen-split loader.** The spec names `curvature_split`'s loader; ksplit's split is read by `nonlinear_gain.load_ksplit_split`, ksplit's own read-only loader with its sha, anchor, X and panel checks (`curvature_split.load_or_freeze_split` would write a split if none existed). Only `part` is used; ksplit's evaluation halves and blocks are not.
-- **Partial agreement controls.** Both halves' local label variance and count (four rank-transformed controls); the agreement of local label variance and of count themselves is reported without a partial. A bootstrap draw whose partial is undefined is NaN and left out of the percentiles (`nanpercentile`).
-- **Spearman-Brown and the count.** 2 rho / (1 + rho) is reported for rho > 0 only (NaN otherwise). A neighbourhood's P0 and P1 counts add up to its full count (less the missing labels), so the count's agreement is near -1 by construction (-1.000 on the smoke fixture); it is reported because the spec lists the controls, and the README says why it is negative.
-- **Bootstrap.** Anchors are repeated by their block's multinomial count (`block_weights`, as ksplit and nlgain); one set of 1,000 draws per label shared by every column and the cross-half statistics. The cross-half Freedman-Lane p is per direction, not of the average.
-- **Seeds.** The permutations keep `prereg_stats.PERMUTATION_SEED` (the published one); the bootstrap uses 20261018. The half partition is ksplit's (`curvature_split.SEED` 20261016, partition offset 0).
-- **Threads**: 16, as the spec says; all four labels one after another in one tmux job.
+- `split_reliability.label_pass` makes the same library calls as `probe_facing_split.run`, in the same order with the
+  same arguments, for one label at a time. The reference check and a smoke test against `probe_facing_split --mode
+  smoke` on the in-sphere fixture `fixtures.SMOKE` show the two agree.
+- The reference file holds the source path and sha and, per label, the keys of the stored d = 16 row that the check
+  compares (`REFERENCE_KEYS`); the command refuses a file from another record. Before the run, `compare_reference` found
+  no difference for any label between the stored record and the `r1-main` replication output
+  (`/path/to/data/EffDim/curvyprobes-replication/r1/new/r1-main/09_physics_probe_facing_split.jsonl`).
+- ksplit's split is read by `nonlinear_gain.load_ksplit_split`, a read-only loader with sha, anchor, X and panel
+  checks; only its `part` is used.
+- One set of 1,000 block draws per label (`block_weights`) serves every column and the cross-half statistics. A draw
+  whose partial is undefined is left out of the percentiles.
+- Seeds: the permutations keep the published `prereg_stats.PERMUTATION_SEED`, the bootstrap uses 20261018, and the half
+  partition is ksplit's (`curvature_split.SEED` 20261016, partition offset 0).

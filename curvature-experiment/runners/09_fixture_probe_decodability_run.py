@@ -1,41 +1,31 @@
 """Curvature versus density on a known surface: the Phase 9 probe pipeline on the sphere fixture.
 
-PURPOSE. Notebooks 09.1 and 09.2 ran the sealed Phase 9 pipeline (OOF ridge probe, k-NN local
-R^2, three controls, controlled partial Spearman, Freedman-Lane null) on the Swiss roll with
-EXACT curvature and found (a) an intrinsic-linear label gives a negative curvature partial that
-is stable when the density-curvature coupling is flipped, and (b) the ridge null (an
-ambient-linear label at alpha=100) carries a partial that tracks the coupling sign for sign:
-density leakage past the log-radius control, separable from curvature. The roll cannot go
-further: it is a one-parameter surface, so curvature, density and position are the same
-variable, and it lives in R^3 where neither production curvature instrument is in regime.
+Runs the Phase 9 pipeline (OOF ridge probe, k-NN local R^2, three controls, controlled partial
+Spearman, Freedman-Lane null) on the adjudication fixture (``InSphereGenerator`` from
+``09_instrument_adjudication_run.py``, unchanged): unit sphere in R^768, d=16, n=86,471, k=2048,
+512 holdout anchors. Unlike the Swiss roll, where curvature, density and position are one
+variable, the fixture lets the run:
 
-This runner repeats the design on the Phase 9 adjudication fixture (``InSphereGenerator`` from
-``09_instrument_adjudication_run.py``, unchanged): unit sphere in R^768, d=16, n=86,471,
-k=2048, 512 holdout anchors, the production regime. Three things the roll could not do:
+  1. Set the density-curvature coupling. A latent pool of ``pool_multiple * n`` points is drawn
+     from the fixture's scale mixture; for each ``gamma`` in ``--gammas`` the sample is a
+     subsample without replacement with weights ``||H_tan||^gamma`` (gamma=0 is uniform). Only
+     the sampling changes.
+  2. Score three curvature columns on the same anchors: exact pointwise ``||H_tan||`` (autodiff
+     of the generator at the anchor's own latent), exact patch-mean ``||H_tan||`` over the
+     anchor's k neighbours, and the decoder instrument (frozen fit protocol). Pointwise against
+     patch tests scale; exact against decoder tests the instrument.
+  3. Use three label arms: ambient-linear (``y = w . x``, the ridge null), intrinsic-linear
+     (``y = a . z``), and a smooth nonlinear function of z whose ridge fit is deliberately
+     imperfect.
 
-  1. Set the density-curvature coupling by construction. A latent pool of ``pool_multiple * n``
-     points is drawn from the fixture's scale mixture; for each ``gamma`` in ``--gammas`` the
-     sample is a weighted subsample WITHOUT replacement with weights ``||H_tan||^gamma`` (gamma=0
-     is a uniform subsample). Same surface, same generator, only the sampling changes.
-  2. Score three curvature columns on the same anchors: exact pointwise ``||H_tan||`` (sealed
-     autodiff of the generator at the anchor's own latent), exact PATCH-MEAN ``||H_tan||`` over
-     the anchor's k neighbours, and the decoder instrument (Amendment 01, frozen fit protocol).
-     Pointwise-vs-patch tests the scale explanation; exact-vs-decoder tests the instrument
-     explanation.
-  3. Three label arms with known structure: ambient-linear (``y = w . x``, the ridge null),
-     intrinsic-linear (``y = a . z``) and a smooth nonlinear function of z whose ridge fit is
-     deliberately imperfect, so the "probe fits where data is dense" mechanism can appear.
+Pool curvature: autodiff costs 0.14-0.5 s per point at 16 threads, too slow for a 260k pool.
+Curvature is invariant under the rotation Q and the unrotated map
+``f(z) = normalize([stereo(z); a*bumps(z)])`` lives in R^(d+2), so the pool's ``||H_tan||`` comes
+from batched central finite differences of f with an independent numpy ``H = tr_g(II)``. The
+anchor column ``exact_point`` is the autodiff value; the pool weights and ``exact_patch`` use the
+finite-difference field. The run records the agreement of the two at the 512 anchors.
 
-EXACT CURVATURE FOR THE POOL. The sealed autodiff costs 0.14-0.5 s per point at 16 threads, too
-slow for a 260k pool. Curvature is invariant under the fixed rotation Q, and the unrotated map
-``f(z) = normalize([stereo(z); a*bumps(z)])`` lives in R^(d+2), so ``||H_tan||`` is computed for
-the pool by batched central finite differences of f in R^(d+2) with an independent numpy
-implementation of ``H = tr_g(II)``. At the 512 anchors the run compares that number with the
-sealed autodiff value and records the agreement; the anchor column ``exact_point`` is the sealed
-autodiff value, the pool weights and the ``exact_patch`` column use the finite-difference field.
-
-NOT PRE-REGISTERED, GATES NOTHING. Diagnostic, additive to the record; no sealed constant is
-reinterpreted and no Phase 9 verdict depends on it.
+Diagnostic, not pre-registered; gates nothing.
 
 Usage:
     python curvature-experiment/runners/09_fixture_probe_decodability_run.py --mode smoke

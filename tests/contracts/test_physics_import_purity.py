@@ -1,19 +1,10 @@
-"""D9-18's cross-cutting import-purity regression test for Phase 9's two new modules.
+"""D9-18 import purity: importing Phase 9's two new modules (`NEW_MODULES`) must never mutate any
+sealed `pu_manifold` module (`SEALED_MODULES`), in any import order.
 
-Copies the mechanism `test_cka_import_purity.py` already invented for the same
-D8-23/D9-18-class requirement ("importing the new module(s) must never mutate any sealed
-`pu_manifold` module, regardless of import order") rather than reinventing it. This is a
-Phase-9-scoped SIBLING test file; `test_cka_import_purity.py` itself is never edited (D9-18,
-additive only); Phase 8's own `SEALED_MODULES` tuple and `cka` gain no new phase-9 entries.
-
-This suite loads no PU or Physics data, trains nothing, and opens no on-disk cached array; it
-exercises only the import machinery and each module's own ``vars()``.
-
-Load-bearing tests: ``test_import_purity_holds_under_every_order`` (parametrized over at least
-four distinct import orders, each run in its own subprocess so `sys.modules` caching in a single
-process cannot mask a mutation) and ``test_snapshot_detects_a_planted_mutation`` (proves the
-comparison mechanism itself can fail; without this, a passing import-purity suite would be
-uninformative).
+Loads no data, trains nothing and opens no cached array; it exercises only the import machinery
+and each module's own ``vars()``. ``test_import_purity_holds_under_every_order`` runs at least
+four import orders, each in its own subprocess so `sys.modules` caching cannot mask a mutation;
+``test_snapshot_detects_a_planted_mutation`` shows the comparison itself can fail.
 """
 from _helpers.paths import CE  # noqa: E402  (P3 step 14)
 import json

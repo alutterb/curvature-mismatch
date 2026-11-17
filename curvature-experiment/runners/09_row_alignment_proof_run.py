@@ -1,27 +1,26 @@
 """Phase 9 row-alignment proof runner: the D9-06/07 alignment machinery
-(`physics_labels.alignment_r2_curve`/`alignment_verdict`) as a CLI, built in 09-03 and RUN for
-real on the execution host in 09-07.
+(`physics_labels.alignment_r2_curve`/`alignment_verdict`) as a CLI.
 
-`--mode smoke` is the pre-freeze exercise: the whole proof on synthetic arrays with a known
-injected row offset, no HuggingFace read, no `--freeze-commit` required. Exercises both the PASS
-branch (aligned case, argmax at shift 0) and the branch D9-08's SEARCH mode reads (offset case,
-single clearing alignment at the injected offset).
+`--mode smoke`: the whole proof on synthetic arrays with a known injected row offset; no
+HuggingFace read, no `--freeze-commit`. Exercises the PASS branch (aligned case, argmax at shift
+0) and the offset case that `--mode search` reads (single clearing alignment at the injected
+offset).
 
-`--mode manifest` reads both real datasets at full scale and writes dataset metadata ONLY:
-row counts, widths, dtypes, per-column finite counts and sentinel counts. Computes no
-correlation, no R2, no curvature. Takes every value from the command line, never from the
-frozen constants in `physics_labels.py`/`physics_curvature_probe.py`, because it runs BEFORE the
-09-05 freeze and produces the evidence 09-04's blocking checkpoint reads to decide them.
+`--mode manifest`: reads both real datasets at full scale and writes dataset metadata only (row
+counts, widths, dtypes, per-column finite and sentinel counts); no correlation, R2 or curvature.
+Takes every value from the command line, never from the frozen constants in
+`physics_labels.py`/`physics_curvature_probe.py`, because those constants were frozen from its
+output.
 
-`--mode proof` runs D9-06/D9-07 for real: the out-of-fold R2 curve at shift 0 and at every entry
-of `physics_labels.ALIGNMENT_SHIFT_SET`, plus `ALIGNMENT_N_PERMUTATIONS` seeded permutations,
-then `alignment_verdict` at `ALIGNMENT_MARGIN_R2`. Requires `--freeze-commit` and both frozen
-modules' `assert_preregistered()` to pass.
+`--mode proof` (D9-06/D9-07): the out-of-fold R2 curve at shift 0 and at every entry of
+`physics_labels.ALIGNMENT_SHIFT_SET`, plus `ALIGNMENT_N_PERMUTATIONS` seeded permutations, then
+`alignment_verdict` at `ALIGNMENT_MARGIN_R2`. Requires `--freeze-commit` and both frozen modules'
+`assert_preregistered()` to pass.
 
-`--mode search` is D9-08's branch: reads the proof record's verdict, and when shift 0 FAILED
-reports every alignment that clears the margin, classifying exactly one as a CANDIDATE OFFSET,
-two or more as AMBIGUOUS (halt), zero as NO ALIGNMENT FOUND (halt). Never adopts an offset by
-itself; adoption is 09-07's blocking developer decision plus a fresh freeze.
+`--mode search` (D9-08): reads the proof record's verdict and, when shift 0 failed, reports every
+alignment that clears the margin: exactly one is a CANDIDATE OFFSET, two or more AMBIGUOUS
+(halt), zero NO ALIGNMENT FOUND (halt). It never adopts an offset; that needs a developer
+decision and a fresh freeze.
 
 Usage:
     python curvature-experiment/runners/09_row_alignment_proof_run.py --mode smoke --record-path curvature-experiment/.cache/09_scratch_alignment.jsonl

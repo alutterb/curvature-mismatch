@@ -1,10 +1,9 @@
 """Print the camera-ready's numbers that are typed into the text from record fields, from the committed records.
 
-Section 2: the instrument check on the sphere fixture. Section 5 and the response page: the intervention (how often
-keeping the probe's bending, t = 1, beats removing it, t = 0, for the decoder's bending and for a random direction of
-the same amplitude; removal wins; the median t*), and the geometry controls (an anchor's own bending against a distant
-anchor's; the decoder's quadratic scored against the probe's own prediction). Limitations: the split-half Spearman of
-the label-Hessian norm. Each line names the record field it reads; ranges are over encoders, runs and labels.
+Section 2: the instrument check on the sphere fixture. Section 5: how often keeping the probe's bending (t = 1) beats
+removing it (t = 0), and how often an anchor's own bending beats a distant anchor's of the same size. Each line names
+the record field it reads; ranges are over encoders, runs and labels. paper/LEDGER.md ties every other number of the
+paper to its command.
 
     python paper/generate/paper_numbers.py     # about 2 s
 """
@@ -49,34 +48,18 @@ def main():
     print(f"  direction median cosine {s['direction_median_cosine']:.4f}, magnitude median ratio "
           f"{s['magnitude_median_ratio']:.4f}, rank Spearman {s['rank_spearman_rho']:.4f}")
 
-    print("\nSection 5, the intervention, six runs x four labels (09_physics_normal_scaling_*.npz):")
+    print("\nSection 5, t = 1 beats t = 0 for the decoder's bending, six runs x four labels "
+          "(09_physics_normal_scaling_*.npz):")
     for name, path_of in (("alpha = 100", lambda run: RECORDS / f"09_physics_normal_scaling_{run}.npz"),
                           ("alpha*", lambda run: ALPHA_STAR / f"09_physics_normal_scaling_alpha_star_{run}.npz")):
-        cells = [c for run in RUNS for c in shares(path_of(run))]
-        h, rq, ts = zip(*cells)
-        print(f"  {name:11s} t = 1 beats t = 0: decoder bending {rng(h)}, random direction {rng(rq)}; "
-              f"removal wins {rng([1 - x for x in h])}; median t* {rng(ts)}  ({len(cells)} cells)")
+        h = [c[0] for run in RUNS for c in shares(path_of(run))]
+        print(f"  {name:11s} {rng(h)}  ({len(h)} cells)")
 
-    print("\nSection 5 and the response page, geometry controls at d = 16, five encoders x four labels "
-          "(geom-control control rows):")
-    for pen, name in (("alpha100", "alpha = 100"), ("alphastar", "alpha*")):
-        beats, placebo = [], []
-        for enc in ENCS:
-            for c in rows(GEOM / f"09_physics_normal_scaling_controls_{pen}_{enc}_d16.jsonl"):
-                if c.get("row") == "control":
-                    beats.append(c["variants"]["shuffle"]["real_beats"])
-                    placebo.append(c["variants"]["placebo:S_model"]["help"])
-        print(f"  {name:11s} own bending beats a distant anchor's (variants.shuffle.real_beats) {rng(beats)}; "
-              f"decoder quadratic helps against the probe's own prediction (variants['placebo:S_model'].help) "
-              f"{rng(placebo)}  ({len(beats)} cells)")
-
-    print("\nLimitations, split-half Spearman of the label-Hessian norm, ViT-B "
-          "(09_physics_probe_facing_split_xfit.jsonl, rho_hess_norm_A_B):")
-    for d in (16, 20):
-        v = [r["rho_hess_norm_A_B"] for r in rows(RECORDS / "09_physics_probe_facing_split_xfit.jsonl")
-             if r.get("row") == "xfit" and r["d"] == d]
-        print(f"  d = {d}: {rng(v, '%.4f')}  ({len(v)} labels)")
-
+    print("\nSection 5, own bending beats a distant anchor's of the same size, d = 16, five encoders x four labels x two "
+          "probes (geom-control control rows, variants.shuffle.real_beats):")
+    beats = [c["variants"]["shuffle"]["real_beats"] for pen in ("alpha100", "alphastar") for enc in ENCS
+             for c in rows(GEOM / f"09_physics_normal_scaling_controls_{pen}_{enc}_d16.jsonl") if c.get("row") == "control"]
+    print(f"  {rng(beats)}  ({len(beats)} cells)")
 
 if __name__ == "__main__":
     main()

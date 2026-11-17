@@ -1,54 +1,43 @@
 """Known-answer validation of the Phase 9 curvature instrument on identical points.
 
-PURPOSE. Phase 9 measured opposite signs for curvature-vs-local-decodability under two
-instruments on the same anchors: our plain-autoencoder decoder curvature ``H_tan`` (Amendment
-01, sphere-projected decoder, ``09_physics_curvature_run.fit_and_field_at_anchors``). This
-instrument has no known-answer validation in the regime where the two instruments disagreed:
-unit sphere in R^768, chart rank d=16, k=2048 neighbourhoods, n=86,471, noisy samples.
-This runner supplies that known answer, on the same points and the same anchors, and scores
-our instrument against it. It follows the spike-findings-effdim validation protocol: anchor at
-low d first (``--mode swiss-roll``), state the pass regime in r/R, write the decision rule
-before the numbers, score with the sealed four axes where they apply.
+Scores the plain-autoencoder decoder curvature ``H_tan`` (sphere-projected decoder,
+``09_physics_curvature_run.fit_and_field_at_anchors``) against an exact answer in the Phase 9
+regime: unit sphere in R^768, chart rank d=16, k=2048 neighbourhoods, n=86,471, noisy samples,
+the same anchors. ``--mode swiss-roll`` is a coarse low-d check.
 
-THE FIXTURE (``--mode sphere-fixture``). An explicit in-sphere generator
+Fixture (``--mode sphere-fixture``), an explicit in-sphere generator
 
     G(z) = normalize([stereo(z); a * bumps(z); 0, ..., 0]) @ Q^T,   z in R^d, G(z) in S^(D-1)
 
 with d=16, D=768, a=0.8, stereo the inverse stereographic map R^d -> S^d, four Gaussian bumps
 (centres seeded, widths (0.7, 0.9, 0.8, 1.0), amplitudes (1.0, -0.8, 0.6, -0.5)) and Q a fixed
 seeded rotation of R^D. Latents are a scale mixture z ~ N(0, s^2 I), s in {0.4, 0.6, 0.9} with
-probabilities {0.2, 0.5, 0.3}, so the k-NN radius varies about 3x across points (a density
-gradient the estimators could couple to). ``--noise 0`` uses X = G(z); ``--noise patch`` uses
-X = normalize(G(z) + eps) with eps isotropic Gaussian in R^D scaled so its median displacement
-is 25% of the median k=2048 patch radius of the noiseless cloud.
+probabilities {0.2, 0.5, 0.3}, so the k-NN radius varies about 3x across points. ``--noise 0``
+uses X = G(z); ``--noise patch`` uses X = normalize(G(z) + eps) with eps isotropic Gaussian in
+R^D scaled so its median displacement is 25% of the median k=2048 patch radius of the noiseless
+cloud.
 
-WHY THE TRUTH IS EXACT. G is an explicit ``torch.nn.Module`` with a ``.decode`` method, so the
-sealed ``decoder_curvature.plain_decoder_curvature`` (float64 autodiff Jacobian + Hessian,
-trace convention H = tr_g(II)) differentiates it exactly at each anchor's OWN latent z. G maps
-into the unit sphere, so the radial component is H_rad = -d identically and the tangential
-remainder H_tan is the sphere-intrinsic mean curvature vector of the image manifold; the run
-asserts max|H_rad + d| < 1e-8 as its exactness check. The truth is a property of the generator,
-never of any fit.
+Truth: G is a ``torch.nn.Module`` with a ``.decode`` method, so
+``decoder_curvature.plain_decoder_curvature`` (float64 autodiff Jacobian and Hessian,
+H = tr_g(II)) differentiates it exactly at each anchor's own latent z. G maps into the unit
+sphere, so H_rad = -d identically and H_tan is the sphere-intrinsic mean curvature vector of the
+image; the run asserts max|H_rad + d| < 1e-8.
 
-WHAT IS AND IS NOT VALIDATED. This validates our instrument AS A CURVATURE ESTIMATOR in the
-Phase 9 regime: does it recover the ordering and the direction of a known sphere-intrinsic mean
-curvature field from n=86,471 samples at k=2048 and d=16, with and without sample noise, on
-identical anchors? It does NOT validate or reinterpret the Physics result, the Phase 9 verdict,
-or the pipeline's statistics; it touches no Phase 9 production record.
+This checks the instrument as a curvature estimator only (ordering and direction of a known
+field, with and without noise). It does not reinterpret the Physics result or the Phase 9
+verdict, and it writes no Phase 9 record.
 
-SCORING. ``synthetic_control_run._fidelity_axes`` (the sealed four axes: direction median
-cosine, magnitude median ratio and CV, calibration slope/intercept/R^2, rank Spearman) of the
-estimated ``H_tan`` vector against the truth ``H_tan`` vector, both projected to the tangent of
-their own sphere image, plus Spearman with ``log_knn_radius`` (density coupling) beside the
-truth's own Spearman with log radius.
+Scoring: ``synthetic_control_run._fidelity_axes`` (direction median cosine, magnitude median
+ratio and CV, calibration slope/intercept/R^2, rank Spearman) of estimated against true
+``H_tan``, both projected to the tangent of their own sphere image, plus Spearman with
+``log_knn_radius`` beside the truth's own Spearman with log radius.
 
-DECISION RULES (fixed here, before any number is printed):
+Decision rules, fixed before any number is printed:
   swiss-roll   : rank rho vs analytic truth >= 0.5           -> SWISS ROLL PASS (coarse anchor)
   sphere-fixture: rank rho vs truth >= 0.7, and direction median cosine >= 0.8
                  -> "validated in regime" per noise level.
 
-NOT PRE-REGISTERED, GATES NOTHING. This is a diagnostic, additive to the record; no sealed
-constant is reinterpreted by it and no Phase 9 verdict depends on it.
+Diagnostic, not pre-registered; gates nothing.
 
 Usage:
     python curvature-experiment/runners/09_instrument_adjudication_run.py --mode smoke

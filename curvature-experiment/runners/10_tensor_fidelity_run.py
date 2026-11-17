@@ -1,23 +1,23 @@
 """Tensor fidelity: the split runner's full probe-facing tensors against exact truth on the in-sphere fixture.
 
-PURPOSE. ``09_instrument_adjudication_run.py`` validated only the trace of the second fundamental
-form (``H_tan``). The paper's diagnostic uses the full contraction of II with the probe. This runner
-estimates, exactly as the split runner does, ``pf_full = <w_N, II>``, its in-sphere part ``pf_tan``,
-the label Hessian ``hess_y`` (local quadratic in tangent-projected coordinates) and the mismatch
-``hess_y - pf_full``, and compares each with exact truth from the generator.
+``09_instrument_adjudication_run.py`` checks only the trace of the second fundamental form
+(``H_tan``). This runner estimates, as the split runner does, ``pf_full = <w_N, II>``, its
+in-sphere part ``pf_tan``, the label Hessian ``hess_y`` (local quadratic in tangent-projected
+coordinates) and the mismatch ``hess_y - pf_full``, and compares each with exact truth from the
+generator.
 
-CHART INVARIANCE. The decoder's chart is not the generator's. Every (0,2) tensor T with chart
+Chart invariance. The decoder's chart is not the generator's. Every (0,2) tensor T with chart
 Jacobian J is compared through its ambient lift ``J ginv T ginv J^T`` (the tangent-plane tensor,
 chart-free); inner products are formed as ``tr(M_a C M_b C^T)`` with ``M = ginv T ginv`` and
 ``C = J_a^T J_b``, never materialising D x D matrices.
 
-TRUTH. float64 autodiff of the generator on CPU at each anchor's own latent: J, Hess, II by
+Truth: float64 autodiff of the generator on CPU at each anchor's own latent: J, Hess, II by
 ``ppf.decoder_geometry(G, z)``; covariant label Hessian ``d^2 f - Gamma^k d_k f``.
 
-DECISION RULES (fixed here, before any number is printed): on the noise-free small fixture,
-median pf_full cosine >= TENSOR_COS_PASS and mismatch-norm Spearman >= MISMATCH_RHO_PASS.
+Decision rule, fixed before any number is printed: on the noise-free small fixture, median
+pf_full cosine >= TENSOR_COS_PASS and mismatch-norm Spearman >= MISMATCH_RHO_PASS.
 
-NOT PRE-REGISTERED FOR THE PAPER, GATES NOTHING.
+Not pre-registered for the paper; gates nothing.
 
 Usage:
     python curvature-experiment/runners/10_tensor_fidelity_run.py --mode small --n 4000 --noise 0 --seed 0 --threads 8

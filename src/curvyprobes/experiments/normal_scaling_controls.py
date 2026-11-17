@@ -3,9 +3,9 @@ beyond the fit?
 
 The intervention scores the anchor's neighbours by a shape-flat readout plus t q, q = (1/2) <w_S, II^S>(u,u) the
 decoder's in-sphere second-order term contracted with the fitted probe's in-sphere normal weight (variant S_model of
-normal_scaling.py). Two reviews of the paper found that its sign and t* pattern follow from the ridge normal equations
-for the data-side readout X w_S, and that a random normal direction is not a control for geometry because a random
-direction was never fitted. The rows here keep the fitted w_S and change one thing at a time:
+normal_scaling.py). Its sign and t* pattern follow from the ridge normal equations for the data-side readout X w_S,
+and a random normal direction is no control for geometry because it was never fitted. The rows here keep the fitted
+w_S and change one thing at a time:
 
   shuffle       w_S contracted with II^S of another anchor whose neighbourhood shares no point with this one. The
                 chart coordinates are the decoder's latent coordinates, the same at every anchor, so the foreign form
@@ -27,11 +27,11 @@ in <e0, q_c> only. Per row: help and hurt rates, median change in local R^2 at t
 sign tests on a maximal set of anchors with pairwise neighbourhood overlap at most 5% of k (the paper's rule), and, for
 rows scored against y, the paired sign test of S_model's gain against the row's on those anchors.
 
-Readings, fixed before the pod run (curvature-experiment/results/geom-control/README.md repeats them): the decoder
-geometry is anchor-specific if S_model's gain beats shuffle's at a majority of the thinned anchors with a two-sided
-paired sign test p < 0.05, in at least three of the five encoders per label and probe; the gain is decoder-probe
-consistency and not a property of the target if the placebo's help rate is within 0.05 of S_model's; the in-sample
-fit is not the driver if oof:S_model's help rate is within 0.05 of S_model's.
+Readings fixed before the run (also in curvature-experiment/results/geom-control/README.md): the decoder geometry is
+anchor-specific if S_model's gain beats shuffle's at a majority of the thinned anchors with a two-sided paired sign
+test p < 0.05, in at least three of the five encoders per label and probe; the gain is decoder-probe consistency and
+not a property of the target if the placebo's help rate is within 0.05 of S_model's; the in-sample fit is not the
+driver if oof:S_model's help rate is within 0.05 of S_model's.
 """
 
 from typing import Any, Dict, Optional, Tuple, cast

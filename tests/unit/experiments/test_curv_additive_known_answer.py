@@ -1,5 +1,5 @@
-"""Known-answer check of the additive test's scoring code on a quadratic graph (the cp-curv-additive pre-registration,
-last section; its synthetic_check.py, which passed seven of seven before the pod run).
+"""Known-answer check of the additive test's scoring code on a quadratic graph (section "Check that the test can
+return a positive" of curvature-experiment/results/curv-additive/PREREGISTRATION.md).
 
 Sheet: x = (R0, u, b_1..b_m + xi, junk), u ~ N(0, s^2 I_d), b_k = (1/2) sigma_k V_k(u, u), xi off-sheet noise of
 variance tau^2. Label: y = l.u + sum_k h_k (1/2) V_k(u, u) + eps. Least squares at penalty alpha under-bends pattern k
@@ -9,7 +9,7 @@ by c_k = var_k / (var_k + tau^2 + alpha / n), var_k = (s^4 / 2) sigma_k^2, so in
     drop in MSE from gamma q   = (s^4 / 2) [sum c_k (1 - c_k) h_k^2]^2 / sum c_k^2 h_k^2
     drop from [q, filter undone] (tau = 0) = (s^4 / 2) sum (1 - c_k)^2 h_k^2     (the whole on-sheet remainder)
 
-The functions the pod run called (fold_fits, anchor_stats, per_anchor) must return these.
+The scoring functions of the real run (fold_fits, anchor_stats, per_anchor) must return these.
 """
 
 import numpy as np

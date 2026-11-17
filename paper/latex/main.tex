@@ -39,16 +39,16 @@
   \texttt{rmhslutterbach@gmail.com}
   \And
   Angus Hoy\\
-  RocketBoots
+  RocketBoots, UniverseTBD
   \And
   Aman Kumar\\
-  IUCAA
+  IUCAA, UniverseTBD
   \AND
   Jasper Chong\\
-  The University of Queensland
+  The University of Queensland, UniverseTBD
   \And
   Michael J. Smith\\
-  Harvard University
+  Harvard University, UniverseTBD
 }
 
 \begin{document}
@@ -56,7 +56,7 @@
 \maketitle
 
 \begin{abstract}
-Linear probes are widely used to evaluate learned representations and infer physical quantities from unlabelled data. The probe's predictions are from an affine function in ambient space restricted to the underlying representation, and consequently, even a representation that has complete information needed to predict a target can produce systematic probe errors when that information is encoded in a form inaccessible to the linear probe. Here we share that some of this probing error is due to the innate geometry of the manifold. Linear probes, when evaluated on a curved manifold, generally have a nonzero intrinsic Hessian (what we colloquially call ``probe-facing curvature'') given by $\langle w_N,\mathrm{II}\rangle$, the manifold's second fundamental form dotted with the probe's normal component. We fit linear probes to galaxy embeddings from five pretrained encoders and intervene on this curvature term to evaluate its contribution to the probe performance. We find that keeping this inherited curvature improves the local fit where it matches the label's curvature, as it does in most neighbourhoods. Removing it wins more often where it does not, and correcting it in every neighbourhood raises held-out local $R^2$ by 0.006 to 0.010 on galaxies, gaining more where the two curvatures disagree. Because the manifold bends along directions of little variance, a strong ridge penalty shrinks this bend most, so the penalty should be tuned when probing curved embeddings.
+Linear probes are widely used to evaluate learned representations and infer physical quantities from unlabelled data. The probe's predictions are from an affine function in ambient space restricted to the underlying representation, and consequently, even a representation that has complete information needed to predict a target can produce systematic probe errors when that information is encoded in a form inaccessible to the linear probe. Here we share that some of this probing error is due to the innate geometry of the manifold. Linear probes, when evaluated on a curved manifold, generally have a nonzero intrinsic Hessian (what we colloquially call ``probe-facing curvature'') given by $\langle w_N,\mathrm{II}\rangle$, the manifold's second fundamental form dotted with the probe's normal component. We fit linear probes to galaxy embeddings from five pretrained encoders and intervene on this curvature term to evaluate its contribution to the probe performance. We find that keeping this inherited curvature improves the local fit where it matches the label's curvature. Removing the curvature component of the probe where it does not match the label curvature also provides improvements, and correcting it in every neighbourhood raises held-out local $R^2$ by 0.006 to 0.010 on galaxies, gaining more where the two curvatures disagree. We isolated these gains to be from the underlying geometry and not an automatic guarantee from least squares training.
 \end{abstract}
 
 \section{Introduction}
@@ -139,37 +139,35 @@ empirical analysis controls for
 variation in local neighbourhood scale.
 
 We study the curvature term $\tfrac12 s^4\|\Delta\|_g^2$ because it is the only one that sees the full tensor $K$: $\delta$ is a first-derivative
-mismatch, and the bending reaches $\bar{c}$ only through the trace of $\Delta$. However, it is not the largest: at $\alpha = 100$ the
-label's residual after a local quadratic fit holds $0.69$--$0.79$ of local error, and the constant, linear and
-quadratic parts of the mismatch hold $0.01$--$0.05$, $0.09$--$0.22$ and $0.10$--$0.15$ (Appendix~B).
+mismatch, and the bending reaches $\bar{c}$ only through the trace of $\Delta$. 
 
 \section{Experiments}
 \label{sec:real}
 
-We fit a five-fold out-of-fold ridge probe~\citep{alain2017probes} at the pre-registered $\alpha=100$ from embedding to label, score local $R^2$ inside each of 512 anchors' 2{,}048-neighbourhoods, and compute each curvature quantity's rank-partial Spearman against local $R^2$ with Freedman--Lane $p$-values~\citep{freedman1983permutation}, controlling for log patch radius, local label variance and count and, stronger, log radius at five scales. We also report the tuned $\alpha^{*}$ (Appendix~A).
+We fit a five-fold out-of-fold ridge probe~\citep{alain2017probes} at the pre-registered $\alpha=100$ from embedding to label, score local $R^2$ inside each of 512 anchors' 2{,}048-neighbourhoods, and compute each curvature quantity's rank-partial Spearman against local $R^2$ with Freedman--Lane $p$-values~\citep{freedman1983permutation}, controlling for log patch radius, local label variance and count and, stronger, log radius at five scales. We also report the tuned $\alpha^{*}$ (Appendix~A). We use percentage ranges (x\%--y\%) to indicate the smallest and largest values observed across pairings of encoders and labels.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/fig1_intervention.pdf}
-\caption{Keeping the bend the probe inherits from the manifold raises local $R^2$ (blue, $t=1$ above $t=0$); a random bend of the same size lowers it either way (grey). At each of 512 anchors $K_S$ is scaled by $t$ ($\hat y_t$, Section~\ref{sec:notation}) in a local second-order surrogate at a fixed manifold; lines are the median over anchors of the change in local $R^2$ relative to $t=0$. $t=1$ keeps $K_S$, $t=-1$ reverses it. Probe at $\alpha=100$. Blue: the decoder's shape term, one line per run (five encoders at $d=16$, ViT-B also at $d=20$). Grey dashed: a random in-sphere normal direction with matched quadratic amplitude $\norm{q_c}$.}
+\includegraphics[width=0.8\textwidth]{figures/fig1_tstar_by_bending.pdf}
+\caption{The curvature the decoder measures at each galaxy is the curvature the fitted probe uses. With the probe's weight fixed, we score each anchor's 2{,}048 neighbours with its tangent and radial readout plus $t\,q$, for four quadratics $q$ of equal size. $t^{*}$ is the scale with the lowest squared error over those neighbours (the highest local $R^2$), and keeping $q$ fits better than removing it exactly when $t^{*}>\tfrac12$ (vertical dotted line). Own bending, $\tfrac12\langle w_S,\mathrm{II}^S\rangle$, peaks at $t^{*}=1$: the label-free decoder gives the bend at the size the probe uses. A distant anchor's $\mathrm{II}^S$ peaks near $\tfrac12$: the curvature is local. The own form with its tangent frame rotated (same principal curvatures) peaks at 0: its directions matter. Grey: a random normal direction, for reference. Tuned probe, five encoders at $d=16$, four labels.}
 \label{fig:main}
 \end{figure}
 
-\paragraph{Results on galaxies.}
+\paragraph{Probe curvature mismatch with label curvature.}
 Across anchors a larger mismatch $\|\Delta\|_g$ goes with lower local $R^2$ for magnitude and redshift, but most of this is noise in the estimate of $H$; once it is removed only redshift keeps the association, and only at $\alpha=100$ (Appendix~B).
 \paragraph{Keeping, removing or correcting the probe's bending.}
 We then ask what the probe's bending does for its local fit. Holding the manifold and $(w_T+w_{\mathrm{rad}})\cdot x$ fixed, we score each anchor's 2{,}048 neighbours with $\hat y_t$ (Section~\ref{sec:notation}). So $t=1$ keeps the $K_S$ the probe inherits from the manifold and $t=0$ removes it.
 
-Because $c$ is refit, the local error is a parabola in $t$: $\mathrm{SSE}(t)=\|r_0-t\,q_c\|^2$, minimised at $t^{*}$, and $t=1$ beats $t=0$ exactly when $2\langle r_0,q_c\rangle>\|q_c\|^2$. Across encoders and labels (Figure~\ref{fig:main}), $t=1$ beats $t=0$ at 79--99\% of anchors, while a random in-sphere normal direction of the same amplitude does so at 22--36\%; with the tuned probe the shares are 93--100\% and 5--12\%. With the same weight, the anchor's own bending also beats a distant anchor's bending of the same size at 82--99\% of anchors.
+Because $c$ is refit, the local error is a parabola in $t$: $\mathrm{SSE}(t)=\|r_0-t\,q_c\|^2$, minimised at $t^{*}$, and $t=0$ beats $t=1$ (i.e. an intervention) exactly when $2\langle r_0,q_c\rangle\leq\|q_c\|^2$. Across encoders and labels, $t=1$ beats $t=0$ at 79--99\% of anchors; with the tuned probe, that range increases to 93--100\%. 
 
-Removing the bend wins at some anchors, 1--21\% at $\alpha=100$, as often on galaxies the probe never saw, and more often where the bend and the label's curvature disagree. Ranking anchors by the cosine of $R$ and $K_S$ on one half of each neighbourhood and scoring the other half, the most misaligned fifth prefers removal more often than the best aligned fifth, by 0.038 of anchors $[0.010, 0.070]$ at $\alpha^{*}$ (ViT-B; Appendix~B).
+We then ask if an intervention on curvature improves where misalignment occurs between the manifold and the label curvature. Since we cannot directly compare $\mathrm{II}$ and $H$, we compare $K_S$ with $R=H - K_{\text{sph}}$ to remove the sphere part and then calculate the cosine similarity between $K_S$ and $R$. At the tuned $\alpha^*$, an intervention $t=0$ improves over $t=1$ more often when there is misalignment compared to alignment. Among the top fifth misaligned regions of the manifold, intervention improves probe error on average 5.81\% of the time compared to 2.03\% of the time in the top fifth aligned areas. (See Appendix~C for full range of values).	
 
-The median best scale $t^*$ is 1.5 to 3.6 at $\alpha=100$ and near 1 at $\alpha^{*}$ (0.96--1.50). We read $t^*>1$ as shrinkage. The penalty shrinks $w_N$, which alone sets $K$, more than $w_T$~\citep{hoerl1970ridge,little2017multiscale}: at $\alpha=100$, $w_N$ is 5.5 to 6.0 times smaller than at $\alpha^{*}$, $w_T$ only 1.3 to 1.7 (ViT-B). A second test agrees. Adding the decoder's quadratic back to the whole probe, with a coefficient per neighbourhood fitted on other folds, raises held-out local $R^2$ by 0.009 to 0.023 at $\alpha=100$ but at most 0.0025 at $\alpha^{*}$, so the tuned probe has almost nothing left to add along its own bend. 	
+The tuned probe can still gain from a weight that changes from one neighbourhood to the next. In each neighbourhood we fit a bend correction on half of the neighbours, a small ridge fit that moves the tuned probe's weight along the decoder's 136 bending directions (from $\mathrm{II}^S$; Appendix~D) with the slope held fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. Under half of that gain is curvature, and that part is larger where the probe's bend is less aligned with the label's curvature (rank-partial Spearman $-0.17$ to $-0.28$ for three of four labels). 
 
-The tuned probe can still gain from a weight that changes from one neighbourhood to the next. In each neighbourhood we fit a bend correction on half of the neighbours, a small ridge fit that moves the tuned probe's weight along the decoder's 136 bending directions (from $\mathrm{II}^S$; Appendix~C) with the slope held fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. Under half of that gain is curvature, and that part is larger where the probe's bend is less aligned with the label's curvature (rank-partial Spearman $-0.17$ to $-0.28$ for three of four labels). Appendix~C applies the same correction to molecules.
+To separate the geometry from least squares (Figure~\ref{fig:main}), we keep the fitted weight $w_S$ and change only the bending it reads, rescaled to the same amplitude $\|q_c\|$. With the fit identical, least squares has no reason to prefer one bending over another. First, we take $\mathrm{II}^S$ from a distant anchor whose neighbourhood shares no galaxy with this one: the anchor's own bending beats it at 82--99\% of anchors. Second, we keep the anchor's own form but rotate its tangent directions, so the sheet bends by the same amounts along the wrong directions: it then helps at 17--34\% of anchors (3--9\% at $\alpha^{*}$), no more often than a random normal direction. So the gain depends on how the manifold bends at the anchor and along which directions, not only on the fitted weight.
 
 \paragraph{Application to physical sciences.}
-The curvature locates weak spots in a catalogue by neighbourhood; per galaxy it is too noisy to use. For catalogue work we suggest two rules. Tune the ridge penalty. At $\alpha=100$, refitting an affine readout removes 30--32\% of the held-out error, and once the penalty is tuned it removes none (ViT-B; Appendix~B). An over-shrunk probe also shows in its curvature, with $t^*$ well above 1. And remove the noise floor before reading a label's local curvature. We also group anchors by the catalogue values of their 2{,}048 neighbours, averaged: $r$-band magnitude (larger means dimmer galaxies), redshift and smooth fraction. The probe captures up to a tenth more of a label's curvature in neighbourhoods of dimmer and smoother galaxies, and less of redshift's at high redshift. In the third of neighbourhoods with the dimmest galaxies, the labels are noisier and local $R^2$ is up to 0.22 lower (Appendix~B).
+The curvature locates weak spots in a catalogue by neighbourhood. For catalogue work we suggest three rules. First, tune the ridge penalty. Areas where the manifold bending mismatches the label curvature requires the probe weight to compensate for the difference, and an overly aggressive penalty can prevent this correction. Second, remove the noise floor before reading a label's local curvature. Third, read accuracy by neighbourhood, not only globally. Grouping anchors by their neighbours' average $r$-band magnitude, the third with the dimmest galaxies has local $R^2$ up to 0.22 lower than the brightest third, for three of the four labels, and most of that drop is the labels' own noise, a larger share of their local variance there by 0.11 to 0.19 (Appendix~B). So low accuracy on faint galaxies mostly reflects the catalogue, not the probe: it calls for better labels or wider error bars there.
 
 
 \section{Discussion}
@@ -179,14 +177,15 @@ A linear probe on a curved embedding inherits a bend from the manifold, and we h
 These findings lead to three particular use cases: ensure the ridge penalty is tuned, as a strong penalty shrinks the probe's bend most and keeps it from matching the label's curvature; read accuracy by neighbourhood rather than globally, since the probe fits neighbourhoods of dim galaxies worst; and where a decoder is available, refine the probe's estimates locally with the bend correction.
 
 \emph{Limitations.}
-We study one galaxy sample, four targets and five encoders. The label Hessian is estimated from finite neighbourhoods; its norm is reliably ranked (split-half $\rho=0.91$--$0.94$ on ViT-B), but half of what is ranked is the noise floor (Appendix~B), and the floor alone holds the cosine between two half-patch fits to $0.19$--$0.35$. The synthetic surface does not independently corroborate the alignment association of Table~\ref{tab:xenc} because its target has insufficient intrinsic curvature. The intervention modifies a local surrogate, not the encoder or manifold; on the actual patches its local $R^2$ at $t=1$ is within a median 0.035--0.093 of the probe's at $\alpha=100$ and 0.10--0.28 at $\alpha^{*}$. Mismatch and alignment were specified after the pre-registered mean-curvature analysis; the intervention and the other analyses are exploratory, except the pre-registered linear-floor test of Appendix~B. Overlapping neighbourhoods introduce anchor dependence that may affect permutation-test validity. We relate curvature to galaxy types only by neighbourhood (Appendix~B); per-anchor residual curvature cannot rank single objects (split-half $\rho\approx0.33$).
+We study one galaxy sample, four targets and five encoders. About half of the estimated $\|H\|_g^2$ is noise floor (Appendix~B), and per-anchor residual curvature cannot rank single objects (split-half $\rho\approx0.33$). The intervention changes a local surrogate, not the encoder. Mismatch and alignment were defined after the pre-registered mean-curvature analysis and the intervention is exploratory; the permutation $p$-values ($^{*}$ in the tables) and the intervention's shares of anchors treat overlapping anchors as independent.
 
-% Reviewer response page (camera-ready extra page), written by the owner; skeleton in response.tex.
-\input{response}
+
 \bibliographystyle{unsrtnat}
 {\small
 \bibliography{references}
 }
+
+\newpage
 
 \appendix
 % Owner's Overleaf note for the former intervention appendix, answered by the Neighbourhoods paragraph of Appendix A:
@@ -197,8 +196,6 @@ We study one galaxy sample, four targets and five encoders. The label Hessian is
 
 \paragraph{Validation on a known surface.} At $D=768$ the in-sphere surface $G(z) = Q\,\mathrm{normalize}([\phi(z);\allowbreak\,0.8\,h(z);\allowbreak\,0\ldots])$ ($\phi$ inverse stereographic $\mathbb{R}^{16}\to S^{16}$, $h$ four Gaussian bumps, $Q$ a rotation) has closed-form curvature. The decoder's in-sphere trace $\Htan$ of $\mathrm{II}$ gives rank 0.94 against the true $\norm{\Htan}$, direction cosine 0.999 and magnitude ratio 1.00. With six labels of known Hessian on the same surface ($d=16$, $n=86{,}471$), the median tensor cosine of the decoder's $K_S$ with the truth is 0.963--0.965 without noise and 0.67--0.84 with isotropic off-surface noise whose size is a quarter of the median patch radius. Mean curvature, the scalar usually reported, keeps only the trace of $\mathrm{II}$ and fails accordingly, since its association with readout accuracy changes sign with the sampling on the known surface and with the latent dimension on galaxies.
 
-% Hand-edited 2026-11-15 (cp-appendix-condense): the APPENDIX and HESSFLOOR blocks below no longer match appendix_gen.py or
-% hess_floor_table_gen.py, and the ABLATION markers are gone; do not rerun either generator until it emits this layout.
 % BEGIN APPENDIX AUTOGEN
 \paragraph{Penalties and encoders.}
 Tables~\ref{tab:xenc} and~\ref{tab:floor} give the probe at the pre-registered
@@ -309,9 +306,32 @@ On ViT-B at $d=16$ we split the held-out error of each probe into what refitting
 
 \paragraph{Neighbourhood types.} For each ViT-B anchor we average the catalogue's magnitude, redshift and smooth fraction over its neighbours and compare the top and bottom thirds of anchors, post hoc. The neighbourhoods are mixed, so the thirds differ little: the cuts sit at 18.16 and 18.37 in magnitude, 0.180 and 0.206 in redshift, and 0.724 and 0.786 in smooth fraction. The probe captures more of magnitude's curvature in fainter neighbourhoods ($+0.104$ at $\alpha=100$), more of magnitude's, smooth fraction's and stellar mass's in smoother ones ($+0.067$ to $+0.098$ at $\alpha=100$), and less of redshift's at high redshift ($-0.036$ at $\alpha=100$, $-0.057$ at $\alpha^{*}$). Fainter and higher-redshift neighbourhoods are also noisier, and with 24 comparisons per quantity one or two intervals could exclude zero by chance. The probe fits faint neighbourhoods worst. In the faintest third its local $R^2$ is lower than in the brightest third by 0.13 for magnitude, 0.14 for redshift and 0.22 for smooth fraction at $\alpha=100$, and by 0.07, 0.10 and 0.22 at $\alpha^{*}$ (every interval excludes zero except magnitude's at $\alpha^{*}$); stellar mass does not follow ($+0.04$ and $+0.00$). The labels are noisier there relative to their spread: the residual share $\hat\sigma_q^2/\mathrm{lv}$, read in the 16 leading principal components of each neighbour cloud, without the decoder, is higher by 0.19, 0.11 and 0.18, and by the bound that alone lowers local $R^2$ at $\alpha=100$. The bending strength $\norm{\mathrm{II}^S}$, the norm of the in-sphere second fundamental form at the anchor, needs no label. It does not change with the neighbourhood's magnitude or redshift (rank correlation $-0.03$ and $-0.06$ across anchors) and is larger in smoother neighbourhoods ($+0.30$, interval $+0.05$ to $+0.51$).
 
-\section*{Appendix C: the bend correction on molecular embeddings}
+\section*{Appendix C: removing the bend where the curvatures disagree}
+\label{app:misalign}
+Section~\ref{sec:real} compares how often removing the bend wins in the fifth of anchors where $R$ and $K_S$ are least aligned against the fifth where they are most aligned. On ViT-B at $\alpha^{*}$ we rank anchors by that cosine on one half of each neighbourhood, as in Appendix~B, and score the other half. Removal wins at an anchor when $t=0$ gives the lower squared error there, and its gain is $R^2(t{=}0)-R^2(t{=}1)$. Table~\ref{tab:misalign-r2} gives, for each fifth, the number of anchors where removal wins and how much it gains. Removal wins more often in the misaligned fifth for three of the four labels, but its gains are small: a median of 0.5 to 1.6 points of $R^2$ (6.9 for redshift, from two anchors). This analysis is post hoc.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{aligned fifth} & \multicolumn{2}{c}{misaligned fifth} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+label & removal wins & $R^2$ gain & removal wins & $R^2$ gain \\
+\midrule
+mag\_r & 1 of 100 & $+3.2$ & 11 of 100 & $+1.6$ (12.4) \\
+photo\_z & 0 of 99 & -- & 2 of 99 & $+6.9$ (13.6) \\
+smooth\_fraction & 4 of 99 & $+0.8$ (1.3) & 3 of 99 & $+1.3$ (1.4) \\
+stellar\_mass & 3 of 97 & $+0.9$ (1.6) & 7 of 97 & $+0.5$ (0.7) \\
+\bottomrule
+\end{tabular}
+\caption{ViT-B, tuned probe ($\alpha^{*}$), 512 anchors; post hoc. Fifths of anchors by the cosine of $R$ and $K_S$ on half A of each neighbourhood: aligned (highest cosine) and misaligned (lowest). Removal wins: anchors where $t=0$ fits the held-out half B better than $t=1$. $R^2$ gain: median of $R^2(t{=}0)-R^2(t{=}1)$ over those anchors, in points of local $R^2$, with the largest in parentheses where there are two or more wins.}
+\label{tab:misalign-r2}
+\end{table}
+
+\section*{Appendix D: the bend correction on molecular embeddings (additional analyses)}
 \label{app:qm9}
-We repeated the bend correction of Section~\ref{sec:real} on QM9~\citep{ramakrishnan2014qm9}: 130{,}744 molecules embedded by MoLFormer-XL~\citep{ross2022molformer}, with four quantum-chemistry labels (the HOMO--LUMO gap, the dipole moment $\mu$, the isotropic polarisability and the heat capacity $c_v$). The setup matches ViT-B: a seed-0 decoder at $d=16$, 512 anchors with 2{,}048 neighbours each, and the probe at its tuned penalty. In each neighbourhood we refit the probe's curvature on one half of the neighbours and score it on the other half. Table~\ref{tab:qm9} sets the two datasets side by side.
+A question we had after viewing the results on galaxy data was if the approach generalizes to other mediums. We repeated the bend correction of Section~\ref{sec:real} on QM9~\citep{ramakrishnan2014qm9}: 130{,}744 molecules embedded by MoLFormer-XL~\citep{ross2022molformer}, with four quantum-chemistry labels (the HOMO--LUMO gap, the dipole moment $\mu$, the isotropic polarisability and the heat capacity $c_v$). The setup matches ViT-B: a seed-0 decoder at $d=16$, 512 anchors with 2{,}048 neighbours each, and the probe at its tuned penalty. In each neighbourhood we refit the probe's curvature on one half of the neighbours and score it on the other half. Table~\ref{tab:qm9} sets the two datasets side by side.
 
 \paragraph{The bend correction.} At $d=16$ a quadratic shape in the chart has 136 independent components, and the decoder's $\mathrm{II}^S$ at the anchor sends each to a direction in the embedding. We take its 136 singular directions $n_k$: moving the probe's weight along $n_k$ bends the probe in the $k$th shape, and a neighbour's coordinate along it is $n_k\cdot(x-x_0)$. On one half of the neighbours we fit a ridge correction to the tuned probe's residual on these 136 coordinates, after removing the part of them that is constant or linear in the chart, so the correction changes the probe's curvature and not its slope. Its penalty is chosen by leave-one-out on that half, with no correction as one choice, and we score the corrected probe on the other half. The corrected probe stays linear in the embedding, with a weight that changes from one neighbourhood to the next.
 
@@ -334,7 +354,5 @@ gain of the bend correction & 0.044--0.049 & 0.0059--0.0095 \\
 The bend correction removes 18 to 22\% of the tuned probe's local error for the gap, the polarisability and $c_v$, and 8\% for $\mu$, whose probe fits least well (local $R^2$ 0.35, against 0.74 to 0.80 for the others). The tuned probe reads about the same share of each label's curvature on both datasets: 0.40 to 0.69 here, 0.58 to 0.64 on ViT-B. This share is the regression coefficient of the probe's fitted chart Hessian on the label's, both fitted from the data on two halves of each neighbourhood, multiplied across the halves and pooled over anchors. So it does not carry the decoder-to-data gap of the ratio in Appendix~B. The molecular labels have about twice as much curvature to read, and the part the probe misses is three to five times larger, and a refit on half a neighbourhood recovers more of it (0.56 to 0.99 of the unread curvature here, against 0.26 to 0.33 on ViT-B). Our estimator reads these unread amounts low on both datasets. For each label's own linear fit, which the probe reproduces, it reports $-0.11$ to $-0.15$ of the curvature unread here and $-0.21$ to $-0.26$ on ViT-B, where the truth is near 0. So the unread row of Table~\ref{tab:qm9} and the ratios built on it are rough. The gains are differences between two fits and do not carry this bias.
 
 Two limits apply. The bend correction ran on one encoder and one decoder. And here the decoder misses some structure. Held out, a free quadratic in the chart explains 0.19 to 0.36 of each normal coordinate, while the decoder's own bending explains 0.005 to 0.16; on ViT-B the decoder explained more than the free quadratic. So part of the molecular gain may come from how the decoder fits at $d=16$, above the encoder's estimated intrinsic dimension of 11. The bend correction's gain is also about half curvature (0.020 to 0.029) and half structure off the chart (0.019 to 0.026), and its curved part reaches 0.70 to 0.88 of what the free quadratic recovers, where on ViT-B it matched it. On ViT-B the curved part is 0.0022 to 0.0039 of the 0.0059 to 0.0095, and the rest is structure off the chart.
-
-\paragraph{Prior work.} Letting a linear readout's weight change from one neighbourhood to the next, as the bend correction of Section~\ref{sec:real} does, is a varying-coefficient model~\citep{hastie1993varying}. The SDSS DR12 photometric redshifts are fitted this way, linearly on each galaxy's neighbours in colour space~\citep{beck2016photometric}. On Earth-observation embeddings, linear probes fitted locally point in other directions than a global one~\citep{rahman2026alphaearth}. We measure what such a local change is worth held out.
 
 \end{document}
