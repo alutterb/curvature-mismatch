@@ -17,8 +17,8 @@ the metric `g = J^T J` and the second fundamental form `II = P_N D^2F`. For a fi
   robustness checks, the rank of `II`.
 - `results/<stage>/`: records, a `README.md` (question, command, inputs, result) and, where one exists, the
   pre-registration and the script that writes `TABLE.md`.
-- `notebooks/`: replication notebooks 10.3 to 10.7, and the Swiss roll checks 02.6, 09.1 and 09.2 of the decoder's
-  curvature estimate and of the local-R² statistic.
+- `notebooks/`: replication notebooks 10.3 to 10.7, the intervention check 10.8, and the Swiss roll checks 02.6, 09.1
+  and 09.2 of the decoder's curvature estimate and of the local-R² statistic.
 - `decoders/`: the seed-0 decoder state dicts for ViT-B and for MoLFormer-XL on QM9, with `SHA256SUMS`.
 - `pu_manifold/`: helper package imported by the runners and notebooks (not installed).
 - `sweep/`, `encoders.yaml`, `molecules.yaml`, `data/qm9/`: the encoder sweep and the QM9 molecule table (130,744
