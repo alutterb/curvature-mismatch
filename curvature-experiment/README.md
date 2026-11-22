@@ -46,9 +46,9 @@ per-anchor sums and aggregates came back from it, and those are what `records/` 
 
 ## Replication notebooks
 
-Each notebook reruns the label-free part of its stage on a subset of anchors and compares it with the committed
-record. It then recomputes every number in the stage's README from the committed per-anchor sums, with the package's
-own functions, and asserts that each printed number appears in the README.
+Each of notebooks 10.3 to 10.7 reruns the label-free part of its stage on a subset of anchors and compares it with the
+committed record. It then recomputes every number in the stage's README from the committed per-anchor sums, with the
+package's own functions, and asserts that each printed number appears in the README.
 
 | Notebook | Recomputes | Needs, besides committed files | Run time |
 |---|---|---|---|
