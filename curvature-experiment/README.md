@@ -57,6 +57,7 @@ own functions, and asserts that each printed number appears in the README.
 | `10.5_capture_r2_tuned_penalty_replication` | capture against local R² at both penalties | ViT-B embedding entry | 7.6 min |
 | `10.6_qm9_local_probes_replication` | stage R1 and the bend correction on QM9 | MoLFormer-XL QM9 embeddings (`QM9_EMBEDDINGS`); `decoders/decoder_molformer_xl_d16_seed0.pt` | 5.3 min |
 | `10.7_review_checks_replication` | the review checks and the additive test's numbers | ViT-B embedding entry; `decoders/decoder_d16_seed0.pt` | 8.6 min |
+| `10.8_intervention_check` | the intervention's ledger rows (Section 5), from the committed per-anchor sums, importing nothing from the repository | nothing | 6 s |
 
 Times are wall clock on a laptop CPU (Intel Core i7-1280P), each notebook at its own thread setting (1 to 6 threads;
 10.5 runs four single-thread processes), from a freshly built ViT-B entry; every output matched the committed one.
