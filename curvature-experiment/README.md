@@ -17,8 +17,8 @@ the metric `g = J^T J` and the second fundamental form `II = P_N D^2F`. For a fi
   robustness checks, the rank of `II`.
 - `results/<stage>/`: records, a `README.md` (question, command, inputs, result) and, where one exists, the
   pre-registration and the script that writes `TABLE.md`.
-- `notebooks/`: replication notebooks 10.3 to 10.7, and the Swiss roll checks 02.6, 09.1 and 09.2 of the decoder's
-  curvature estimate and of the local-R² statistic.
+- `notebooks/`: replication notebooks 10.3 to 10.7, the intervention check 10.8, and the Swiss roll checks 02.6, 09.1
+  and 09.2 of the decoder's curvature estimate and of the local-R² statistic.
 - `decoders/`: the seed-0 decoder state dicts for ViT-B and for MoLFormer-XL on QM9, with `SHA256SUMS`.
 - `pu_manifold/`: helper package imported by the runners and notebooks (not installed).
 - `sweep/`, `encoders.yaml`, `molecules.yaml`, `data/qm9/`: the encoder sweep and the QM9 molecule table (130,744
@@ -46,9 +46,9 @@ per-anchor sums and aggregates came back from it, and those are what `records/` 
 
 ## Replication notebooks
 
-Each notebook reruns the label-free part of its stage on a subset of anchors and compares it with the committed
-record. It then recomputes every number in the stage's README from the committed per-anchor sums, with the package's
-own functions, and asserts that each printed number appears in the README.
+Each of notebooks 10.3 to 10.7 reruns the label-free part of its stage on a subset of anchors and compares it with the
+committed record. It then recomputes every number in the stage's README from the committed per-anchor sums, with the
+package's own functions, and asserts that each printed number appears in the README.
 
 | Notebook | Recomputes | Needs, besides committed files | Run time |
 |---|---|---|---|
@@ -57,6 +57,7 @@ own functions, and asserts that each printed number appears in the README.
 | `10.5_capture_r2_tuned_penalty_replication` | capture against local R² at both penalties | ViT-B embedding entry | 7.6 min |
 | `10.6_qm9_local_probes_replication` | stage R1 and the bend correction on QM9 | MoLFormer-XL QM9 embeddings (`QM9_EMBEDDINGS`); `decoders/decoder_molformer_xl_d16_seed0.pt` | 5.3 min |
 | `10.7_review_checks_replication` | the review checks and the additive test's numbers | ViT-B embedding entry; `decoders/decoder_d16_seed0.pt` | 8.6 min |
+| `10.8_intervention_check` | the intervention's ledger rows (Section 5), from the committed per-anchor sums, importing nothing from the repository | nothing | 6 s |
 
 Times are wall clock on a laptop CPU (Intel Core i7-1280P), each notebook at its own thread setting (1 to 6 threads;
 10.5 runs four single-thread processes), from a freshly built ViT-B entry; every output matched the committed one.
