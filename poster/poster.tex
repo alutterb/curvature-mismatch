@@ -1,0 +1,145 @@
+% ML4PS 2026 poster for "Curvature Mismatch and Local Errors in Galaxy Property Estimation".
+% Size: 61 cm x 85 cm, portrait (the NeurIPS 2026 workshop poster size). Build: see README.md.
+\documentclass{article}
+\usepackage[paperwidth=61cm,paperheight=85cm,margin=2cm,top=1.6cm,bottom=1.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Open Sans}
+\setmathfont{Noto Sans Math}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Curvature Mismatch and Local Errors in Galaxy Property Estimation},
+  pdfauthor={Austin Lutterbach, Angus Hoy, Aman Kumar, Jasper Chong, Michael J. Smith}}
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{0B4F8A}   % headings
+\definecolor{own}{HTML}{0072B2}      % the figure's blue: own bending
+\definecolor{dist}{HTML}{A86F00}     % the figure's orange, darkened for text
+\definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
+\definecolor{tint}{HTML}{EAF2F9}     % the message band
+\definecolor{soft}{HTML}{4D4D4D}
+
+\pagestyle{empty}
+% Ragged right, hyphenation kept.
+\newcommand{\rag}{\rightskip=0pt plus 3cm\relax}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4cm}
+\color{ink}
+
+% Type sizes at print size.
+\newcommand{\bodysize}{\fontsize{25}{31}\selectfont}
+\newcommand{\smallsize}{\fontsize{21}{27}\selectfont}
+\newcommand{\heading}[1]{{\fontsize{36}{42}\selectfont\bfseries\color{accent}#1\par}\vspace{-0.05cm}}
+\newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
+\newcommand{\col}[2]{\begin{minipage}[t]{#1}\bodysize\rag #2\end{minipage}}
+\newcommand{\colw}{26.8cm}
+
+\begin{document}
+\bodysize
+
+% ---------------------------------------------------------------- title
+\begin{center}
+{\fontsize{60}{72}\selectfont\bfseries\color{accent}Curvature Mismatch and Local Errors\\ in Galaxy Property Estimation\par}
+\vspace{0.8cm}
+{\fontsize{30}{38}\selectfont
+Austin Lutterbach$^{1,2}$ \quad Angus Hoy$^{3,2}$ \quad Aman Kumar$^{4,2}$ \quad Jasper Chong$^{5,2}$ \quad Michael J. Smith$^{6,2}$\par}
+\vspace{0.3cm}
+{\fontsize{23}{29}\selectfont\color{soft}
+$^1$EleutherAI \quad $^2$UniverseTBD \quad $^3$RocketBoots \quad $^4$IUCAA \quad $^5$The University of Queensland \quad $^6$Harvard University\par}
+\end{center}
+
+\vspace{0.3cm}
+% ---------------------------------------------------------------- main message
+\noindent\colorbox{tint}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep}
+\centering\vspace{0.5cm}
+{\fontsize{34}{44}\selectfont A linear probe on a curved embedding inherits a bend from the manifold.\\
+The bend helps the probe where it lines up with the label's curvature,\\ and hinders it where it does not.\par}
+\vspace{0.5cm}
+\end{minipage}}
+
+\vspace{0.7cm}
+% ---------------------------------------------------------------- row 1
+\noindent
+\col{\colw}{%
+\heading{1\quad The probe bends with the manifold}
+A linear probe reads a quantity such as redshift off frozen embeddings $x$ with one weight vector: $\hat y=w\cdot x+b$. We assume they lie near a curved, low-dimensional sheet, the manifold.
+
+\begin{tikzpicture}[x=1cm,y=0.8cm,font=\smallsize,baseline=(base)]
+  \coordinate (base) at (0,4);
+  \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
+    \draw[soft,dashed,line width=1.5pt] (-0.4,\yy) -- (11.4,\yy);
+    \node[soft,anchor=west] at (11.4,\yy) {$\hat y{=}\lab$};
+  }
+  \draw[own,line width=5pt] (0.2,-0.3) .. controls (3.4,4.7) and (7.6,4.7) .. (10.8,-0.3);
+  \node[own,anchor=north west,font=\bodysize] at (-0.2,-0.3) {manifold};
+  \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$w$};
+\end{tikzpicture}\hfill
+\begin{minipage}[t]{9.6cm}\smallsize\color{soft}\raggedright
+Each dashed line holds $w\cdot x$ fixed. Walking along the manifold, the prediction rises and then falls.
+\end{minipage}
+
+Along the manifold, $\hat y$ has second derivative
+\[ K=\langle w_N,\mathrm{II}\rangle, \]
+the part of $w$ pointing off the manifold, $w_N$, against the second fundamental form $\mathrm{II}$, which says how the manifold bends there. We test $K_S$, the part set by how the manifold bends within the unit sphere. Where the label's curvature $H$ differs, the mismatch enters the local squared error as $\mbox{½}\,s^4\lVert H-K\rVert^2$ on a patch of scale~$s$.
+}%
+\hfill
+\col{\colw}{%
+\heading{2\quad What we measured}
+\pt{86{,}471 galaxies and four catalogue labels: $r$-band magnitude, photometric redshift, smooth fraction and stellar mass. Embeddings from a ViT-B and four further pretrained encoders.}
+\pt{An auto-encoder's decoder maps 16 coordinates onto the manifold, and its derivatives give $\mathrm{II}$ at each held-out galaxy. On a synthetic surface with known curvature, its mean bending matches the truth in direction (cosine 0.999) and size (ratio~1.00).}
+\pt{A ridge linear probe, at a fixed penalty $\alpha=100$ and at a tuned penalty $\alpha^*$.}
+\pt{512 anchor galaxies, each with its 2{,}048 nearest neighbours. Local $R^2$ is the probe's $R^2$ inside one such neighbourhood.}
+\pt{The test: hold the probe's slope fixed, multiply the bend $K_S$ by $t$ and refit the offset. So $t=1$ keeps the bend and $t=0$ removes it. The local error is a parabola in $t$ with its lowest point at $t^*$, and keeping beats removing exactly when $t^*>\mbox{½}$.}
+}
+
+\vspace{0.75cm plus 1fill}
+% ---------------------------------------------------------------- row 2: the figure
+\heading{3\quad The bend the probe uses is the manifold's own, at that galaxy}
+{\rag At the fixed penalty, keeping the bend beats removing it at 79--99\% of anchors. To separate the geometry from least squares, we keep the fitted weight and swap only the bending it reads for others of the same size, which least squares has no reason to prefer.\par}
+
+\begin{center}
+\includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
+{\smallsize\color{soft} Best scale $t^*$ of four bendings over the anchors; tuned penalty $\alpha^*$, five encoders, four labels. Keeping a bending beats removing it right of the dotted line.\par}
+\end{center}
+
+\noindent
+\col{17.4cm}{\textbf{\color{own}Own bending} peaks at $t^*=1$, so the decoder, which never sees a label, gives the bend at the size the probe uses.}\hfill
+\col{17.4cm}{\textbf{\color{dist}A distant anchor's bending} peaks near ½, so the curvature is local. The own bending beats it at 82--99\% of anchors.}\hfill
+\col{17.4cm}{\textbf{\color{rot}Rotating the own bending's directions} moves the peak to 0, so the directions it bends along matter.}
+
+\vspace{0.75cm plus 1fill}
+% ---------------------------------------------------------------- row 3
+\noindent
+\col{\colw}{%
+\heading{4\quad Where the two curvatures disagree}
+We rank anchors by the cosine between $K_S$ and the part of the label's curvature it has to reproduce. With the tuned probe, removing the bend lowers the error at
+
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.2cm}}c@{}}
+{\fontsize{60}{66}\selectfont\bfseries\color{accent}5.81\%} & {\fontsize{60}{66}\selectfont\bfseries\color{soft}2.03\%}\\[0.15cm]
+of anchors in the & of anchors in the\\
+most misaligned fifth & most aligned fifth
+\end{tabular}
+\end{center}
+
+The tuned probe can still gain from a weight that changes from one neighbourhood to the next. On half of each neighbourhood we fit a ridge correction along the decoder's 136 bending directions, slope fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. Under half of that gain is curvature, and that part is larger where the bend is less aligned with the label's curvature.
+}%
+\hfill
+\col{\colw}{%
+\heading{5\quad For catalogue work}
+\pt{\textbf{Tune the ridge penalty.} A strong penalty shrinks the bend most and keeps it from matching the label's curvature.}
+\pt{\textbf{Read accuracy by neighbourhood.} Grouping anchors by their neighbours' average $r$-band magnitude, the dimmest third has local $R^2$ up to 0.22 lower than the brightest, for three of four labels, mostly from the labels' own noise.}
+\pt{\textbf{Where a decoder is available,} refine the probe locally with the bend correction.}
+
+\heading{What this does not show}
+\pt{A larger mismatch goes with lower local $R^2$ for magnitude and redshift, but most of that is noise in the estimate of $H$; once it is removed, only redshift keeps it, and only at $\alpha=100$.}
+\pt{One galaxy sample, four labels, five encoders. Mismatch and alignment were defined after the pre-registered analysis, and the intervention, which changes a local surrogate and not the encoder, is exploratory.}
+}
+
+\vfill
+% ---------------------------------------------------------------- footer
+{\color{soft}\rule{\textwidth}{1.5pt}}\par\vspace{-0.25cm}
+{\smallsize\color{soft} Machine Learning and the Physical Sciences, 2026 \hfill Code, records and notebooks: \textbf{\color{ink}github.com/alutterb/galaxy-curvature}\par}
+\end{document}

@@ -23,3 +23,8 @@ paper/latex/*.log
 paper/latex/*.out
 paper/latex/*.synctex.gz
 paper/latex/figures/*.png
+
+# LaTeX build products of the poster (poster/README.md)
+poster/*.aux
+poster/*.log
+poster/*.out
