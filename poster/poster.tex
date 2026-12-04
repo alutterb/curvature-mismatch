@@ -21,6 +21,7 @@
 \definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
 \definecolor{tint}{HTML}{EAF2F9}     % the message band
 \definecolor{soft}{HTML}{4D4D4D}
+\definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
 
 \pagestyle{empty}
 % Ragged right, hyphenation kept.
@@ -78,15 +79,26 @@ A linear probe reads a quantity such as redshift off frozen embeddings $x$ with 
   \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
     \path[name path=lvl] (-0.4,\yy) -- (11.4,\yy);
     \path[name intersections={of=arc and lvl,name=c,sort by=lvl}];
-    \fill[ink] (c-1) circle (0.2) node[anchor=south east,inner sep=4pt] {\lab};
-    \fill[ink] (c-2) circle (0.2) node[anchor=south west,inner sep=4pt] {\lab};
+    \fill[cross] (c-1) circle [radius=0.24cm] node[anchor=south east,inner sep=4pt,ink] {\lab};
+    \fill[cross] (c-2) circle [radius=0.24cm] node[anchor=south west,inner sep=4pt,ink] {\lab};
   }
   \node[own,anchor=north west,font=\bodysize] at (-0.2,-0.3) {manifold};
   \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$w$};
-\end{tikzpicture}\hfill
-\begin{minipage}[t]{9.6cm}\smallsize\color{soft}\raggedright
-Each dashed line holds $w\cdot x$ fixed. Along the manifold, $\hat y$ passes 1,~2,~3, then 3,~2,~1.
-\end{minipage}
+  % The same crossings traced out: \hat y against position along the arc (arc length, left to right).
+  % Heights use the diagram's own scale, so each dot sits level with its dashed line.
+  \begin{scope}[xshift=14.6cm,x=9.6cm]
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {along the manifold};
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[left=2pt,ink] {$\hat y$};
+    \draw[cross,line width=4pt] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
+      (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
+      (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
+      (1.000,-0.300)};
+    \foreach \f/\yy/\lab/\side in {0.067/0.5/1/south east,0.179/1.7/2/south east,0.328/2.9/3/south east,
+                                   0.672/2.9/3/south west,0.821/1.7/2/south west,0.933/0.5/1/south west}{
+      \fill[cross] (\f,\yy) circle [radius=0.24cm] node[anchor=\side,inner sep=4pt,ink] {\lab};
+    }
+  \end{scope}
+\end{tikzpicture}
 
 Along the manifold, $\hat y$ has a second derivative even though it is linear in $x$: the $16\times16$ matrix
 \[ K=\langle w_N,\mathrm{II}\rangle, \]
