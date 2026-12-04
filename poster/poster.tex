@@ -9,6 +9,7 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{tikz}
+\usetikzlibrary{intersections}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Curvature Mismatch and Local Errors in Galaxy Property Estimation},
   pdfauthor={Austin Lutterbach, Angus Hoy, Aman Kumar, Jasper Chong, Michael J. Smith}}
@@ -29,7 +30,7 @@
 \color{ink}
 
 % Type sizes at print size.
-\newcommand{\bodysize}{\fontsize{25}{31}\selectfont}
+\newcommand{\bodysize}{\fontsize{25}{30}\selectfont}
 \newcommand{\smallsize}{\fontsize{21}{27}\selectfont}
 \newcommand{\heading}[1]{{\fontsize{36}{42}\selectfont\bfseries\color{accent}#1\par}\vspace{-0.05cm}}
 \newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
@@ -55,7 +56,7 @@ $^1$EleutherAI \quad $^2$UniverseTBD \quad $^3$RocketBoots \quad $^4$IUCAA \quad
 \noindent\colorbox{tint}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep}
 \centering\vspace{0.5cm}
 {\fontsize{34}{44}\selectfont A linear probe on a curved embedding inherits a bend from the manifold.\\
-The bend helps the probe where it lines up with the label's curvature,\\ and hinders it where it does not.\par}
+The bend can help the probe where it lines up with the label's curvature,\\ and hinder it where it does not.\par}
 \vspace{0.5cm}
 \end{minipage}}
 
@@ -72,17 +73,24 @@ A linear probe reads a quantity such as redshift off frozen embeddings $x$ with 
     \draw[soft,dashed,line width=1.5pt] (-0.4,\yy) -- (11.4,\yy);
     \node[soft,anchor=west] at (11.4,\yy) {$\hat y{=}\lab$};
   }
-  \draw[own,line width=5pt] (0.2,-0.3) .. controls (3.4,4.7) and (7.6,4.7) .. (10.8,-0.3);
+  \draw[own,line width=5pt,name path=arc] (0.2,-0.3) .. controls (3.4,4.7) and (7.6,4.7) .. (10.8,-0.3);
+  % Mark where each level line crosses the manifold, with its value of \hat y.
+  \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
+    \path[name path=lvl] (-0.4,\yy) -- (11.4,\yy);
+    \path[name intersections={of=arc and lvl,name=c,sort by=lvl}];
+    \fill[ink] (c-1) circle (0.2) node[anchor=south east,inner sep=4pt] {\lab};
+    \fill[ink] (c-2) circle (0.2) node[anchor=south west,inner sep=4pt] {\lab};
+  }
   \node[own,anchor=north west,font=\bodysize] at (-0.2,-0.3) {manifold};
   \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$w$};
 \end{tikzpicture}\hfill
 \begin{minipage}[t]{9.6cm}\smallsize\color{soft}\raggedright
-Each dashed line holds $w\cdot x$ fixed. Walking along the manifold, the prediction rises and then falls.
+Each dashed line holds $w\cdot x$ fixed. Along the manifold, $\hat y$ passes 1,~2,~3, then 3,~2,~1.
 \end{minipage}
 
-Along the manifold, $\hat y$ has second derivative
+Along the manifold, $\hat y$ has a second derivative even though it is linear in $x$: the $16\times16$ matrix
 \[ K=\langle w_N,\mathrm{II}\rangle, \]
-the part of $w$ pointing off the manifold, $w_N$, against the second fundamental form $\mathrm{II}$, which says how the manifold bends there. We test $K_S$, the part set by how the manifold bends within the unit sphere. Where the label's curvature $H$ differs, the mismatch enters the local squared error as $\mbox{½}\,s^4\lVert H-K\rVert^2$ on a patch of scale~$s$.
+one entry per pair of manifold directions. $w_N$ is the part of $w$ pointing off the manifold; the second fundamental form $\mathrm{II}$ says how the manifold bends. We test $K_S$, its part from bending within the unit sphere. Where the label's curvature $H$ differs, the squared error on a patch of scale~$s$ grows by $\mbox{½}\,s^4\lVert H-K\rVert^2$.
 }%
 \hfill
 \col{\colw}{%
@@ -96,8 +104,8 @@ the part of $w$ pointing off the manifold, $w_N$, against the second fundamental
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 2: the figure
-\heading{3\quad The bend the probe uses is the manifold's own, at that galaxy}
-{\rag At the fixed penalty, keeping the bend beats removing it at 79--99\% of anchors. To separate the geometry from least squares, we keep the fitted weight and swap only the bending it reads for others of the same size, which least squares has no reason to prefer.\par}
+\heading{3\quad The decoder finds the bend the probe uses, at that galaxy}
+{\rag At $\alpha=100$, keeping the bend beats removing it at 79--99\% of anchors, but least squares favours keeping a fitted piece. So we keep the fitted weight and swap only the bending it reads for one of equal size, to ask whether the decoder's bend there is the one the probe uses.\par}
 
 \begin{center}
 \includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
@@ -106,7 +114,7 @@ the part of $w$ pointing off the manifold, $w_N$, against the second fundamental
 
 \noindent
 \col{17.4cm}{\textbf{\color{own}Own bending} peaks at $t^*=1$, so the decoder, which never sees a label, gives the bend at the size the probe uses.}\hfill
-\col{17.4cm}{\textbf{\color{dist}A distant anchor's bending} peaks near ½, so the curvature is local. The own bending beats it at 82--99\% of anchors.}\hfill
+\col{17.4cm}{\textbf{\color{dist}A distant anchor's bending} peaks near ½, so much of the bend is local. The own bending beats it at 82--99\% of anchors.}\hfill
 \col{17.4cm}{\textbf{\color{rot}Rotating the own bending's directions} moves the peak to 0, so the directions it bends along matter.}
 
 \vspace{0.75cm plus 1fill}
@@ -135,6 +143,7 @@ The tuned probe can still gain from a weight that changes from one neighbourhood
 
 \heading{What this does not show}
 \pt{A larger mismatch goes with lower local $R^2$ for magnitude and redshift, but most of that is noise in the estimate of $H$; once it is removed, only redshift keeps it, and only at $\alpha=100$.}
+\pt{The same holds with the probe's own prediction as the label: the swaps show that the decoder recovers the probe's bend, not a gain for the label beyond least squares.}
 \pt{One galaxy sample, four labels, five encoders. Mismatch and alignment were defined after the pre-registered analysis, and the intervention, which changes a local surrogate and not the encoder, is exploratory.}
 }
 
