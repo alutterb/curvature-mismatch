@@ -153,10 +153,17 @@ The tuned probe can still gain from a weight that changes from one neighbourhood
 \pt{\textbf{Read accuracy by neighbourhood.} Grouping anchors by their neighbours' average $r$-band magnitude, the dimmest third has local $R^2$ up to 0.22 lower than the brightest, for three of four labels, mostly from the labels' own noise.}
 \pt{\textbf{Where a decoder is available,} refine the probe locally with the bend correction.}
 
-\heading{What this does not show}
-\pt{A larger mismatch goes with lower local $R^2$ for magnitude and redshift, but most of that is noise in the estimate of $H$; once it is removed, only redshift keeps it, and only at $\alpha=100$.}
-\pt{The same holds with the probe's own prediction as the label: the swaps show that the decoder recovers the probe's bend, not a gain for the label beyond least squares.}
-\pt{One galaxy sample, four labels, five encoders. Mismatch and alignment were defined after the pre-registered analysis, and the intervention, which changes a local surrogate and not the encoder, is exploratory.}
+\heading{Beyond galaxies}
+We repeated the bend correction on 130{,}744 molecules from QM9, embedded by MoLFormer-XL, with four quantum-chemistry labels and the same setup as on ViT-B. Held-out local $R^2$ rises by
+
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.2cm}}c@{}}
+{\fontsize{48}{54}\selectfont\bfseries\color{accent}0.044--0.049} & {\fontsize{48}{54}\selectfont\bfseries\color{soft}0.0059--0.0095}\\[0.1cm]
+on molecules & on galaxies
+\end{tabular}
+\end{center}
+
+It removes 18 to 22\% of the tuned probe's local error for the HOMO--LUMO gap, the polarisability and the heat capacity, and 8\% for the dipole moment.
 }
 
 \vfill
