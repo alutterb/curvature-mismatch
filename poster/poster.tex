@@ -106,7 +106,7 @@ one entry per pair of manifold directions. $w_N$ is the part of $w$ pointing off
 }%
 \hfill
 \col{\colw}{%
-\heading{2\quad What we measured}
+\heading{2\quad Measurements}
 \pt{86{,}471 galaxies and four catalogue labels: $r$-band magnitude, photometric redshift, smooth fraction and stellar mass. Embeddings from a ViT-B and four further pretrained encoders.}
 \pt{An auto-encoder's decoder maps 16 coordinates onto the manifold, and its derivatives give $\mathrm{II}$ at each held-out galaxy. On a synthetic surface with known curvature, its mean bending matches the truth in direction (cosine 0.999) and size (ratio~1.00).}
 \pt{A ridge linear probe, at a fixed penalty $\alpha=100$ and at a tuned penalty $\alpha^*$.}
@@ -116,7 +116,7 @@ one entry per pair of manifold directions. $w_N$ is the part of $w$ pointing off
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 2: the figure
-\heading{3\quad The decoder finds the bend the probe uses, at that galaxy}
+\heading{3\quad Geometry Matters}
 {\rag At $\alpha=100$, keeping the bend beats removing it at 79--99\% of anchors, but least squares favours keeping a fitted piece. So we keep the fitted weight and swap only the bending it reads for one of equal size, to ask whether the decoder's bend there is the one the probe uses.\par}
 
 \begin{center}
@@ -133,7 +133,7 @@ one entry per pair of manifold directions. $w_N$ is the part of $w$ pointing off
 % ---------------------------------------------------------------- row 3
 \noindent
 \col{\colw}{%
-\heading{4\quad Where the two curvatures disagree}
+\heading{4\quad On Disagreements}
 We rank anchors by the cosine between $K_S$ and the part of the label's curvature it has to reproduce. With the tuned probe, removing the bend lowers the error at
 
 \begin{center}
