@@ -100,9 +100,9 @@ A linear probe reads a quantity such as redshift off frozen embeddings $x$ with 
   \end{scope}
 \end{tikzpicture}
 
-Along the manifold, $\hat y$ has a second derivative even though it is linear in $x$: the $16\times16$ matrix
-\[ K=\langle w_N,\mathrm{II}\rangle, \]
-one entry per pair of manifold directions. $w_N$ is the part of $w$ pointing off the manifold; the second fundamental form $\mathrm{II}$ says how the manifold bends. We test $K_S$, its part from bending within the unit sphere. Where the label's curvature $H$ differs, the squared error on a patch of scale~$s$ grows by $\mbox{½}\,s^4\lVert H-K\rVert^2$.
+Along the manifold, $\hat y$ has a second derivative even though it is linear in $x$:
+\[ K=\langle w_N,\mathrm{II}\rangle. \]
+$w_N$ is the part of $w$ pointing off the manifold; the second fundamental form $\mathrm{II}$ says how the manifold bends. We test $K_S$, its part from bending within the unit sphere. Where the label's curvature $H$ differs, the squared error on a patch of scale~$s$ grows by $\mbox{½}\,s^4\lVert H-K\rVert^2$.
 }%
 \hfill
 \col{\colw}{%
@@ -144,7 +144,7 @@ most misaligned fifth & most aligned fifth
 \end{tabular}
 \end{center}
 
-The tuned probe can still gain from a weight that changes from one neighbourhood to the next. On half of each neighbourhood we fit a ridge correction along the decoder's 136 bending directions, slope fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. Under half of that gain is curvature, and that part is larger where the bend is less aligned with the label's curvature.
+The tuned probe can still gain from a weight that changes from one neighbourhood to the next. On half of each neighbourhood we fit a ridge correction along the decoder's 136 bending directions, slope fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. The part of that gain from curvature is larger where the bend is less aligned with the label's curvature.
 }%
 \hfill
 \col{\colw}{%
