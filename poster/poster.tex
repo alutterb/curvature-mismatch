@@ -67,7 +67,7 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   \tikzset{panel/.style={rounded corners=0.3cm,fill=soft!5,draw=soft!35,line width=1.5pt}}
   % Four boxes on a 2 x 2 grid that fills the column; each graph and its labels sit inside its own box.
   \path[panel] (0.05,0) rectangle (13.85,6.4);      \path[panel] (14.95,0) rectangle (26.75,6.4);
-  \path[panel] (0.05,-6.45) rectangle (13.85,-0.5);  \path[panel] (14.95,-6.45) rectangle (26.75,-0.5);
+  \path[panel] (0.05,-6.45) rectangle (26.75,-0.5);
   % Top left: the manifold cut by the probe's level lines.
   \begin{scope}[shift={(0.7,1.6)},x=0.93cm,y=0.8cm]
   \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
@@ -103,16 +103,20 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
     }
   \end{scope}
   % Bottom: the probe's curvature K (green) against the label's H (dashed); the shaded gap is the error term.
-  \foreach \xo/\lc/\word/\verb in {0.7/-0.48/matched/helps, 15.15/0.22/mismatched/hurts}{
-    \begin{scope}[shift={(\xo,-5.15)}]
+  % Labels in a column on the left; the two graphs to the right, tied to their labels by the markers A and B.
+  \tikzset{tag/.style={circle,fill=ink,text=white,font=\smallsize\bfseries,inner sep=0pt,minimum size=0.8cm}}
+  \draw[cross,line width=4pt] (0.7,-1.35) -- (1.7,-1.35) node[anchor=west,cross,font=\smallsize\bfseries] {probe $K$};
+  \draw[ink,dashed,line width=2.5pt] (5.3,-1.35) -- (6.3,-1.35) node[anchor=west,ink,font=\smallsize\bfseries] {label $H$};
+  \node[tag] at (1.1,-2.6) {A};  \node[anchor=west,font=\bodysize\bfseries] at (1.7,-2.6) {matched: helps};
+  \node[tag] at (1.1,-3.85) {B}; \node[anchor=west,font=\bodysize\bfseries] at (1.7,-3.85) {mismatched: hurts};
+  \node[anchor=west,soft,inner sep=0pt] at (0.7,-5.1) {{\color{gap}\rule{0.6cm}{0.45cm}}\,curvature error $\propto\lVert H-K\rVert^2$};
+  \foreach \xo/\lc/\tg in {12.3/-0.48/A, 19.9/0.22/B}{
+    \begin{scope}[shift={(\xo,-5.15)},x=1.2cm]
       \fill[gap] plot[domain=0:5,samples=30] (\x,{2.6-0.56*(\x-2.5)^2}) -- plot[domain=5:0,samples=30] (\x,{2.6+\lc*(\x-2.5)^2}) -- cycle;
       \draw[ink,dashed,line width=2.5pt,domain=0:5,samples=30] plot (\x,{2.6+\lc*(\x-2.5)^2});
       \draw[cross,line width=4pt,domain=0:5,samples=30] plot (\x,{2.6-0.56*(\x-2.5)^2});
-      \node[anchor=west,font=\bodysize\bfseries,align=left] at (5.3,2.0) {\word:\\\verb};
+      \node[tag] at (2.5,3.55) {\tg};
     \end{scope}}
-  \draw[cross,line width=4pt] (0.7,-1.3) -- (1.7,-1.3) node[anchor=west,cross,font=\smallsize\bfseries] {probe $K$};
-  \draw[ink,dashed,line width=2.5pt] (5.9,-1.3) -- (6.9,-1.3) node[anchor=west,ink,font=\smallsize\bfseries] {label $H$};
-  \node[anchor=west,soft,inner sep=0pt,align=left] at (20.45,-5.1) {{\color{gap}\rule{0.6cm}{0.45cm}}\,curvature\\error $\propto\lVert H-K\rVert^2$};
 \end{tikzpicture}
 }%
 \hfill
