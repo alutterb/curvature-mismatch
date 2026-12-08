@@ -52,7 +52,8 @@ for ax, names, vals, col, tcol, title, fmt in ((axs[0], QN, qg, BLUE, BLUE, "mol
     ax.tick_params(axis="y", length=0, pad=8, labelsize=PT, labelcolor=tcol)
     ax.set_title(title, color=tcol, fontsize=PT, fontweight="bold", loc="left", pad=6)
     ax.set_ylim(-0.5, len(keys) - 0.5)
-axs[0].set_xlim(0, 0.066)
+axs[0].set_xlim(0, 0.072)  # room for the value labels inside each panel
+fig.get_layout_engine().set(wspace=0.2)  # a clear gap between the two panels
 fig.supxlabel("held-out local $R^2$ gain from the bend correction (same scale in both)", color=SOFT, fontsize=PT - 2)
 fig.savefig(HERE / "poster_fig_qm9.pdf")
 print("wrote poster_fig_qm9.pdf", {k: round(x, 6) for k, x in {**qg, **vg}.items()})

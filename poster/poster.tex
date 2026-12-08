@@ -22,6 +22,7 @@
 \definecolor{tint}{HTML}{EAF2F9}     % the message band
 \definecolor{soft}{HTML}{4D4D4D}
 \definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
+\definecolor{gap}{HTML}{F5D5C8}      % the probe-label gap in panel 1
 
 \pagestyle{empty}
 % Ragged right, hyphenation kept.
@@ -87,21 +88,31 @@ A linear probe $\hat y=w\cdot x+b$ reads a label off embeddings $x$ that lie nea
   \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$w$};
   % The same crossings traced out: \hat y against position along the arc (arc length, left to right).
   % Heights use the diagram's own scale, so each dot sits level with its dashed line.
-  \begin{scope}[xshift=14.6cm,x=9.6cm]
+  \begin{scope}[xshift=15.0cm,x=9.4cm]
     \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {along the manifold};
-    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[left=2pt,ink] {$\hat y$};
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[left=2pt,ink] {$\hat y,\,y$};
+    % A label that curves less than the probe (same value and slope at the middle); the gap between them is shaded.
+    \fill[gap] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
+      (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
+      (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
+      (1.000,-0.300)} -- plot[domain=1:0,samples=21] (\x,{3.45-6*(\x-0.5)^2}) -- cycle;
+    \draw[ink,dashed,line width=3pt,domain=0:1,samples=41,smooth] plot (\x,{3.45-6*(\x-0.5)^2});
+    \node[ink,anchor=south west,inner sep=2pt] at (0.78,2.95) {label $y$};
+    \node[cross,font=\smallsize\bfseries] at (0.5,1.5) {probe $\hat y$};
+    \draw[ink,line width=1.5pt] (0.975,1.0) -- (1.03,1.0) node[anchor=west,font=\smallsize\bfseries,inner sep=3pt] {gap};
     \draw[cross,line width=4pt] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
       (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
       (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
       (1.000,-0.300)};
-    \foreach \f/\yy/\lab/\side in {0.067/0.5/1/south east,0.179/1.7/2/south east,0.328/2.9/3/south east,
-                                   0.672/2.9/3/south west,0.821/1.7/2/south west,0.933/0.5/1/south west}{
+    % Value labels sit inside the arch, clear of the label curve and the shading.
+    \foreach \f/\yy/\lab/\side in {0.067/0.5/1/north west,0.179/1.7/2/north west,0.328/2.9/3/north west,
+                                   0.672/2.9/3/north east,0.821/1.7/2/north east,0.933/0.5/1/north east}{
       \fill[cross] (\f,\yy) circle [radius=0.24cm] node[anchor=\side,inner sep=4pt,ink] {\lab};
     }
   \end{scope}
 \end{tikzpicture}
 
-So along the manifold the straight probe curves, with the manifold's bend. Where the label curves differently, the gap adds to the local error.
+So along the manifold the straight probe curves, with the manifold's bend. Where the label curves differently, the shaded gap adds to the local error.
 
 {\smallsize\color{soft} Probe's curvature $K=\langle w_N,\mathrm{II}\rangle$ ($w_N$: the part of $w$ off the manifold; $\mathrm{II}$: the manifold's bending); added error $\mbox{½}\,s^4\lVert H-K\rVert^2$ on a patch of scale $s$, for label curvature $H$.\par}
 }%
@@ -112,11 +123,12 @@ So along the manifold the straight probe curves, with the manifold's bend. Where
 \begin{tabular}{@{}r@{\hspace{0.6cm}}l@{}}
 \stat{86{,}471} & galaxies, four catalogue labels\\[0.1cm]
 \stat{5} & pretrained encoders (ViT-B and four more)\\[0.1cm]
-\stat{16} & decoder coordinates: how the manifold bends\\[0.1cm]
+\stat{16} & coordinates of an autoencoder; its decoder,\\ & trained without labels, gives the bending\\[0.1cm]
 \stat{512} & anchors $\times$ 2{,}048 neighbours: local $R^2$
 \end{tabular}
 
-{\smallsize\color{soft} On a synthetic surface the decoder's bending matches the truth: cosine 0.999, size ratio 1.00.\par}
+{\smallsize\color{soft} Synthetic check, trace of the bending: cosine 0.999, size ratio 1.00.\par}
+\vspace{0.3cm}
 
 \begin{tikzpicture}[x=6.2cm,y=1cm,font=\smallsize,baseline=(top)]
   \useasboundingbox (-0.45,-1.0) rectangle (1.62,4.9);
@@ -126,6 +138,7 @@ So along the manifold the straight probe curves, with the manifold's bend. Where
   \draw[own,line width=4pt,domain=-0.2:1.4,samples=40] plot (\x,{0.4+3.2*(\x-0.85)*(\x-0.85)});
   \draw[soft,dotted,line width=2pt] (0.5,0) -- (0.5,3.6);
   \foreach \t/\l in {0/remove,1/keep}{
+    \draw[soft,line width=1.2pt,densely dashed] (\t,0) -- (\t,{0.4+3.2*(\t-0.85)*(\t-0.85)});
     \fill[ink] (\t,{0.4+3.2*(\t-0.85)*(\t-0.85)}) circle [radius=0.2cm];
     \node[below,ink] at (\t,0) {$\t$: \l};
   }
@@ -140,11 +153,12 @@ So along the manifold the straight probe curves, with the manifold's bend. Where
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 2: the figure
 \heading{3\quad Geometry matters}
-{\rag At the tuned $\alpha^*$, keeping the bend beats removing it at 93--99\% of anchors. To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
+{\rag At the tuned ridge penalty $\alpha^*$, keeping the bend beats removing it at 93--99\% of anchors.\par}
 
 \begin{center}
 \includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
-{\smallsize\color{soft} Best scale $t^*$ per anchor for four bendings; tuned $\alpha^*$, five encoders, four labels. Right of the dotted line, keeping beats removing.\par}
+\begin{minipage}{48cm}\centering\smallsize\color{soft} Best scale $t^*$ per anchor for four bendings; tuned $\alpha^*$, five encoders, four labels; grey dotted: a random direction, for reference. To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par
+\end{minipage}
 \end{center}
 
 \noindent
@@ -161,7 +175,7 @@ Rank anchors by how well the probe's bend lines up with the label's curvature (t
 
 \vspace{0.1cm}
 {\centering{\bfseries\color{accent} Removing the bend helps more often\\ where the two curvatures disagree\par}
-\vspace{0.1cm}{\smallsize\color{soft} share of anchors where removing the bend wins\par}}
+\vspace{0.1cm}{\smallsize\color{soft} share of anchors where removing the bend wins (ViT-B, four labels)\par}}
 \vspace{0.2cm}
 \begin{tikzpicture}[x=1.9cm,y=1cm]
   \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {disagree\\{\smallsize(most misaligned fifth)}};
@@ -176,7 +190,7 @@ Rank anchors by how well the probe's bend lines up with the label's curvature (t
 
 
 \vspace{0.2cm}
-{\bfseries\color{accent}So correct the bend locally.} A bend correction, fitted on half of each neighbourhood along the decoder's 136 bending directions and scored on the other half, raises held-out local $R^2$ by 0.0059 to 0.0095 on ViT-B (grey bars, right). Its curvature part is larger where the bend is less aligned.
+{\bfseries\color{accent}So correct the bend locally.} Rather than removing the bend, refit it on half of each neighbourhood: local $R^2$ on the other half rises by 0.0059 to 0.0095 on ViT-B (grey bars, right). Its curvature part is larger where the bend is less aligned.
 }%
 \hfill
 \col{\colw}{%
@@ -185,12 +199,13 @@ Rank anchors by how well the probe's bend lines up with the label's curvature (t
 \pt{\textbf{Read accuracy by neighbourhood:} the dimmest third's local $R^2$ is up to 0.22 lower (three of four labels), mostly label noise.}
 \pt{\textbf{Refine locally} with the bend correction, where a decoder exists.}
 
+\vspace{0.1cm}{\color{soft}\rule{\linewidth}{1.5pt}}\par\vspace{0.1cm}
 \heading{Beyond galaxies}
-{\raggedright The same bend correction on 130{,}744 QM9 molecules (MoLFormer-XL, four labels):\par}
+{\raggedright\bfseries\color{accent} On 130{,}744 QM9 molecules, the bend correction removes 18 to 22\% of the tuned probe's local error for three of four labels (8\% for the dipole moment).\par}
 
 \vspace{0.1cm}\noindent\includegraphics{figures/poster_fig_qm9.pdf}
 
-It removes 18 to 22\% of the tuned probe's local error (8\% for the dipole moment).
+{\smallsize\color{soft} MoLFormer-XL, four labels. The probe fits the dipole moment least well (local $R^2$ 0.35, against 0.74 to 0.80 for the others).\par}
 }
 
 \vfill
