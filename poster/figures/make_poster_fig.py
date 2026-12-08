@@ -24,7 +24,7 @@ plt.rcParams.update({"font.family": "Open Sans", "mathtext.fontset": "custom", "
 
 STY = {"S_model": dict(color=BLUE, ls="-", lw=8), "shuffle": dict(color=ORANGE, ls="--", lw=5),
        "rot_tangent": dict(color=PURPLE, ls="-.", lw=5), "rot_normal": dict(color="#808080", ls=":", lw=7)}
-NAMES = {"S_model": "own bending", "shuffle": "a distant anchor's bending", "rot_tangent": "own, directions rotated",
+NAMES = {"S_model": "own bending", "shuffle": "a distant anchor's bending", "rot_tangent": "own bending, directions rotated",
          "rot_normal": "random direction"}
 
 ts, helps = {f: [] for f, _ in FORMS}, {f: [] for f, _ in FORMS}
@@ -71,6 +71,6 @@ ax.set_yticks([])
 ax.spines[["left", "top", "right"]].set_visible(False)
 ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
 fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False, handlelength=2.2, labelspacing=0.3, columnspacing=2.5,
-           title="keeping the bend lowers local error at", title_fontsize=PT)
+           title="share of anchors where keeping the bend lowers local error", title_fontsize=PT)
 fig.savefig(HERE / "poster_fig1.pdf")
 print("wrote poster_fig1.pdf", rng)
