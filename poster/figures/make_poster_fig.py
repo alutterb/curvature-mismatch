@@ -13,7 +13,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "paper/latex/figures"))
 
 import numpy as np  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
 from fig_common import ENCODERS, FORMS, LABELS, BLUE, ORANGE, PURPLE, ctl_tstar, geom, pct_range, plt  # noqa: E402
 
 PT = 26  # type size at print size; the figure is placed at 100% on the poster
@@ -24,8 +23,8 @@ plt.rcParams.update({"font.family": "Open Sans", "mathtext.fontset": "custom", "
 
 STY = {"S_model": dict(color=BLUE, ls="-", lw=8), "shuffle": dict(color=ORANGE, ls="--", lw=5),
        "rot_tangent": dict(color=PURPLE, ls="-.", lw=5), "rot_normal": dict(color="#808080", ls=":", lw=7)}
-NAMES = {"S_model": "own bending", "shuffle": "a distant anchor's bending", "rot_tangent": "own bending, directions rotated",
-         "rot_normal": "random direction"}
+NAMES = {"S_model": "own bending", "shuffle": "distant anchor's", "rot_tangent": "rotated",
+         "rot_normal": "random"}
 
 ts, helps = {f: [] for f, _ in FORMS}, {f: [] for f, _ in FORMS}
 for enc in ENCODERS:
@@ -46,17 +45,17 @@ assert rng == {"S_model": (93, 99), "shuffle": (28, 69), "rot_tangent": (3, 9), 
 # bending lie outside), piled into the end bins as in the paper. Same bin width, 0.1.
 lo, hi = -1.0, 2.5
 bins = np.linspace(lo, hi, 36)
-fig, ax = plt.subplots(figsize=(52 / 2.54, 17 / 2.54), layout="constrained")
+fig, ax = plt.subplots(figsize=(52 / 2.54, 25 / 2.54), layout="constrained")
 ax.axvspan(0.5, hi, color="#EAF2F9", zorder=0)  # the side where keeping beats removing
 ax.axvspan(lo, 0.5, color="#F4F1EA", zorder=0)  # the side where removing beats keeping, a neutral sand
-handles = []
+peak = {}
 for f, _ in FORMS:
     a, b = rng[f]
     t = np.clip(np.concatenate(ts[f]), lo + 1e-9, hi - 1e-9)
     if f == "S_model":  # the main result, filled so it reads first
         ax.hist(t, bins=bins, density=True, histtype="stepfilled", color=BLUE, alpha=0.22, lw=0)
-    ax.hist(t, bins=bins, density=True, histtype="step", **STY[f])
-    handles.append(Line2D([], [], **STY[f], label=f"{NAMES[f]}: {a}–{b}%"))
+    h, _, _ = ax.hist(t, bins=bins, density=True, histtype="step", **STY[f])
+    peak[f] = h.max()
 ax.axvline(0.5, color="#444444", lw=2.5, ls=":")
 ax.axvline(1.0, ymax=0.86, color="#444444", lw=2.5)  # stops below the arrow's label
 ax.set_xlim(lo, hi)
@@ -71,12 +70,24 @@ ax.annotate("", xy=(-0.45, 0.93), xytext=(0.47, 0.93), xycoords=("data", "axes f
 ax.text(0.47, 0.97, "removing beats keeping", transform=ax.get_xaxis_transform(), ha="right", va="bottom",
         fontweight="bold")
 ax.set_xticks([-1, 0, 0.5, 1, 2], ["−1", "0", "½", "1", "2"])
-ax.set_xlabel("best scale $t^*$ of the bend   ($t=0$ removes it, $t=1$ keeps it)")
-ax.set_ylabel("density of anchors")
+ax.set_xlabel("best scale $t^*$")
+ax.set_ylabel("anchors")
 ax.set_yticks([])
 ax.spines[["left", "top", "right"]].set_visible(False)
 ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
-fig.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False, handlelength=2.2, labelspacing=0.3, columnspacing=2.5,
-           title="share of anchors where keeping the bend lowers local error", title_fontsize=PT)
+# Each curve is named on the plot, with its share of anchors where keeping wins and what it shows.
+P = peak["S_model"]
+COL = {"S_model": BLUE, "shuffle": "#A86F00", "rot_tangent": "#A8457E", "rot_normal": "#5A5A5A"}
+NOTE = {"S_model": "beats distant: 92–99%", "shuffle": "", "rot_tangent": "directions matter",
+        "rot_normal": ""}
+for f, x, y, ha in (("S_model", 1.75, 0.86, "left"), ("shuffle", 1.72, 0.62, "left"),
+                    ("rot_tangent", -0.80, 1.00, "left"), ("rot_normal", -0.80, 0.78, "left")):
+    a, b = rng[f]
+    ax.text(x, y * P, f"{NAMES[f]}: {a}–{b}%", color=COL[f], fontweight="bold", ha=ha, va="bottom")
+    # A short line in the curve's own style sits before its name, so name and curve match at a glance.
+    ax.plot([x - 0.17, x - 0.03], [y * P + 0.035 * P] * 2, clip_on=False, solid_capstyle="butt",
+            **{**STY[f], "lw": min(STY[f]["lw"], 6)})
+    if NOTE[f]:
+        ax.text(x, y * P, NOTE[f], color=COL[f], ha=ha, va="top")
 fig.savefig(HERE / "poster_fig1.pdf")
 print("wrote poster_fig1.pdf", rng)

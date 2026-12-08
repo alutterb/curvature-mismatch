@@ -19,7 +19,6 @@
 \definecolor{own}{HTML}{0072B2}      % the figure's blue: own bending
 \definecolor{dist}{HTML}{A86F00}     % the figure's orange, darkened for text
 \definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
-\definecolor{tint}{HTML}{EAF2F9}     % the message band
 \definecolor{soft}{HTML}{4D4D4D}
 \definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
 \definecolor{gap}{HTML}{F5D5C8}      % the probe-label gap in panel 1
@@ -54,22 +53,12 @@ Austin Lutterbach$^{1,2}$ \quad Angus Hoy$^{1,2}$ \quad Jasper Chong$^{1,2,3}$ \
 $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland \quad $^4$EleutherAI \quad $^5$IUCAA \quad $^6$Harvard University\par}
 \end{center}
 
-\vspace{0.3cm}
-% ---------------------------------------------------------------- main message
-\noindent\colorbox{tint}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep}
-\centering\vspace{0.5cm}
-{\fontsize{34}{44}\selectfont A linear probe uses one weight vector, so the manifold sets its bend in each neighbourhood.\\
-That bend helps the probe where it lines up with the label's curvature and hurts where it does not.\par}
-\vspace{0.5cm}
-\end{minipage}}
-
-\vspace{0.7cm}
+\vspace{0.6cm}
 % ---------------------------------------------------------------- row 1
 \noindent
 \col{\colw}{%
 \heading{1\quad The probe bends with the manifold}
-A linear probe $\hat y=w\cdot x+b$ reads a label off embeddings $x$ that lie near a curved sheet, the manifold.
-
+\vspace{0.4cm}
 \begin{tikzpicture}[x=1cm,y=0.8cm,font=\smallsize,baseline=(base)]
   \coordinate (base) at (0,4);
   \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
@@ -85,21 +74,13 @@ A linear probe $\hat y=w\cdot x+b$ reads a label off embeddings $x$ that lie nea
     \fill[cross] (c-2) circle [radius=0.24cm] node[anchor=south west,inner sep=4pt,ink] {\lab};
   }
   \node[own,anchor=north west,font=\bodysize] at (-0.2,-0.3) {manifold};
-  \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$w$};
+  \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$\hat y=w\cdot x+b$};
   % The same crossings traced out: \hat y against position along the arc (arc length, left to right).
   % Heights use the diagram's own scale, so each dot sits level with its dashed line.
-  \begin{scope}[xshift=15.0cm,x=9.4cm]
-    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {along the manifold};
-    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[left=2pt,ink] {$\hat y,\,y$};
-    % A label that curves less than the probe (same value and slope at the middle); the gap between them is shaded.
-    \fill[gap] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
-      (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
-      (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
-      (1.000,-0.300)} -- plot[domain=1:0,samples=21] (\x,{3.45-6*(\x-0.5)^2}) -- cycle;
-    \draw[ink,dashed,line width=3pt,domain=0:1,samples=41,smooth] plot (\x,{3.45-6*(\x-0.5)^2});
-    \node[ink,anchor=south west,inner sep=2pt] at (0.78,2.95) {label $y$};
-    \node[cross,font=\smallsize\bfseries] at (0.5,1.5) {probe $\hat y$};
-    \draw[ink,line width=1.5pt] (0.975,1.0) -- (1.03,1.0) node[anchor=west,font=\smallsize\bfseries,inner sep=3pt] {gap};
+  \draw[-latex,line width=3pt,ink] (11.7,3.9) -- (13.9,3.9);
+  \begin{scope}[xshift=14.5cm,x=9.4cm]
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {};
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[above=2pt,cross,font=\smallsize\bfseries] {probe $\hat y$};
     \draw[cross,line width=4pt] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
       (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
       (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
@@ -112,43 +93,45 @@ A linear probe $\hat y=w\cdot x+b$ reads a label off embeddings $x$ that lie nea
   \end{scope}
 \end{tikzpicture}
 
-Along the manifold, $\hat y$ rises and falls with the bend, so the straight probe curves. Where the label curves differently, the shaded gap adds to the local error.
-
-{\smallsize\color{soft} The probe's curvature is $K=\langle w_N,\mathrm{II}\rangle$, where $w_N$ is the part of $w$ off the manifold and $\mathrm{II}$ is the manifold's bending. On a patch of scale $s$, a label of curvature $H$ adds error $\mbox{½}\,s^4\lVert H-K\rVert^2$.\par}
+\vspace{0.3cm}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\smallsize]
+  % Schematic: the probe's curvature K (green) against the label's H (dashed); the shaded gap is the error term.
+  \foreach \xo/\lc/\word/\verb in {0/-0.48/matched/helps, 13.6/0.22/mismatched/hurts}{
+    \begin{scope}[xshift=\xo cm]
+      \fill[gap] plot[domain=0:5,samples=30] (\x,{2.6-0.56*(\x-2.5)^2}) -- plot[domain=5:0,samples=30] (\x,{2.6+\lc*(\x-2.5)^2}) -- cycle;
+      \draw[ink,dashed,line width=2.5pt,domain=0:5,samples=30] plot (\x,{2.6+\lc*(\x-2.5)^2});
+      \draw[cross,line width=4pt,domain=0:5,samples=30] plot (\x,{2.6-0.56*(\x-2.5)^2});
+      \node[anchor=west,font=\bodysize\bfseries,align=left] at (5.4,2.0) {\word:\\\verb};
+    \end{scope}}
+  \draw[cross,line width=4pt] (0,3.75) -- (1.0,3.75) node[anchor=west,cross,font=\smallsize\bfseries] {probe $K$};
+  \draw[ink,dashed,line width=2.5pt] (5.2,3.75) -- (6.2,3.75) node[anchor=west,ink,font=\smallsize\bfseries] {label $H$};
+  \node[anchor=west,soft,inner sep=0pt,align=left] at (19.0,0.05) {{\color{gap}\rule{0.6cm}{0.45cm}}\,curvature\\error $\propto\lVert H-K\rVert^2$};
+\end{tikzpicture}
 }%
 \hfill
 \col{\colw}{%
 \heading{2\quad Measurements}
-\vspace{0.35cm}
-\begin{tabular}{@{}r@{\hspace{0.6cm}}l@{}}
-\stat{86{,}471} & galaxies, four catalogue labels\\[0.1cm]
-\stat{5} & pretrained encoders (ViT-B and four more)\\[0.1cm]
-\stat{16} & coordinates of an autoencoder trained without\\ & labels; differentiating its decoder gives the bending\\[0.1cm]
-\stat{512} & anchors, each with its 2{,}048 nearest neighbours;\\ & local $R^2$ is the probe's $R^2$ on them
-\end{tabular}
-
-{\smallsize\color{soft} Checked on a known surface: cosine 0.999, size ratio 1.00 for the trace.\par}
-\vspace{0.3cm}
+\vspace{1.2cm}
 
 \begin{tikzpicture}[x=1cm,y=1cm,font=\smallsize]
   \tikzset{flow/.style={-latex,line width=3pt,soft},cap/.style={anchor=north,ink,inner sep=2pt}}
   % galaxy image
-  \fill[black!88] (0.2,1.1) rectangle (3.1,4.0);
-  \shade[inner color=white,outer color=black!88,rotate around={28:(1.65,2.55)}] (1.65,2.55) ellipse (1.2cm and 0.5cm);
-  \node[cap] at (1.65,0.7) {galaxy};
-  \draw[flow] (3.5,2.55) -- (5.6,2.55) node[midway,above=3pt,ink] {encoder};
+  \fill[black!88] (0.2,1.3) rectangle (2.8,3.9);
+  \shade[inner color=white,outer color=black!88,rotate around={28:(1.5,2.6)}] (1.5,2.6) ellipse (1.05cm and 0.45cm);
+  \node[cap,anchor=north west,align=left,inner sep=0pt] at (0.1,0.95) {\textbf{\color{accent}86{,}471} galaxies\\\textbf{\color{accent}4} labels};
+  \draw[flow] (3.15,2.55) -- (5.65,2.55) node[midway,above=3pt,ink,align=center] {\textbf{\color{accent}5}\\[-2pt]encoders};
   % embeddings near a curved sheet
   \draw[own!30,line width=12pt,line cap=round] (6.1,1.3) .. controls (7.3,4.6) and (8.7,4.6) .. (9.9,1.3);
   \foreach \p in {(6.35,1.85),(6.7,2.75),(7.1,3.3),(7.55,3.65),(8.0,3.85),(8.5,3.6),(8.9,3.3),(9.25,2.8),(9.6,1.95),(7.8,3.45),(8.7,3.8)}
     \fill[own] \p circle (0.13cm);
-  \node[cap] at (8.0,0.7) {embeddings};
-  \draw[flow] (10.3,2.55) -- (12.8,2.55) node[midway,above=3pt,ink] {decoder};
+  \node[cap,align=center] at (8.0,0.5) {embeddings\\$d{=}\textbf{\color{accent}16}$};
+  \draw[flow] (10.3,2.55) -- (12.8,2.55) node[midway,above=3pt,ink,align=center] {label-free\\[-2pt]decoder};
   % the bending at one anchor
   \draw[own,line width=4pt] (13.2,1.3) .. controls (14.4,4.6) and (16.0,4.6) .. (17.2,1.3);
   \draw[soft,dashed,line width=1.5pt] (13.6,3.775) -- (16.8,3.775);
   \fill[ink] (15.2,3.775) circle (0.16cm);
-  \draw[-latex,line width=3pt,ink] (15.2,3.6) -- (15.2,2.3) node[anchor=north,inner sep=2pt] {$\mathrm{II}$};
-  \node[cap] at (15.2,0.7) {bending};
+  \draw[-latex,line width=3pt,ink] (15.2,3.6) -- (15.2,2.3);
+  \node[cap,align=center] at (15.2,0.5) {bending at \textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
   \draw[flow] (17.55,2.55) -- (19.45,2.55) node[midway,above=3pt,ink,align=center] {probe\\[-2pt]$\times\,t$};
   % the probe's bend, scaled by t
   \draw[soft,line width=3pt] (19.8,1.4) -- (26.6,1.4);
@@ -158,41 +141,31 @@ Along the manifold, $\hat y$ rises and falls with the bend, so the straight prob
   \node[cap,soft,font=\smallsize\bfseries] at (23.2,0.75) {$t{=}0$ removes};
 \end{tikzpicture}
 
-{\smallsize\color{soft} $t^*$, the best $t$, gives the lowest local error; keeping wins when $t^*>\mbox{½}$.\par}
 }
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 2: the figure
 \heading{3\quad Geometry matters}
-{\rag At the tuned ridge penalty $\alpha^*$, keeping the bend beats removing it at 93--99\% of anchors.\par}
 
 \begin{center}
 \includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
-\begin{minipage}{48cm}\centering\smallsize\color{soft} Each curve shows $t^*$ for one bending, pooled over anchors, five encoders and four labels at the tuned $\alpha^*$; the grey dotted one is a random direction, for reference. To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par
+\begin{minipage}{48cm}\centering\smallsize\color{soft} \%: keeping wins (tuned $\alpha^*$). To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par
 \end{minipage}
 \end{center}
 
-\noindent
-\col{17.4cm}{\textbf{\color{own}Own bending: peak at 1.} The decoder never sees a label, yet it gives the bend at the size the probe uses.}\hfill
-\col{17.4cm}{\textbf{\color{dist}Distant anchor's: peak near ½.} Own bending fits better at 92--99\% of anchors, so the bend is local.}\hfill
-\col{17.4cm}{\textbf{\color{rot}Directions rotated: peak at 0.} Turned to other directions, the bend is best removed, so the directions matter.}
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 3
 \noindent
 \col{\colw}{%
 \heading{4\quad On disagreements}
-We rank anchors by how well the probe's bend lines up with the label's curvature (tuned probe).
-
-\vspace{0.1cm}
-{\centering{\bfseries\color{accent} Removing the bend helps more often\\ where the two curvatures disagree\par}
-\vspace{0.1cm}{\smallsize\color{soft} share of anchors where removing the bend wins (ViT-B, four labels)\par}}
+{\centering{\bfseries\color{accent} Removal wins {\color{soft}(ViT-B, $\alpha^*$)}\par}}
 \vspace{0.2cm}
 \begin{tikzpicture}[x=1.9cm,y=1cm]
-  \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {disagree\\{\smallsize(most misaligned fifth)}};
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {misaligned\\fifth};
   \fill[accent] (0,2.0) rectangle (5.81,3.8);
   \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,accent] at (5.9,2.9) {5.81\%};
-  \node[anchor=east,font=\bodysize,align=right] at (-0.2,0.5) {agree\\{\smallsize(most aligned fifth)}};
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,0.5) {aligned\\fifth};
   \fill[soft] (0,-0.4) rectangle (2.03,1.4);
   \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,soft] at (2.12,0.5) {2.03\%};
   \draw[line width=2pt,soft] (0,-0.6) -- (0,4.0);
@@ -201,26 +174,117 @@ We rank anchors by how well the probe's bend lines up with the label's curvature
 
 
 \vspace{0.2cm}
-{\bfseries\color{accent}So correct the bend locally.} Rather than removing the bend, we refit it on half of each neighbourhood, and local $R^2$ on the other half rises by 0.0059 to 0.0095 on ViT-B (grey bars, right). The part of that gain from curvature is larger where the bend is less aligned.
+{\bfseries\color{accent}Local refit} {\smallsize\color{soft}(more where less aligned)}\par
+{\smallsize {\color{soft}\rule{0.5cm}{0.4cm}}\,\textbf{\color{soft}galaxies (ViT-B)}\quad {\color{own}\rule{0.5cm}{0.4cm}}\,\textbf{\color{own}130{,}744 QM9 molecules}\par}
+\vspace{0.2cm}
+\begin{tikzpicture}[x=1.2cm,y=1.1cm,font=\smallsize]
+  % Schematic: the probe (green) against the label (dashed); the refit narrows the gap. Gain: paper Sec. 5.
+  % The label (dashed) stays; the refit flattens the probe's bend toward it.
+  \foreach \xo/\kk/\lab in {0/0.80/before, 7.6/0.34/after}{
+    \begin{scope}[xshift=\xo cm]
+      \fill[gap] plot[domain=0:4.4,samples=30] (\x,{3.2-\kk*(\x-2.2)^2}) -- plot[domain=4.4:0,samples=30] (\x,{3.2-0.26*(\x-2.2)^2}) -- cycle;
+      \draw[ink,dashed,line width=2.5pt,domain=0:4.4,samples=30] plot (\x,{3.2-0.26*(\x-2.2)^2});
+      \draw[cross,line width=4pt,domain=0:4.4,samples=30] plot (\x,{3.2-\kk*(\x-2.2)^2});
+    \end{scope}}
+  \draw[-latex,line width=3pt,soft] (4.6,1.9) -- (6.2,1.9) ;
+  % main.tex Appendix D: on 130,744 QM9 molecules the bend correction removes 18-22% of the tuned probe's
+  % local error for three labels and 8% for the dipole moment.
+  \begin{scope}[xshift=18.2cm,x=0.22cm]
+    \node[anchor=west,ink,font=\smallsize\bfseries] at (-14,3.5) {QM9 error removed};
+    \fill[own] (0,2.25) rectangle (18,2.85); \fill[own!35] (18,2.25) rectangle (22,2.85);
+    \node[anchor=west,own,font=\smallsize\bfseries] at (22.3,2.55) {18--22\%};
+    \fill[own] (0,1.25) rectangle (8,1.85); \node[anchor=west,own,font=\smallsize\bfseries] at (8.3,1.55) {8\%};
+    \node[anchor=east,ink] at (-0.6,2.55) {3 labels};
+    \node[anchor=east,ink] at (-0.6,1.55) {dipole};
+    \draw[soft,line width=1.5pt] (0,1.15) -- (0,2.95);
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{0.3cm}
+\begin{tikzpicture}[y=1.15cm,font=\smallsize]
+  % main.tex Table 4, tuned probe, d = 16: curved share of a neighbourhood's held-out variance 0.06-0.08 (galaxies)
+  % and 0.12-0.15 (QM9); held-out local R^2 gain of the bend correction 0.0059-0.0095 and 0.044-0.049.
+  \begin{scope}[x=80cm]   % curved share, 0 to 0.15
+    \foreach \v in {0,0.05,0.10,0.15} \draw[soft!40,line width=1pt] (\v,2.15) -- (\v,3.75);
+    \foreach \v in {0,0.15} \node[soft,anchor=south,inner sep=2pt] at (\v,3.75) {\v};
+    \fill[soft] (0,3.0) rectangle (0.06,3.55); \fill[soft!35] (0.06,3.0) rectangle (0.08,3.55);
+    \node[anchor=west,soft,font=\smallsize\bfseries] at (0.081,3.27) {0.06--0.08};
+    \fill[own] (0,2.35) rectangle (0.12,2.9); \fill[own!35] (0.12,2.35) rectangle (0.15,2.9);
+    \node[anchor=west,own,font=\smallsize\bfseries] at (0.151,2.62) {0.12--0.15};
+  \end{scope}
+  \begin{scope}[x=240cm]  % gain, 0 to 0.05
+    \foreach \v in {0,0.025,0.05} \draw[soft!40,line width=1pt] (\v,-0.2) -- (\v,1.4);
+    \foreach \v in {0,0.05} \node[soft,anchor=north,inner sep=2pt] at (\v,-0.2) {\v};
+    \fill[soft] (0,0.65) rectangle (0.0059,1.2); \fill[soft!35] (0.0059,0.65) rectangle (0.0095,1.2);
+    \node[anchor=west,soft,font=\smallsize\bfseries] at (0.0097,0.92) {0.0059--0.0095};
+    \fill[own] (0,0.0) rectangle (0.044,0.55); \fill[own!35] (0.044,0.0) rectangle (0.049,0.55);
+    \node[anchor=west,own,font=\smallsize\bfseries] at (0.0492,0.27) {0.044--0.049};
+  \end{scope}
+  \node[anchor=east,ink,align=right] at (-0.3,2.95) {curved\\variance share};
+  \node[anchor=east,ink,align=right] at (-0.3,0.6) {local $R^2$\\gain};
+  \draw[-latex,line width=2.5pt,soft] (-1.6,2.0) -- (-1.6,1.55);
+  \draw[soft,line width=1.5pt] (0,-0.2) -- (0,3.75);
+\end{tikzpicture}
 }%
 \hfill
 \col{\colw}{%
 \heading{5\quad For catalogue work}
-\pt{\textbf{Tune the ridge penalty,} so the bend can match the label.}
-\pt{\textbf{Read accuracy by neighbourhood:} in the third of neighbourhoods with the dimmest galaxies, local $R^2$ is up to 0.22 lower (three of four labels), mostly from label noise.}
-\pt{\textbf{Refine locally} with the bend correction, where a decoder exists.}
+{\bfseries\color{accent}Tune ridge penalty} {\smallsize\color{soft}(\% keeping wins)}\par
+\begin{tikzpicture}[x=0.16cm,y=1cm,font=\smallsize]
+  % Geometry-control records: alpha = 100 gives 79-99% (paper Sec. 5), tuned alpha* 93-99% (panel 3).
+  \draw[soft,line width=1.5pt] (0,-0.25) -- (0,1.65);
+  \foreach \v in {0,50,100} \node[soft,anchor=north,inner sep=2pt] at (\v,-0.3) {\v\%};
+  % Appendix A: alpha* is 0.1 or 0.32 in every cell.
+  \node[anchor=east] at (-1,1.2) {$\alpha{=}100$};  \node[anchor=east] at (-1,0.2) {tuned $\alpha^*$ (0.1, 0.32)};
+  \fill[soft] (0,0.92) rectangle (79,1.48); \fill[soft!35] (79,0.92) rectangle (99,1.48);
+  \node[white,anchor=east,font=\smallsize\bfseries] at (78,1.2) {79--99\%};
+  \fill[own] (0,-0.08) rectangle (93,0.48); \fill[own!35] (93,-0.08) rectangle (99,0.48);
+  \node[white,anchor=east,font=\smallsize\bfseries] at (92,0.2) {93--99\%};
+\end{tikzpicture}
 
-\vspace{0.1cm}{\color{soft}\rule{\linewidth}{1.5pt}}\par\vspace{0.1cm}
-\heading{Beyond galaxies}
-{\raggedright\bfseries\color{accent} On 130{,}744 QM9 molecules (MoLFormer-XL), the bend correction removes 18 to 22\% of the tuned probe's local error for three of four labels (8\% for the dipole moment).\par}
+{\bfseries\color{accent}Remove noise floor} {\smallsize\color{soft}($\lVert H\rVert^2$)}\par
+\vspace{0.1cm}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\smallsize]
+  % Appendix B: the floor is 45-66% of the estimated ||H||^2 (median 0.51 over the 20 encoder-label cells).
+  \fill[dist!60] (0,2.6) rectangle (0.51*17,3.3); \fill[accent] (0.51*17,2.6) rectangle (17,3.3);
+  \node[ink,font=\smallsize\bfseries] at (0.255*17,2.95) {noise floor 51\%};
+  \node[white,font=\smallsize\bfseries] at (0.755*17,2.95) {curvature};
+  \draw[ink,line width=2pt] (0.45*17,2.45) -- (0.45*17,2.55) -- (0.66*17,2.55) -- (0.66*17,2.45);
+  \node[ink,anchor=north,inner sep=2pt] at (0.555*17,2.45) {45--66\%};
+  % alpha = 100, encoders (of 5) whose association with local R^2 is negative with an interval excluding zero:
+  % before, the mismatch (Table 1: magnitude 3/0, redshift 5/0); with the floor removed (Appendix B): magnitude 0, redshift 3.
+  \node[anchor=west,ink,font=\smallsize\bfseries] at (0,1.25) {encoders: mismatch $\to$ lower local $R^2$ ($\alpha{=}100$)};
+  \foreach \y/\lab/\a/\b in {0.45/magnitude/3/0, -0.35/redshift/5/3}{
+    \node[anchor=east] at (4.6,\y) {\lab};
+    \foreach \i in {1,...,5}{
+      \ifnum\i>\a \draw[soft,line width=1.5pt] (4.6+0.65*\i,\y) circle (0.22cm); \else \fill[accent] (4.6+0.65*\i,\y) circle (0.24cm); \fi
+      \ifnum\i>\b \draw[soft,line width=1.5pt] (13.6+0.65*\i,\y) circle (0.22cm); \else \fill[accent] (13.6+0.65*\i,\y) circle (0.24cm); \fi
+    }
+    \draw[-latex,line width=2.5pt,soft] (8.4,\y) -- (13.4,\y);
+  }
+  \node[soft,anchor=north,inner sep=3pt] at (10.9,-0.55) {floor removed};
+\end{tikzpicture}
 
-\vspace{0.1cm}\noindent\includegraphics{figures/poster_fig_qm9.pdf}
+{\bfseries\color{accent}Accuracy by neighbourhood}\par
+{\smallsize\color{soft}faint vs bright third (ViT-B, $\alpha{=}100$): {\color{accent}\rule{0.5cm}{0.4cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.5cm}{0.4cm}}\,\textbf{\color{dist}noise-share rise}\par}
+\vspace{0.15cm}
+\begin{tikzpicture}[x=45cm,y=1cm,font=\smallsize]
+  % Appendix B, Neighbourhood types: local R^2 lower by 0.13, 0.14, 0.22; label-noise share higher by 0.19, 0.11, 0.18.
+  \foreach \y/\lab/\d/\n in {2.6/magnitude/0.13/0.19, 1.3/redshift/0.14/0.11, 0.0/smooth fraction/0.22/0.18}{
+    \node[anchor=east] at (-0.005,\y) {\lab};
+    \fill[accent] (0,\y+0.02) rectangle (\d,\y+0.58); \node[anchor=west,accent,font=\smallsize\bfseries,inner sep=4pt] at (\d,\y+0.3) {\d};
+    \fill[dist!60] (0,\y-0.58) rectangle (\n,\y-0.02); \node[anchor=west,dist,font=\smallsize\bfseries,inner sep=4pt] at (\n,\y-0.3) {\n};
+  }
+  \draw[soft,line width=1.5pt] (0,-0.7) -- (0,3.3);
+\end{tikzpicture}
 
-{\smallsize\color{soft} The dipole moment's probe fits least well (local $R^2$ 0.35, against 0.74 to 0.80).\par}
+
+
+
 }
 
 \vfill
 % ---------------------------------------------------------------- footer
 {\color{soft}\rule{\textwidth}{1.5pt}}\par\vspace{-0.25cm}
-{\smallsize\color{soft} Machine Learning and the Physical Sciences, 2026 \hfill Code, records and notebooks: \textbf{\color{ink}github.com/alutterb/galaxy-curvature}\par}
+{\smallsize\color{soft} ML4PS 2026 \hfill \textbf{\color{ink}github.com/alutterb/galaxy-curvature}\par}
 \end{document}
