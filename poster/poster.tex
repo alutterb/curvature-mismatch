@@ -37,6 +37,10 @@
 \newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
 \newcommand{\col}[2]{\begin{minipage}[t]{#1}\bodysize\rag #2\end{minipage}}
 \newcommand{\colw}{26.8cm}
+\newcommand{\rowgap}{\vspace{1.4cm}}     % between the title block and each row
+\newcommand{\headgap}{\vspace{0.4cm}}    % between a section heading and its content
+\newcommand{\subgap}{\vspace{0.3cm}}     % between a chart's title and the chart
+\newcommand{\chartgap}{\vspace{0.7cm}}   % between two charts in one section
 \newcommand{\stat}[1]{{\fontsize{44}{48}\selectfont\bfseries\color{accent}#1}}
 
 \begin{document}
@@ -53,12 +57,12 @@ Austin Lutterbach$^{1,2}$ \quad Angus Hoy$^{1,2}$ \quad Jasper Chong$^{1,2,3}$ \
 $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland \quad $^4$EleutherAI \quad $^5$IUCAA \quad $^6$Harvard University\par}
 \end{center}
 
-\vspace{0.6cm}
+\rowgap
 % ---------------------------------------------------------------- row 1
 \noindent
 \col{\colw}{%
 \heading{1\quad The probe bends with the manifold}
-\vspace{0.4cm}
+\headgap
 \begin{tikzpicture}[x=1cm,y=0.8cm,font=\smallsize,baseline=(base)]
   \coordinate (base) at (0,4);
   \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
@@ -111,57 +115,57 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \hfill
 \col{\colw}{%
 \heading{2\quad Measurements}
-\vspace{0.9cm}
+\headgap
 
 \begin{tikzpicture}[x=1cm,y=1.9cm,font=\fontsize{27}{33}\selectfont]
   \tikzset{flow/.style={-latex,line width=4pt,soft},cap/.style={anchor=north,ink,inner sep=2pt}}
   % galaxy image
   \fill[black!88] (0,1.5) rectangle (2.2,3.0);
   \shade[inner color=white,outer color=black!88,rotate around={28:(1.1,2.25)}] (1.1,2.25) ellipse (0.9cm and 0.45cm);
-  \node[cap,anchor=north west,align=left,inner sep=0pt] at (0.1,0.95) {\textbf{\color{accent}86{,}471}\\galaxies\\\textbf{\color{accent}4} labels};
+  \node[cap,anchor=north west,align=left,inner sep=0pt] at (0.1,0.85) {\textbf{\color{accent}86{,}471}\\galaxies\\\textbf{\color{accent}4} labels};
   \draw[flow] (2.5,2.55) -- (6.15,2.55) node[pos=0.55,above=3pt,ink,align=center] {\textbf{\color{accent}5}\\[-2pt]encoders};
   % embeddings near a curved sheet
   \draw[own!30,line width=16pt,line cap=round] (6.6,1.3) .. controls (7.8,4.6) and (9.2,4.6) .. (10.4,1.3);
   \foreach \p in {(6.85,1.85),(7.2,2.75),(7.6,3.3),(8.05,3.65),(8.5,3.85),(9,3.6),(9.4,3.3),(9.75,2.8),(10.1,1.95),(8.3,3.45),(9.2,3.8)}
     \fill[own] \p circle (0.17cm);
-  \node[cap,align=center,anchor=north] at (8.5,0.5) {embeddings\\$d{=}\textbf{\color{accent}16}$};
+  \node[cap,align=center,anchor=north,inner sep=0pt] at (8.5,0.85) {embeddings\\$d{=}\textbf{\color{accent}16}$};
   \draw[flow] (10.8,2.55) -- (13.8,2.55) node[midway,above=3pt,ink,align=center] {label-free\\[-2pt]decoder};
   % the bending at one anchor
   \draw[own,line width=6pt] (14.2,1.3) .. controls (15.4,4.6) and (17,4.6) .. (18.2,1.3);
   \draw[soft,dashed,line width=1.5pt] (15,3.775) -- (17.6,3.775);
   \fill[ink] (16.2,3.775) circle (0.22cm);
   \draw[-latex,line width=4pt,ink] (16.2,3.6) -- (16.2,2.3);
-  \node[cap,align=center,anchor=north] at (16.2,0.5) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
+  \node[cap,align=center,anchor=north,inner sep=0pt] at (16.2,0.85) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
   \draw[flow] (18.55,2.55) -- (20.45,2.55) node[midway,above=3pt,ink,align=center] {probe\\[-2pt]$\times\,t$};
   % the probe's bend, scaled by t
   \draw[soft,line width=4pt] (20.8,1.4) -- (26.6,1.4);
   \draw[own!50,line width=4pt] (20.8,1.4) .. controls (22.8,2.75) and (24.6,2.75) .. (26.6,1.4);
   \draw[own,line width=6pt] (20.8,1.4) .. controls (22.8,4.1) and (24.6,4.1) .. (26.6,1.4);
   \node[own,font=\bfseries,anchor=south] at (23.7,3.4) {$t{=}1$ keeps};
-  \node[cap,soft,font=\bfseries] at (23.7,0.75) {$t{=}0$ removes};
+  \node[cap,soft,font=\bfseries,inner sep=0pt] at (23.7,0.78) {$t{=}0$ removes};
 \end{tikzpicture}
 
 }
 
-\vspace{0.75cm plus 1fill}
+\rowgap
 % ---------------------------------------------------------------- row 2: the figure
 \heading{3\quad Geometry matters}
-
-\begin{center}
-\includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
-\begin{minipage}{48cm}\centering\smallsize\color{soft} To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par
-\end{minipage}
-\end{center}
+\headgap
+{\centering\includegraphics{figures/poster_fig1.pdf}\par}
+\vspace{0.1cm}
+{\centering\smallsize\color{soft} To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
 
 
-\vspace{0.75cm plus 1fill}
+\rowgap
 % ---------------------------------------------------------------- row 3
 \noindent
 \col{\colw}{%
 \heading{4\quad On disagreements}
-{\centering{\bfseries\color{accent} Removal wins where curvatures disagree\par}}
-\vspace{0.2cm}
+\headgap
+{\bfseries\color{accent}Removal wins where curvatures disagree\par}
+\subgap
 \begin{tikzpicture}[x=1.9cm,y=1cm]
+  \path (-5.6cm,-0.8cm) (0cm,4.2cm);   % shared frame: label column 5.6 cm, height as in section 5
   \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {misaligned\\fifth};
   \fill[accent] (0,2.0) rectangle (5.81,3.8);
   \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,accent] at (5.9,2.9) {5.81\%};
@@ -170,55 +174,57 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,soft] at (2.12,0.5) {2.03\%};
   \draw[line width=2pt,soft] (0,-0.6) -- (0,4.0);
 \end{tikzpicture}
-\hfill\mbox{}
 
-
-\vspace{0.2cm}
+\chartgap
 {\bfseries\color{accent}Refitting the bend: gain in local $R^2$}\par
-\vspace{0.4cm}
-\begin{tikzpicture}[x=255cm,y=1.25cm,font=\smallsize]
+\subgap
+\begin{tikzpicture}[x=255cm,y=1cm,font=\smallsize]
+  \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 5's second chart
   % main.tex Table 4, tuned probe, d = 16: gain of the bend correction 0.0059-0.0095 (galaxies, ViT-B) and
   % 0.044-0.049 (QM9, MoLFormer-XL); curved share of a neighbourhood's held-out variance 0.12-0.15 vs 0.06-0.08,
   % "about twice as much curvature to read" (Appendix D). Appendix D: 18-22% of the tuned probe's local error
   % removed for three of the four QM9 labels (8% for the dipole moment).
-  \node[anchor=east,align=right,font=\bodysize] at (-0.002,2.75) {galaxies};
-  \fill[soft] (0,2.3) rectangle (0.0059,3.2); \fill[soft!35] (0.0059,2.3) rectangle (0.0095,3.2);
-  \node[anchor=west,soft,font=\bodysize\bfseries] at (0.0100,2.75) {0.0059--0.0095};
-  \node[anchor=east,align=right,font=\bodysize] at (-0.002,0.75) {molecules};
-  \fill[own] (0,0.3) rectangle (0.044,1.2); \fill[own!35] (0.044,0.3) rectangle (0.049,1.2);
-  \node[anchor=west,own,font=\bodysize\bfseries] at (0.0495,0.75) {0.044--0.049};
-  \node[white,anchor=west,font=\bodysize\bfseries] at (0.001,0.75) {labels twice as curved};
-  \draw[soft,line width=1.5pt] (0,0.1) -- (0,3.4);
+  \node[anchor=east,align=right,font=\bodysize] at (-0.2cm,4.9) {galaxies};
+  \fill[soft] (0,4.0) rectangle (0.0059,5.8); \fill[soft!35] (0.0059,4.0) rectangle (0.0095,5.8);
+  \node[anchor=west,soft,font=\bodysize\bfseries] at (0.0100,4.9) {0.0059--0.0095};
+  \node[anchor=east,align=right,font=\bodysize] at (-0.2cm,0.9) {molecules};
+  \fill[own] (0,0.0) rectangle (0.044,1.8); \fill[own!35] (0.044,0.0) rectangle (0.049,1.8);
+  \node[anchor=west,own,font=\bodysize\bfseries] at (0.0495,0.9) {0.044--0.049};
+  \node[white,anchor=west,font=\bodysize\bfseries] at (0.001,0.9) {labels twice as curved};
+  \draw[soft,line width=2pt] (0,-0.6) -- (0,6.4);
 \end{tikzpicture}
 }%
 \hfill
 \col{\colw}{%
 \heading{5\quad For catalogue work}
-{\bfseries\color{accent}Tune the ridge penalty}\par
-\vspace{0.3cm}
-\begin{tikzpicture}[x=0.17cm,y=1.6cm,font=\bodysize]
+\headgap
+{\bfseries\color{accent}Tune the ridge penalty\par}
+\subgap
+\begin{tikzpicture}[x=0.17cm,y=1cm,font=\bodysize]
+  \path (-5.6cm,-0.8cm) (0cm,4.2cm);   % shared frame with section 4's first chart
   % Geometry-control records: alpha = 100 gives 79-99% (paper Sec. 5), tuned alpha* 93-99% (panel 3).
-  \draw[soft,line width=1.5pt] (0,-0.25) -- (0,1.65);
+  \draw[soft,line width=2pt] (0,-0.6) -- (0,4.0);
   % Appendix A: alpha* is 0.1 or 0.32 in every cell.
-  \node[anchor=east] at (-1,1.2) {$\alpha{=}100$};  \node[anchor=east] at (-1,0.2) {tuned};
-  \fill[soft] (0,0.92) rectangle (79,1.48); \fill[soft!35] (79,0.92) rectangle (99,1.48);
-  \node[white,anchor=east,font=\bodysize\bfseries] at (78,1.2) {keeping wins 79--99\%};
-  \fill[own] (0,-0.08) rectangle (93,0.48); \fill[own!35] (93,-0.08) rectangle (99,0.48);
-  \node[white,anchor=east,font=\bodysize\bfseries] at (92,0.2) {keeping wins 93--99\%};
+  \node[anchor=east] at (-0.2cm,2.9) {$\alpha{=}100$};  \node[anchor=east] at (-0.2cm,0.5) {tuned};
+  \fill[soft] (0,2.0) rectangle (79,3.8); \fill[soft!35] (79,2.0) rectangle (99,3.8);
+  \node[white,anchor=east,font=\bodysize\bfseries] at (78,2.9) {keeping wins 79--99\%};
+  \fill[own] (0,-0.4) rectangle (93,1.4); \fill[own!35] (93,-0.4) rectangle (99,1.4);
+  \node[white,anchor=east,font=\bodysize\bfseries] at (92,0.5) {keeping wins 93--99\%};
 \end{tikzpicture}
 
-\vspace{0.3cm}
-{\bfseries\color{accent}Faint galaxies: lower accuracy, noisier labels}\par
-{\color{soft}vs the bright third:\quad}{{\color{accent}\rule{0.6cm}{0.5cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.6cm}{0.5cm}}\,\textbf{\color{dist}label-noise rise}\par}
-\vspace{0.4cm}
+\chartgap
+{\bfseries\color{accent}Faint galaxies: lower accuracy, noisier labels\par}
+\subgap
 \begin{tikzpicture}[x=62cm,y=1cm,font=\bodysize]
+  \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 4's second chart
+  \node[anchor=west,inner sep=0pt] at (-5.6cm,7.3) {{\color{soft}vs the bright third:\quad}{\color{accent}\rule{0.6cm}{0.5cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.6cm}{0.5cm}}\,\textbf{\color{dist}label-noise rise}};
   % Appendix B, Neighbourhood types: local R^2 lower by 0.13, 0.14, 0.22; label-noise share higher by 0.19, 0.11, 0.18.
   \foreach \y/\lab/\d/\n in {5.0/magnitude/0.13/0.19, 2.5/redshift/0.14/0.11, 0.0/smooth\\fraction/0.22/0.18}{
-    \node[anchor=east,align=right] at (-0.004,\y) {\lab};
+    \node[anchor=east,align=right] at (-0.2cm,\y) {\lab};
     \fill[accent] (0,\y+0.04) rectangle (\d,\y+0.98); \node[anchor=west,accent,font=\bodysize\bfseries,inner sep=5pt] at (\d,\y+0.51) {\d};
     \fill[dist!60] (0,\y-0.98) rectangle (\n,\y-0.04); \node[anchor=west,dist,font=\bodysize\bfseries,inner sep=5pt] at (\n,\y-0.51) {\n};
   }
-  \draw[soft,line width=1.5pt] (0,-1.2) -- (0,6.2);
+  \draw[soft,line width=2pt] (0,-1.2) -- (0,6.2);
 \end{tikzpicture}
 
 
