@@ -172,9 +172,10 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \sbox{\panelA}{\begin{minipage}[t]{\dimexpr\textwidth-2\panelpad-1.5pt\relax}\bodysize\rag
 \heading{3\quad Geometry matters}
 \headgap
-% The intervention as main.tex defines it (Patch and intervention), with K for the probe's bend as in section 1.
-{\centering $\hat y_t=(w_T+w_{\mathrm{rad}})\cdot x+(t/2)\,K(u,u)+c$\par\vspace{0.1cm}
- \smallsize\color{soft} $t{=}1$ keeps the probe's bend $K$, $t{=}0$ removes it, and $c$ is refit; $t^{*}$ is the $t$ with the lowest local error\par}
+% The intervention and its parts as main.tex's notation list defines them (Probe, Curvatures, Patch and intervention).
+{\centering $\hat y_t=(w_T+w_{\mathrm{rad}})\cdot x+(t/2)\,K_S(u,u)+c$\par\vspace{0.1cm}
+ \smallsize\color{soft} $w=w_T+w_S+w_{\mathrm{rad}}$: $w_T$ tangent to the manifold, $w_{\mathrm{rad}}=(w\cdot x)\,x$ along $x$, $w_S\perp x$ the rest of the normal part\par
+ $K_S(u,u)=\langle w_S,\mathrm{II}^S(u,u)\rangle$: the manifold's bend inside the sphere at the anchor, read by $w_S$, on a patch $u\sim N(0,s^2I_d)$\par}
 \subgap
 {\centering\includegraphics{figures/poster_fig1.pdf}\par}
 \vspace{0.1cm}
