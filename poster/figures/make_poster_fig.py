@@ -81,8 +81,10 @@ ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
 # Each curve is named on the plot, with its share of anchors where keeping wins and what it shows.
 P = peak["S_model"]
 COL = {"S_model": BLUE, "shuffle": "#A86F00", "rot_tangent": "#A8457E", "rot_normal": "#5A5A5A"}
-NOTE = {"S_model": "", "shuffle": "", "rot_tangent": "",
-        "rot_normal": ""}
+# The bending each curve's probe reads, in the poster's simplified notation K = <w_N, II> (geom-control README:
+# shuffle = II of a non-overlapping anchor; rot_tangent = the chart rotated; rot_normal = a random normal direction).
+NOTE = {"S_model": r"$\langle w_N,\mathrm{II}\rangle$", "shuffle": r"$\langle w_N,\mathrm{II}_{\mathrm{far}}\rangle$",
+        "rot_tangent": r"$\langle w_N,\mathrm{II}(R\cdot,R\cdot)\rangle$", "rot_normal": r"$\langle v,\mathrm{II}\rangle$"}
 for f, x, y, ha in (("S_model", 1.75, 1.00, "left"), ("shuffle", 1.72, 0.78, "left"),
                     ("rot_tangent", -0.80, 1.00, "left"), ("rot_normal", -0.80, 0.78, "left")):
     a, b = rng[f]
