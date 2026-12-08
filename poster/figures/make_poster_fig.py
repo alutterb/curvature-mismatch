@@ -43,7 +43,7 @@ assert rng == {"S_model": (93, 99), "shuffle": (28, 69), "rot_tangent": (3, 9), 
 
 lo, hi = -1.5, 3.5
 bins = np.linspace(lo, hi, 51)
-fig, ax = plt.subplots(figsize=(52 / 2.54, 10.5 / 2.54), layout="constrained")
+fig, ax = plt.subplots(figsize=(52 / 2.54, 15 / 2.54), layout="constrained")
 for f, _ in FORMS:
     a, b = rng[f]
     ax.hist(np.clip(np.concatenate(ts[f]), lo + 1e-9, hi - 1e-9), bins=bins, density=True, histtype="step",

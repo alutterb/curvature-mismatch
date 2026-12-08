@@ -37,7 +37,7 @@ BLUE, GREY, INK, SOFT = "#0072B2", "#9A9A9A", "#1A1A1A", "#4D4D4D"
 plt.rcParams.update({"font.family": "Open Sans", "font.size": PT, "mathtext.fontset": "custom",
                      "mathtext.rm": "Open Sans", "mathtext.it": "Open Sans:italic", "axes.linewidth": 2})
 
-fig, axs = plt.subplots(1, 2, figsize=(26.8 / 2.54, 5.3 / 2.54), layout="constrained", sharex=True)
+fig, axs = plt.subplots(1, 2, figsize=(26.8 / 2.54, 6.6 / 2.54), layout="constrained", sharex=True)
 for ax, names, vals, col, tcol, title, fmt in ((axs[0], QN, qg, BLUE, BLUE, "molecules (QM9)", "{:.3f}"),
                                                (axs[1], VN, vg, GREY, SOFT, "galaxies (ViT-B)", "{:.4f}")):
     keys = list(names)

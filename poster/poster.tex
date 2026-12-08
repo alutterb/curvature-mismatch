@@ -37,6 +37,7 @@
 \newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
 \newcommand{\col}[2]{\begin{minipage}[t]{#1}\bodysize\rag #2\end{minipage}}
 \newcommand{\colw}{26.8cm}
+\newcommand{\stat}[1]{{\fontsize{44}{48}\selectfont\bfseries\color{accent}#1}}
 
 \begin{document}
 \bodysize
@@ -66,7 +67,7 @@ The bend can help the probe where it lines up with the label's curvature,\\ and 
 \noindent
 \col{\colw}{%
 \heading{1\quad The probe bends with the manifold}
-A linear probe reads a quantity such as redshift off frozen embeddings $x$ with one weight vector: $\hat y=w\cdot x+b$. We assume they lie near a curved, low-dimensional sheet, the manifold.
+A linear probe $\hat y=w\cdot x+b$ reads a label off embeddings $x$ that lie near a curved sheet, the manifold.
 
 \begin{tikzpicture}[x=1cm,y=0.8cm,font=\smallsize,baseline=(base)]
   \coordinate (base) at (0,4);
@@ -100,65 +101,96 @@ A linear probe reads a quantity such as redshift off frozen embeddings $x$ with 
   \end{scope}
 \end{tikzpicture}
 
-Along the manifold, $\hat y$ has a second derivative even though it is linear in $x$:
-\[ K=\langle w_N,\mathrm{II}\rangle. \]
-$w_N$ is the part of $w$ pointing off the manifold; the second fundamental form $\mathrm{II}$ says how the manifold bends. We test $K_S$, its part from bending within the unit sphere. Where the label's curvature $H$ differs, the squared error on a patch of scale~$s$ grows by $\mbox{½}\,s^4\lVert H-K\rVert^2$.
+So along the manifold the straight probe curves, with the manifold's bend. Where the label curves differently, the gap adds to the local error.
+
+{\smallsize\color{soft} Probe's curvature $K=\langle w_N,\mathrm{II}\rangle$ ($w_N$: the part of $w$ off the manifold; $\mathrm{II}$: the manifold's bending); added error $\mbox{½}\,s^4\lVert H-K\rVert^2$ on a patch of scale $s$, for label curvature $H$.\par}
 }%
 \hfill
 \col{\colw}{%
 \heading{2\quad Measurements}
-\pt{86{,}471 galaxies and four catalogue labels: $r$-band magnitude, photometric redshift, smooth fraction and stellar mass. Embeddings from a ViT-B and four further pretrained encoders.}
-\pt{An auto-encoder's decoder maps 16 coordinates onto the manifold, and its derivatives give $\mathrm{II}$ at each held-out galaxy. On a synthetic surface with known curvature, its mean bending matches the truth in direction (cosine 0.999) and size (ratio~1.00).}
-\pt{A ridge linear probe, at a fixed penalty $\alpha=100$ and at a tuned penalty $\alpha^*$.}
-\pt{512 anchor galaxies, each with its 2{,}048 nearest neighbours. Local $R^2$ is the probe's $R^2$ inside one such neighbourhood.}
-\pt{The test: hold the probe's slope fixed, multiply the bend $K_S$ by $t$ and refit the offset. So $t=1$ keeps the bend and $t=0$ removes it. The local error is a parabola in $t$ with its lowest point at $t^*$, and keeping beats removing exactly when $t^*>\mbox{½}$.}
+\vspace{0.35cm}
+\begin{tabular}{@{}r@{\hspace{0.6cm}}l@{}}
+\stat{86{,}471} & galaxies, four catalogue labels\\[0.1cm]
+\stat{5} & pretrained encoders (ViT-B and four more)\\[0.1cm]
+\stat{16} & decoder coordinates: how the manifold bends\\[0.1cm]
+\stat{512} & anchors $\times$ 2{,}048 neighbours: local $R^2$
+\end{tabular}
+
+{\smallsize\color{soft} On a synthetic surface the decoder's bending matches the truth: cosine 0.999, size ratio 1.00.\par}
+
+\begin{tikzpicture}[x=6.2cm,y=1cm,font=\smallsize,baseline=(top)]
+  \useasboundingbox (-0.45,-1.0) rectangle (1.62,4.9);
+  \coordinate (top) at (0,4.2);
+  \draw[-latex,line width=2pt,soft] (-0.25,0) -- (1.45,0) node[right,ink] {$t$};
+  \draw[-latex,line width=2pt,soft] (-0.25,0) -- (-0.25,4.2) node[above right,ink,xshift=-0.3cm] {local error};
+  \draw[own,line width=4pt,domain=-0.2:1.4,samples=40] plot (\x,{0.4+3.2*(\x-0.85)*(\x-0.85)});
+  \draw[soft,dotted,line width=2pt] (0.5,0) -- (0.5,3.6);
+  \foreach \t/\l in {0/remove,1/keep}{
+    \fill[ink] (\t,{0.4+3.2*(\t-0.85)*(\t-0.85)}) circle [radius=0.2cm];
+    \node[below,ink] at (\t,0) {$\t$: \l};
+  }
+  \node[below,soft] at (0.5,0) {½};
+  \node[own,above] at (0.85,0.4) {$t^*$};
+\end{tikzpicture}\hfill
+\begin{minipage}[t]{12.6cm}\bodysize\rag\vspace{0.6cm}
+{\bfseries\color{accent}The test.} Scale the probe's bend by $t$ and find the best $t^*$. Keeping it ($t{=}1$) beats removing it ($t{=}0$) when $t^*>\mbox{½}$.
+\end{minipage}
 }
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 2: the figure
 \heading{3\quad Geometry matters}
-{\rag At the tuned $\alpha^*$, keeping the bend beats removing it at 93--99\% of anchors. To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size, to ask whether the decoder's bend there is the one the probe uses.\par}
+{\rag At the tuned $\alpha^*$, keeping the bend beats removing it at 93--99\% of anchors. To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
 
 \begin{center}
 \includegraphics{figures/poster_fig1.pdf}\\[0.1cm]
-{\smallsize\color{soft} Best scale $t^*$ of four bendings over the anchors; tuned penalty $\alpha^*$, five encoders, four labels. Keeping a bending beats removing it right of the dotted line.\par}
+{\smallsize\color{soft} Best scale $t^*$ per anchor for four bendings; tuned $\alpha^*$, five encoders, four labels. Right of the dotted line, keeping beats removing.\par}
 \end{center}
 
 \noindent
-\col{17.4cm}{\textbf{\color{own}Own bending} peaks at $t^*=1$, so the decoder, which never sees a label, gives the bend at the size the probe uses.}\hfill
-\col{17.4cm}{\textbf{\color{dist}A distant anchor's bending} peaks near ½, so much of the bend is local. The own bending beats it at 92--99\% of anchors.}\hfill
-\col{17.4cm}{\textbf{\color{rot}Rotating the own bending's directions} moves the peak to 0, so the directions it bends along matter.}
+\col{17.4cm}{\textbf{\color{own}Own bending: peak at 1.} The decoder, which never sees a label, finds the probe's bend.}\hfill
+\col{17.4cm}{\textbf{\color{dist}Distant anchor's: peak near ½.} Much of the bend is local: head to head, own beats it at 92--99\% of anchors.}\hfill
+\col{17.4cm}{\textbf{\color{rot}Directions rotated: peak at 0.} The directions it bends along matter.}
 
 \vspace{0.75cm plus 1fill}
 % ---------------------------------------------------------------- row 3
 \noindent
 \col{\colw}{%
 \heading{4\quad On disagreements}
-We rank anchors by the cosine between $K_S$ and the part of the label's curvature it has to reproduce. With the tuned probe, removing the bend lowers the error at
+Rank anchors by how well the probe's bend lines up with the label's curvature (tuned probe).
 
-\begin{center}
-\begin{tabular}{@{}c@{\hspace{2.2cm}}c@{}}
-{\fontsize{60}{66}\selectfont\bfseries\color{accent}5.81\%} & {\fontsize{60}{66}\selectfont\bfseries\color{soft}2.03\%}\\[0.15cm]
-of anchors in the & of anchors in the\\
-most misaligned fifth & most aligned fifth
-\end{tabular}
-\end{center}
+\vspace{0.1cm}
+{\centering{\bfseries\color{accent} Removing the bend helps more often\\ where the two curvatures disagree\par}
+\vspace{0.1cm}{\smallsize\color{soft} share of anchors where removing the bend wins\par}}
+\vspace{0.2cm}
+\begin{tikzpicture}[x=1.9cm,y=1cm]
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {disagree\\{\smallsize(most misaligned fifth)}};
+  \fill[accent] (0,2.0) rectangle (5.81,3.8);
+  \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,accent] at (5.9,2.9) {5.81\%};
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,0.5) {agree\\{\smallsize(most aligned fifth)}};
+  \fill[soft] (0,-0.4) rectangle (2.03,1.4);
+  \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,soft] at (2.12,0.5) {2.03\%};
+  \draw[line width=2pt,soft] (0,-0.6) -- (0,4.0);
+\end{tikzpicture}
+\hfill\mbox{}
 
-The tuned probe can still gain from a weight that changes from one neighbourhood to the next. On half of each neighbourhood we fit a ridge correction along the decoder's 136 bending directions, slope fixed, and score it on the other half. Held-out local $R^2$ rises by 0.0059 to 0.0095 on ViT-B. The part of that gain from curvature is larger where the bend is less aligned with the label's curvature.
+
+\vspace{0.2cm}
+{\bfseries\color{accent}So correct the bend locally.} A bend correction, fitted on half of each neighbourhood along the decoder's 136 bending directions and scored on the other half, raises held-out local $R^2$ by 0.0059 to 0.0095 on ViT-B (grey bars, right). Its curvature part is larger where the bend is less aligned.
 }%
 \hfill
 \col{\colw}{%
 \heading{5\quad For catalogue work}
-\pt{\textbf{Tune the ridge penalty.} A strong penalty shrinks the bend most and keeps it from matching the label's curvature.}
-\pt{\textbf{Read accuracy by neighbourhood.} Grouping anchors by their neighbours' average $r$-band magnitude, the dimmest third has local $R^2$ up to 0.22 lower than the brightest, for three of four labels, mostly from the labels' own noise.}
-\pt{\textbf{Where a decoder is available,} refine the probe locally with the bend correction.}
+\pt{\textbf{Tune the ridge penalty,} so the bend can match the label.}
+\pt{\textbf{Read accuracy by neighbourhood:} the dimmest third's local $R^2$ is up to 0.22 lower (three of four labels), mostly label noise.}
+\pt{\textbf{Refine locally} with the bend correction, where a decoder exists.}
 
 \heading{Beyond galaxies}
-We repeated the bend correction on 130{,}744 molecules from QM9, embedded by MoLFormer-XL, with four quantum-chemistry labels and the same setup as on ViT-B.
+{\raggedright The same bend correction on 130{,}744 QM9 molecules (MoLFormer-XL, four labels):\par}
 
 \vspace{0.1cm}\noindent\includegraphics{figures/poster_fig_qm9.pdf}
 
-It removes 18 to 22\% of the tuned probe's local error, and 8\% for the dipole moment.
+It removes 18 to 22\% of the tuned probe's local error (8\% for the dipole moment).
 }
 
 \vfill
