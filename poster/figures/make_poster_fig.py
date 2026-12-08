@@ -81,9 +81,9 @@ ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
 # Each curve is named on the plot, with its share of anchors where keeping wins and what it shows.
 P = peak["S_model"]
 COL = {"S_model": BLUE, "shuffle": "#A86F00", "rot_tangent": "#A8457E", "rot_normal": "#5A5A5A"}
-NOTE = {"S_model": "beats distant at\n92–99% of anchors", "shuffle": "", "rot_tangent": "directions matter",
+NOTE = {"S_model": "", "shuffle": "", "rot_tangent": "directions matter",
         "rot_normal": ""}
-for f, x, y, ha in (("S_model", 1.75, 0.86, "left"), ("shuffle", 1.72, 0.62, "left"),
+for f, x, y, ha in (("S_model", 1.75, 1.00, "left"), ("shuffle", 1.72, 0.78, "left"),
                     ("rot_tangent", -0.80, 1.00, "left"), ("rot_normal", -0.80, 0.78, "left")):
     a, b = rng[f]
     ax.text(x, y * P, f"{NAMES[f]}: {a}–{b}%", color=COL[f], fontweight="bold", ha=ha, va="bottom")
