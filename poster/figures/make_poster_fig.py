@@ -45,7 +45,7 @@ assert rng == {"S_model": (93, 99), "shuffle": (28, 69), "rot_tangent": (3, 9), 
 # bending lie outside), piled into the end bins as in the paper. Same bin width, 0.1.
 lo, hi = -1.0, 2.5
 bins = np.linspace(lo, hi, 36)
-fig, ax = plt.subplots(figsize=(52 / 2.54, 22.3 / 2.54), layout="constrained")
+fig, ax = plt.subplots(figsize=(52 / 2.54, 21.4 / 2.54), layout="constrained")
 ax.axvspan(0.5, hi, color="#EAF2F9", zorder=0)  # the side where keeping beats removing
 ax.axvspan(lo, 0.5, color="#F4F1EA", zorder=0)  # the side where removing beats keeping, a neutral sand
 peak = {}
@@ -81,10 +81,10 @@ ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
 # Each curve is named on the plot, with its share of anchors where keeping wins and what it shows.
 P = peak["S_model"]
 COL = {"S_model": BLUE, "shuffle": "#A86F00", "rot_tangent": "#A8457E", "rot_normal": "#5A5A5A"}
-# The bending each curve's probe reads, in the poster's simplified notation K = <w_N, II> (geom-control README:
+# The bending each curve's probe reads, in the poster's simplified notation <w_N, II(u,u)> (geom-control README:
 # shuffle = II of a non-overlapping anchor; rot_tangent = the chart rotated; rot_normal = a random normal direction).
-NOTE = {"S_model": r"$\langle w_N,\mathrm{II}\rangle$", "shuffle": r"$\langle w_N,\mathrm{II}_{\mathrm{far}}\rangle$",
-        "rot_tangent": r"$\langle w_N,\mathrm{II}(R\cdot,R\cdot)\rangle$", "rot_normal": r"$\langle v,\mathrm{II}\rangle$"}
+NOTE = {"S_model": r"$\langle w_N,\mathrm{II}(u,u)\rangle$", "shuffle": r"$\langle w_N,\mathrm{II}_{\mathrm{far}}(u,u)\rangle$",
+        "rot_tangent": r"$\langle w_N,\mathrm{II}(Ru,Ru)\rangle$", "rot_normal": r"$\langle v,\mathrm{II}(u,u)\rangle$"}
 for f, x, y, ha in (("S_model", 1.75, 1.00, "left"), ("shuffle", 1.72, 0.78, "left"),
                     ("rot_tangent", -0.80, 1.00, "left"), ("rot_normal", -0.80, 0.78, "left")):
     a, b = rng[f]
