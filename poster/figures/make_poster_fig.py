@@ -48,6 +48,7 @@ lo, hi = -1.0, 2.5
 bins = np.linspace(lo, hi, 36)
 fig, ax = plt.subplots(figsize=(52 / 2.54, 17 / 2.54), layout="constrained")
 ax.axvspan(0.5, hi, color="#EAF2F9", zorder=0)  # the side where keeping beats removing
+ax.axvspan(lo, 0.5, color="#F4F1EA", zorder=0)  # the side where removing beats keeping, a neutral sand
 handles = []
 for f, _ in FORMS:
     a, b = rng[f]
@@ -63,6 +64,11 @@ ax.set_xlim(lo, hi)
 ax.annotate("", xy=(1.45, 0.93), xytext=(0.53, 0.93), xycoords=("data", "axes fraction"),
             arrowprops=dict(arrowstyle="-|>", lw=3, color="#1A1A1A", mutation_scale=30))
 ax.text(0.53, 0.97, "keeping beats removing", transform=ax.get_xaxis_transform(), ha="left", va="bottom",
+        fontweight="bold")
+# The mirror image on the other side of the dotted line, where removing wins.
+ax.annotate("", xy=(-0.45, 0.93), xytext=(0.47, 0.93), xycoords=("data", "axes fraction"),
+            arrowprops=dict(arrowstyle="-|>", lw=3, color="#1A1A1A", mutation_scale=30))
+ax.text(0.47, 0.97, "removing beats keeping", transform=ax.get_xaxis_transform(), ha="right", va="bottom",
         fontweight="bold")
 ax.set_xticks([-1, 0, 0.5, 1, 2], ["−1", "0", "½", "1", "2"])
 ax.set_xlabel("best scale $t^*$ of the bend   ($t=0$ removes it, $t=1$ keeps it)")
