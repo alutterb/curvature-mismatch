@@ -1,0 +1,4 @@
+local R2 at alpha=100, median over anchors, by the neighbourhood's mean magnitude (cuts 18.162, 18.371)
+  mag_r            bright third 0.513  faint third 0.378  faint minus bright -0.135
+  photo_z          bright third 0.457  faint third 0.319  faint minus bright -0.138
+  smooth_fraction  bright third 0.355  faint third 0.139  faint minus bright -0.216

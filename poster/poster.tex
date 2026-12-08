@@ -242,16 +242,19 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 % The paper's second rule (Conclusion): read accuracy by neighbourhood rather than globally; faint galaxies as the example.
 {\bfseries\color{accent}Read accuracy by neighbourhood, not globally\par}
 \subgap
-\begin{tikzpicture}[x=62cm,y=1cm,font=\bodysize]
+\begin{tikzpicture}[x=26cm,y=1cm,font=\bodysize]
   \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 4's second chart
-  \node[anchor=west,inner sep=0pt,soft] at (-5.6cm,7.3) {faint vs bright third of neighbourhoods: local $R^2$ drop};
-  % Appendix B, Neighbourhood types, alpha=100: the faintest third's local R^2 is lower by 0.13, 0.14, 0.22
-  % (review-checks/neighbourhood_thirds.txt holds only these differences, not each third's R^2).
-  \foreach \y/\lab/\d in {5.0/magnitude/0.13, 2.5/redshift/0.14, 0.0/smooth\\fraction/0.22}{
+  \node[anchor=west,inner sep=0pt,soft,font=\smallsize] at (-5.6cm,7.3) {local $R^2$ of the probe, brightest vs faintest third of neighbourhoods};
+  % Median local R^2 at alpha=100 per third (review-checks/neighbourhood_thirds_levels.txt); faint minus bright is
+  % Appendix B's drop of 0.13, 0.14, 0.22.
+  \foreach \y/\lab/\b/\f/\d in {5.0/magnitude/0.51/0.38/0.13, 2.5/redshift/0.46/0.32/0.14, 0.0/smooth\\fraction/0.36/0.14/0.22}{
     \node[anchor=east,align=right] at (-0.2cm,\y) {\lab};
-    \fill[accent] (0,\y-0.8) rectangle (\d,\y+0.8);
-    \node[anchor=west,accent,font=\fontsize{34}{40}\selectfont\bfseries,inner sep=8pt] at (\d,\y) {$-$\d};
+    \fill[own!35] (0,\y+0.04) rectangle (\b,\y+0.98); \node[anchor=west,own,font=\bodysize\bfseries,inner sep=5pt] at (\b,\y+0.51) {\b};
+    \fill[accent] (0,\y-0.98) rectangle (\f,\y-0.04); \node[anchor=west,accent,font=\bodysize\bfseries,inner sep=5pt] at (\f,\y-0.51) {\f};
+    \node[anchor=east,ink,font=\fontsize{34}{40}\selectfont\bfseries] at (20.8cm,\y) {$-$\d};
   }
+  \node[anchor=west,font=\smallsize\bfseries,ink,inner sep=0pt] at (0.25cm,5.51) {bright};
+  \node[anchor=west,font=\smallsize\bfseries,white,inner sep=0pt] at (0.25cm,4.49) {faint};
   \draw[soft,line width=2pt] (0,-1.2) -- (0,6.2);
 \end{tikzpicture}
 

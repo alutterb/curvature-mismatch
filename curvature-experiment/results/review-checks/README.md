@@ -40,6 +40,9 @@ Two outputs were added to the summary code after the run and are marked where th
   residual share in the top against the bottom third of anchors by neighbourhood mean, and the rank correlation of
   bending strength with each mean. It reads this directory's record, the capture-r2 per-anchor local R², the
   hess-denoise local-chart arrays and `results/reliability/`.
+- `neighbourhood_thirds_levels.py` writes `neighbourhood_thirds_levels.txt`: the probe's median local R² at α = 100
+  in the brightest and the faintest third by neighbourhood mean magnitude, whose difference is Appendix B's drop
+  (asserted). The poster's section 5 chart shows these.
 
 Where the paper's numbers come from:
 
