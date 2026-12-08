@@ -45,7 +45,7 @@ assert rng == {"S_model": (93, 99), "shuffle": (28, 69), "rot_tangent": (3, 9), 
 # bending lie outside), piled into the end bins as in the paper. Same bin width, 0.1.
 lo, hi = -1.0, 2.5
 bins = np.linspace(lo, hi, 36)
-fig, ax = plt.subplots(figsize=(52 / 2.54, 26.4 / 2.54), layout="constrained")
+fig, ax = plt.subplots(figsize=(52 / 2.54, 24.6 / 2.54), layout="constrained")
 ax.axvspan(0.5, hi, color="#EAF2F9", zorder=0)  # the side where keeping beats removing
 ax.axvspan(lo, 0.5, color="#F4F1EA", zorder=0)  # the side where removing beats keeping, a neutral sand
 peak = {}
@@ -92,5 +92,5 @@ for f, x, y, ha in (("S_model", 1.75, 1.00, "left"), ("shuffle", 1.72, 0.78, "le
             **{**STY[f], "lw": min(STY[f]["lw"], 6)})
     if NOTE[f]:
         ax.text(x, y * P, NOTE[f], color=COL[f], ha=ha, va="top")
-fig.savefig(HERE / "poster_fig1.pdf")
+fig.savefig(HERE / "poster_fig1.pdf", facecolor="none")  # the poster panel shows through the margins
 print("wrote poster_fig1.pdf", rng)

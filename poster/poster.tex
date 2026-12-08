@@ -36,7 +36,20 @@
 \newcommand{\heading}[1]{{\fontsize{36}{42}\selectfont\bfseries\color{accent}#1\par}\vspace{-0.05cm}}
 \newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
 \newcommand{\col}[2]{\begin{minipage}[t]{#1}\bodysize\rag #2\end{minipage}}
-\newcommand{\colw}{26.8cm}
+\newcommand{\colw}{26.6cm}
+\newlength{\panelpad}\setlength{\panelpad}{0.55cm}
+\newsavebox{\panelA}\newsavebox{\panelB}
+\newlength{\panelh}
+\newcommand{\panelbox}[2]{% #1: the content box; #2: the inner height of the panel
+  \begin{tikzpicture}[baseline=(p.north)]
+    \node[draw=soft!35,fill=soft!7,line width=1.5pt,rounded corners=0.45cm,inner sep=0pt,outer sep=0pt,
+          minimum width=\wd#1+2\panelpad,minimum height=#2+2\panelpad,anchor=north west] (p) at (0,0) {};
+    \node[anchor=north west,inner sep=0pt] at ([xshift=\panelpad,yshift=-\panelpad]p.north west) {\usebox{#1}};
+  \end{tikzpicture}}
+\newcommand{\panelrow}{% sets the two boxes on equal-height panels, one gutter apart
+  \setlength{\panelh}{\dimexpr\ht\panelA+\dp\panelA\relax}%
+  \ifdim\dimexpr\ht\panelB+\dp\panelB\relax>\panelh \setlength{\panelh}{\dimexpr\ht\panelB+\dp\panelB\relax}\fi
+  \noindent\panelbox{\panelA}{\panelh}\hfill\panelbox{\panelB}{\panelh}\par}
 \newcommand{\rowgap}{\vspace{1.4cm}}     % between the title block and each row
 \newcommand{\headgap}{\vspace{0.4cm}}    % between a section heading and its content
 \newcommand{\subgap}{\vspace{0.3cm}}     % between a chart's title and the chart
@@ -59,15 +72,14 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 
 \rowgap
 % ---------------------------------------------------------------- row 1
-\noindent
-\col{\colw}{%
+\sbox{\panelA}{\col{\colw}{%
 \heading{1\quad The probe bends with the manifold}
 \headgap
 \begin{tikzpicture}[x=1cm,y=1cm,font=\smallsize]
-  \tikzset{panel/.style={rounded corners=0.3cm,fill=soft!5,draw=soft!35,line width=1.5pt}}
+  \tikzset{panel/.style={rounded corners=0.3cm,fill=white,draw=soft!35,line width=1.5pt}}
   % Four boxes on a 2 x 2 grid that fills the column; each graph and its labels sit inside its own box.
-  \path[panel] (0.05,0) rectangle (13.85,6.4);      \path[panel] (14.95,0) rectangle (26.75,6.4);
-  \path[panel] (0.05,-6.45) rectangle (26.75,-0.5);
+  \path[panel] (0.05,0) rectangle (13.75,6.4);      \path[panel] (14.85,0) rectangle (26.55,6.4);
+  \path[panel] (0.05,-6.45) rectangle (26.55,-0.5);
   % Top left: the manifold cut by the probe's level lines.
   \begin{scope}[shift={(0.7,1.6)},x=0.93cm,y=0.8cm]
   \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
@@ -86,10 +98,10 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$\hat y=w\cdot x+b$};
   \end{scope}
   % The arrow between the top two boxes.
-  \draw[-latex,line width=3pt,ink] (13.45,4.72) -- (15.55,4.72);
+  \draw[-latex,line width=3pt,ink] (13.35,4.72) -- (15.45,4.72);
   % Top right: the same crossings traced out, \hat y against position along the arc (arc length, left to right).
   % Same vertical scale and shift as the top left, so each dot sits level with its dashed line.
-  \begin{scope}[shift={(16.0,1.6)},x=9.4cm,y=0.8cm]
+  \begin{scope}[shift={(15.9,1.6)},x=9.4cm,y=0.8cm]
     \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {};
     \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[above=2pt,cross,font=\smallsize\bfseries] {probe $\hat y$};
     \draw[cross,line width=4pt] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
@@ -110,7 +122,7 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   \node[tag] at (1.1,-2.6) {A};  \node[anchor=west,font=\bodysize\bfseries] at (1.7,-2.6) {matched: helps};
   \node[tag] at (1.1,-3.85) {B}; \node[anchor=west,font=\bodysize\bfseries] at (1.7,-3.85) {mismatched: hurts};
   \node[anchor=west,soft,inner sep=0pt] at (0.7,-5.1) {{\color{gap}\rule{0.6cm}{0.45cm}}\,curvature error $\propto\lVert H-K\rVert^2$};
-  \foreach \xo/\lc/\tg in {12.3/-0.48/A, 19.9/0.22/B}{
+  \foreach \xo/\lc/\tg in {12.2/-0.48/A, 19.7/0.22/B}{
     \begin{scope}[shift={(\xo,-5.15)},x=1.2cm]
       \fill[gap] plot[domain=0:5,samples=30] (\x,{2.6-0.56*(\x-2.5)^2}) -- plot[domain=5:0,samples=30] (\x,{2.6+\lc*(\x-2.5)^2}) -- cycle;
       \draw[ink,dashed,line width=2.5pt,domain=0:5,samples=30] plot (\x,{2.6+\lc*(\x-2.5)^2});
@@ -118,55 +130,57 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
       \node[tag] at (2.5,3.55) {\tg};
     \end{scope}}
 \end{tikzpicture}
-}%
-\hfill
-\col{\colw}{%
+}}%
+\sbox{\panelB}{\col{\colw}{%
 \heading{2\quad Measurements}
 \headgap
 
 \begin{tikzpicture}[x=1cm,y=1.9cm,font=\fontsize{27}{33}\selectfont]
-  \tikzset{flow/.style={-latex,line width=4pt,soft},cap/.style={anchor=north,ink,inner sep=2pt}}
+  \tikzset{flow/.style={-latex,line width=4pt,soft},caption/.style={anchor=north,ink,inner sep=2pt}}
   % galaxy image
   \fill[black!88] (0,1.5) rectangle (2.2,3.0);
   \shade[inner color=white,outer color=black!88,rotate around={28:(1.1,2.25)}] (1.1,2.25) ellipse (0.9cm and 0.45cm);
-  \node[cap,anchor=north west,align=left,inner sep=0pt] at (0.1,0.85) {\textbf{\color{accent}86{,}471}\\galaxies\\\textbf{\color{accent}4} labels};
+  \node[caption,anchor=north west,align=left,inner sep=0pt] at (0.1,0.85) {\textbf{\color{accent}86{,}471}\\galaxies\\\textbf{\color{accent}4} labels};
   \draw[flow] (2.5,2.55) -- (6.15,2.55) node[pos=0.55,above=3pt,ink,align=center] {\textbf{\color{accent}5}\\[-2pt]encoders};
   % embeddings near a curved sheet
   \draw[own!30,line width=16pt,line cap=round] (6.6,1.3) .. controls (7.8,4.6) and (9.2,4.6) .. (10.4,1.3);
   \foreach \p in {(6.85,1.85),(7.2,2.75),(7.6,3.3),(8.05,3.65),(8.5,3.85),(9,3.6),(9.4,3.3),(9.75,2.8),(10.1,1.95),(8.3,3.45),(9.2,3.8)}
     \fill[own] \p circle (0.17cm);
-  \node[cap,align=center,anchor=north,inner sep=0pt] at (8.5,0.85) {embeddings\\$d{=}\textbf{\color{accent}16}$};
+  \node[caption,align=center,anchor=north,inner sep=0pt] at (8.5,0.85) {embeddings\\$d{=}\textbf{\color{accent}16}$};
   \draw[flow] (10.8,2.55) -- (13.8,2.55) node[midway,above=3pt,ink,align=center] {label-free\\[-2pt]decoder};
   % the bending at one anchor
   \draw[own,line width=6pt] (14.2,1.3) .. controls (15.4,4.6) and (17,4.6) .. (18.2,1.3);
   \draw[soft,dashed,line width=1.5pt] (15,3.775) -- (17.6,3.775);
   \fill[ink] (16.2,3.775) circle (0.22cm);
   \draw[-latex,line width=4pt,ink] (16.2,3.6) -- (16.2,2.3);
-  \node[cap,align=center,anchor=north,inner sep=0pt] at (16.2,0.85) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
+  \node[caption,align=center,anchor=north,inner sep=0pt] at (16.2,0.85) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
   \draw[flow] (18.55,2.55) -- (20.45,2.55) node[midway,above=3pt,ink,align=center] {probe\\[-2pt]$\times\,t$};
   % the probe's bend, scaled by t
-  \draw[soft,line width=4pt] (20.8,1.4) -- (26.6,1.4);
-  \draw[own!50,line width=4pt] (20.8,1.4) .. controls (22.8,2.75) and (24.6,2.75) .. (26.6,1.4);
-  \draw[own,line width=6pt] (20.8,1.4) .. controls (22.8,4.1) and (24.6,4.1) .. (26.6,1.4);
-  \node[own,font=\bfseries,anchor=south] at (23.7,3.4) {$t{=}1$ keeps};
-  \node[cap,soft,font=\bfseries,inner sep=0pt] at (23.7,0.78) {$t{=}0$ removes};
+  \draw[soft,line width=4pt] (20.8,1.4) -- (26.4,1.4);
+  \draw[own!50,line width=4pt] (20.8,1.4) .. controls (22.8,2.75) and (24.4,2.75) .. (26.4,1.4);
+  \draw[own,line width=6pt] (20.8,1.4) .. controls (22.8,4.1) and (24.4,4.1) .. (26.4,1.4);
+  \node[own,font=\bfseries,anchor=south] at (23.6,3.4) {$t{=}1$ keeps};
+  \node[caption,soft,font=\bfseries,inner sep=0pt] at (23.6,1.0) {$t{=}0$ removes};
 \end{tikzpicture}
 
-}
+}}
+\panelrow
 
 \rowgap
 % ---------------------------------------------------------------- row 2: the figure
+\sbox{\panelA}{\begin{minipage}[t]{\dimexpr\textwidth-2\panelpad-1.5pt\relax}\bodysize\rag
 \heading{3\quad Geometry matters}
 \headgap
 {\centering\includegraphics{figures/poster_fig1.pdf}\par}
 \vspace{0.1cm}
 {\centering\smallsize\color{soft} To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
+\end{minipage}}
+\noindent\panelbox{\panelA}{\dimexpr\ht\panelA+\dp\panelA\relax}\par
 
 
 \rowgap
 % ---------------------------------------------------------------- row 3
-\noindent
-\col{\colw}{%
+\sbox{\panelA}{\col{\colw}{%
 \heading{4\quad On disagreements}
 \headgap
 {\bfseries\color{accent}Removal wins where curvatures disagree\par}
@@ -200,9 +214,8 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   \node[white,anchor=west,font=\bodysize\bfseries] at (0.001,0.9) {labels twice as curved};
   \draw[soft,line width=2pt] (0,-0.6) -- (0,6.4);
 \end{tikzpicture}
-}%
-\hfill
-\col{\colw}{%
+}}%
+\sbox{\panelB}{\col{\colw}{%
 \heading{5\quad For catalogue work}
 \headgap
 {\bfseries\color{accent}Tune the ridge penalty\par}
@@ -237,7 +250,8 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 
 
 
-}
+}}
+\panelrow
 
 \vfill
 % ---------------------------------------------------------------- footer
