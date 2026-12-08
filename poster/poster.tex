@@ -62,6 +62,18 @@
 
 % ---------------------------------------------------------------- title
 \begin{center}
+% QR codes in the top corners (figures/make_qr.py): the code repository at the left, the paper on arXiv at the right.
+% The overlay sits in the title's first line, so it takes no space.
+\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={([xshift=-7.2cm,yshift=-6.4cm]current page.north east)},x=5.2cm/29,y=5.2cm/29]
+    \begin{scope}[ink]\input{figures/qr_paper.tex}\end{scope}
+    \node[anchor=north,inner sep=0pt,font=\fontsize{25}{30}\selectfont\bfseries,ink] at (14.5,-2.4) {paper};
+  \end{scope}
+  \begin{scope}[shift={([xshift=2cm,yshift=-6.4cm]current page.north west)},x=5.2cm/33,y=5.2cm/33]
+    \begin{scope}[ink]\input{figures/qr_code.tex}\end{scope}
+    \node[anchor=north,inner sep=0pt,font=\fontsize{25}{30}\selectfont\bfseries,ink] at (16.5,-2.4*33/29) {code};
+  \end{scope}
+\end{tikzpicture}%
 {\fontsize{60}{72}\selectfont\bfseries\color{accent}Curvature Mismatch and Local Errors\\ in Galaxy Property Estimation\par}
 \vspace{0.8cm}
 {\fontsize{30}{38}\selectfont
@@ -267,5 +279,5 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \vfill
 % ---------------------------------------------------------------- footer
 {\color{soft}\rule{\textwidth}{1.5pt}}\par\vspace{-0.25cm}
-{\smallsize\color{soft} ML4PS 2026 \hfill \textbf{\color{ink}github.com/alutterb/galaxy-curvature}\par}
+{\smallsize\color{soft} ML4PS 2026 \hfill \textbf{\color{ink}github.com/alutterb/curvature-mismatch}\par}
 \end{document}
