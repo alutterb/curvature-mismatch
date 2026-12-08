@@ -21,7 +21,8 @@
 \definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
 \definecolor{soft}{HTML}{4D4D4D}
 \definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
-\definecolor{gap}{HTML}{F5D5C8}      % the probe-label gap in panel 1
+\definecolor{gap}{HTML}{F5D5C8}
+\definecolor{bendarrow}{HTML}{F2B705}     % the bending arrow in panel 2      % the probe-label gap in panel 1
 
 \pagestyle{empty}
 % Ragged right, hyphenation kept.
@@ -151,8 +152,8 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
   % the bending at one anchor
   \draw[own,line width=6pt] (14.2,1.3) .. controls (15.4,4.6) and (17,4.6) .. (18.2,1.3);
   \draw[soft,dashed,line width=1.5pt] (15,3.775) -- (17.6,3.775);
-  \fill[ink] (16.2,3.775) circle (0.22cm);
-  \draw[-latex,line width=4pt,ink] (16.2,3.6) -- (16.2,2.3);
+  \fill[bendarrow] (16.2,3.775) circle (0.22cm);
+  \draw[-latex,line width=4pt,bendarrow] (16.2,3.6) -- (16.2,2.3);
   \node[caption,align=center,anchor=north,inner sep=0pt] at (16.2,0.85) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
   \draw[flow] (18.55,2.55) -- (20.45,2.55) node[midway,above=3pt,ink,align=center] {probe\\[-2pt]$\times\,t$};
   % the probe's bend, scaled by t
