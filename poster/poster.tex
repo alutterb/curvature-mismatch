@@ -1,0 +1,283 @@
+% ML4PS 2026 poster for "Curvature Mismatch and Local Errors in Galaxy Property Estimation".
+% Size: 61 cm x 85 cm, portrait (the NeurIPS 2026 workshop poster size). Build: see README.md.
+\documentclass{article}
+\usepackage[paperwidth=61cm,paperheight=85cm,margin=2cm,top=1.6cm,bottom=1.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Open Sans}
+\setmathfont{Noto Sans Math}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{intersections}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Curvature Mismatch and Local Errors in Galaxy Property Estimation},
+  pdfauthor={Austin Lutterbach, Angus Hoy, Jasper Chong, Aman Kumar, Michael J. Smith}}
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{accent}{HTML}{0B4F8A}   % headings
+\definecolor{own}{HTML}{0072B2}      % the figure's blue: own bending
+\definecolor{dist}{HTML}{A86F00}     % the figure's orange, darkened for text
+\definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
+\definecolor{soft}{HTML}{4D4D4D}
+\definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
+\definecolor{gap}{HTML}{F5D5C8}      % the probe-label gap in panel 1
+\definecolor{bendarrow}{HTML}{F2B705} % the bending arrow in panel 2
+
+\pagestyle{empty}
+% Ragged right, hyphenation kept.
+\newcommand{\rag}{\rightskip=0pt plus 3cm\relax}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4cm}
+\color{ink}
+
+% Type sizes at print size.
+\newcommand{\bodysize}{\fontsize{25}{30}\selectfont}
+\newcommand{\smallsize}{\fontsize{21}{27}\selectfont}
+\newcommand{\heading}[1]{{\fontsize{36}{42}\selectfont\bfseries\color{accent}#1\par}\vspace{-0.05cm}}
+\newcommand{\pt}[1]{\par\hangindent=0.9cm\hangafter=1\makebox[0.9cm][l]{\color{accent}\textbullet}#1\par}
+\newcommand{\col}[2]{\begin{minipage}[t]{#1}\bodysize\rag #2\end{minipage}}
+\newcommand{\colw}{26.6cm}
+\newlength{\panelpad}\setlength{\panelpad}{0.55cm}
+\newsavebox{\panelA}\newsavebox{\panelB}
+\newlength{\panelh}
+\newcommand{\panelbox}[2]{% #1: the content box; #2: the inner height of the panel
+  \begin{tikzpicture}[baseline=(p.north)]
+    \node[draw=soft!35,fill=soft!7,line width=1.5pt,rounded corners=0.45cm,inner sep=0pt,outer sep=0pt,
+          minimum width=\wd#1+2\panelpad,minimum height=#2+2\panelpad,anchor=north west] (p) at (0,0) {};
+    \node[anchor=north west,inner sep=0pt] at ([xshift=\panelpad,yshift=-\panelpad]p.north west) {\usebox{#1}};
+  \end{tikzpicture}}
+\newcommand{\panelrow}{% sets the two boxes on equal-height panels, one gutter apart
+  \setlength{\panelh}{\dimexpr\ht\panelA+\dp\panelA\relax}%
+  \ifdim\dimexpr\ht\panelB+\dp\panelB\relax>\panelh \setlength{\panelh}{\dimexpr\ht\panelB+\dp\panelB\relax}\fi
+  \noindent\panelbox{\panelA}{\panelh}\hfill\panelbox{\panelB}{\panelh}\par}
+\newcommand{\rowgap}{\vspace{1.4cm}}     % between the title block and each row
+\newcommand{\headgap}{\vspace{0.4cm}}    % between a section heading and its content
+\newcommand{\subgap}{\vspace{0.3cm}}     % between a chart's title and the chart
+\newcommand{\chartgap}{\vspace{0.7cm}}   % between two charts in one section
+\newcommand{\stat}[1]{{\fontsize{44}{48}\selectfont\bfseries\color{accent}#1}}
+
+\begin{document}
+\bodysize
+
+% ---------------------------------------------------------------- title
+\begin{center}
+% QR codes in the top corners (figures/make_qr.py): the code repository at the left, the paper on arXiv at the right.
+% The overlay sits in the title's first line, so it takes no space.
+\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={([xshift=-7.2cm,yshift=-6.4cm]current page.north east)},x=5.2cm/29,y=5.2cm/29]
+    \begin{scope}[ink]\input{figures/qr_paper.tex}\end{scope}
+    \node[anchor=north,inner sep=0pt,font=\fontsize{25}{30}\selectfont\bfseries,ink] at (14.5,-2.4) {paper};
+  \end{scope}
+  \begin{scope}[shift={([xshift=2cm,yshift=-6.4cm]current page.north west)},x=5.2cm/33,y=5.2cm/33]
+    \begin{scope}[ink]\input{figures/qr_code.tex}\end{scope}
+    \node[anchor=north,inner sep=0pt,font=\fontsize{25}{30}\selectfont\bfseries,ink] at (16.5,-2.4*33/29) {code};
+  \end{scope}
+\end{tikzpicture}%
+{\fontsize{60}{72}\selectfont\bfseries\color{accent}Curvature Mismatch and Local Errors\\ in Galaxy Property Estimation\par}
+\vspace{0.8cm}
+{\fontsize{30}{38}\selectfont
+Austin Lutterbach$^{1,2}$ \quad Angus Hoy$^{1,2}$ \quad Jasper Chong$^{1,2,3}$ \quad Aman Kumar$^{2,4,5}$ \quad Michael J. Smith$^{2,4,6}$\par}
+\vspace{0.3cm}
+{\fontsize{23}{29}\selectfont\color{soft}
+$^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland \quad $^4$EleutherAI \quad $^5$IUCAA \quad $^6$Harvard University\par}
+\end{center}
+
+\rowgap
+% ---------------------------------------------------------------- row 1
+\sbox{\panelA}{\col{\colw}{%
+\heading{1\quad The probe bends with the manifold}
+\headgap
+\begin{tikzpicture}[x=1cm,y=1cm,font=\smallsize]
+  \tikzset{panel/.style={rounded corners=0.3cm,fill=white,draw=soft!35,line width=1.5pt}}
+  % Four boxes on a 2 x 2 grid that fills the column; each graph and its labels sit inside its own box.
+  \path[panel] (0.05,0) rectangle (13.75,6.4);      \path[panel] (14.85,0) rectangle (26.55,6.4);
+  \path[panel] (0.05,-6.45) rectangle (26.55,-0.5);
+  % Top left: the manifold cut by the probe's level lines.
+  \begin{scope}[shift={(0.7,1.6)},x=0.93cm,y=0.8cm]
+  \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
+    \draw[soft,dashed,line width=1.5pt] (-0.4,\yy) -- (11.4,\yy);
+    \node[soft,anchor=west] at (11.4,\yy) {$\hat y{=}\lab$};
+  }
+  \draw[own,line width=5pt,name path=arc] (0.2,-0.3) .. controls (3.4,4.7) and (7.6,4.7) .. (10.8,-0.3);
+  % Mark where each level line crosses the manifold, with its value of \hat y.
+  \foreach \yy/\lab in {0.5/1,1.7/2,2.9/3}{
+    \path[name path=lvl] (-0.4,\yy) -- (11.4,\yy);
+    \path[name intersections={of=arc and lvl,name=c,sort by=lvl}];
+    \fill[cross] (c-1) circle [radius=0.24cm] node[anchor=south east,inner sep=4pt,ink] {\lab};
+    \fill[cross] (c-2) circle [radius=0.24cm] node[anchor=south west,inner sep=4pt,ink] {\lab};
+  }
+  \node[own,anchor=north west,font=\bodysize] at (-0.2,-0.3) {manifold};
+  \draw[-latex,line width=3pt,ink] (5.5,3.45) -- (5.5,4.9) node[anchor=west] {\,$\hat y=w\cdot x+b$};
+  \end{scope}
+  % The arrow between the top two boxes.
+  \draw[-latex,line width=3pt,ink] (13.35,4.72) -- (15.45,4.72);
+  % Top right: the same crossings traced out, \hat y against position along the arc (arc length, left to right).
+  % Same vertical scale and shift as the top left, so each dot sits level with its dashed line.
+  \begin{scope}[shift={(15.9,1.6)},x=9.4cm,y=0.8cm]
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (1.03,-0.6) node[midway,below=2pt,ink] {};
+    \draw[-latex,line width=2pt,soft] (0,-0.6) -- (0,4.3) node[above=2pt,cross,font=\smallsize\bfseries] {probe $\hat y$};
+    \draw[cross,line width=4pt] plot[smooth] coordinates {(0.000,-0.300) (0.060,0.412) (0.116,1.050) (0.170,1.612)
+      (0.222,2.100) (0.272,2.513) (0.320,2.850) (0.366,3.112) (0.411,3.300) (0.456,3.413) (0.500,3.450) (0.544,3.413)
+      (0.589,3.300) (0.634,3.113) (0.680,2.850) (0.728,2.513) (0.778,2.100) (0.830,1.613) (0.884,1.050) (0.940,0.412)
+      (1.000,-0.300)};
+    % Value labels sit inside the arch, clear of the label curve and the shading.
+    \foreach \f/\yy/\lab/\side in {0.067/0.5/1/north west,0.179/1.7/2/north west,0.328/2.9/3/north west,
+                                   0.672/2.9/3/north east,0.821/1.7/2/north east,0.933/0.5/1/north east}{
+      \fill[cross] (\f,\yy) circle [radius=0.24cm] node[anchor=\side,inner sep=4pt,ink] {\lab};
+    }
+  \end{scope}
+  % Bottom: the probe's curvature K (green) against the label's H (dashed); the shaded gap is the error term.
+  % Labels in a column on the left; the two graphs to the right, tied to their labels by the markers A and B.
+  \tikzset{tag/.style={circle,fill=ink,text=white,font=\smallsize\bfseries,inner sep=0pt,minimum size=0.8cm}}
+  \draw[cross,line width=4pt] (0.7,-1.35) -- (1.7,-1.35) node[anchor=west,cross,font=\smallsize\bfseries] {probe $K$};
+  \draw[ink,dashed,line width=2.5pt] (5.3,-1.35) -- (6.3,-1.35) node[anchor=west,ink,font=\smallsize\bfseries] {label $H$};
+  \node[tag] at (1.1,-2.6) {A};  \node[anchor=west,font=\bodysize\bfseries] at (1.7,-2.6) {matched: helps};
+  \node[tag] at (1.1,-3.85) {B}; \node[anchor=west,font=\bodysize\bfseries] at (1.7,-3.85) {mismatched: hurts};
+  \node[anchor=west,soft,inner sep=0pt] at (0.7,-5.1) {{\color{gap}\rule{0.6cm}{0.45cm}}\,curvature error $\propto\lVert H-K\rVert^2$};
+  \foreach \xo/\lc/\tg in {12.2/-0.48/A, 19.7/0.22/B}{
+    \begin{scope}[shift={(\xo,-5.15)},x=1.2cm]
+      \fill[gap] plot[domain=0:5,samples=30] (\x,{2.6-0.56*(\x-2.5)^2}) -- plot[domain=5:0,samples=30] (\x,{2.6+\lc*(\x-2.5)^2}) -- cycle;
+      \draw[ink,dashed,line width=2.5pt,domain=0:5,samples=30] plot (\x,{2.6+\lc*(\x-2.5)^2});
+      \draw[cross,line width=4pt,domain=0:5,samples=30] plot (\x,{2.6-0.56*(\x-2.5)^2});
+      \node[tag] at (2.5,3.55) {\tg};
+    \end{scope}}
+\end{tikzpicture}
+}}%
+\sbox{\panelB}{\col{\colw}{%
+\heading{2\quad Measurements}
+\headgap
+
+\begin{tikzpicture}[x=1cm,y=1.9cm,font=\fontsize{27}{33}\selectfont]
+  \tikzset{flow/.style={-latex,line width=4pt,soft},caption/.style={anchor=north,ink,inner sep=2pt}}
+  % galaxy image
+  \fill[black!88] (0,1.5) rectangle (2.2,3.0);
+  \shade[inner color=white,outer color=black!88,rotate around={28:(1.1,2.25)}] (1.1,2.25) ellipse (0.9cm and 0.45cm);
+  \node[caption,anchor=north west,align=left,inner sep=0pt] at (0.1,0.85) {\textbf{\color{accent}86{,}471}\\galaxies\\\textbf{\color{accent}4} labels};
+  \draw[flow] (2.5,2.55) -- (6.15,2.55) node[pos=0.55,above=3pt,ink,align=center] {\textbf{\color{accent}5}\\[-2pt]encoders};
+  % embeddings near a curved sheet
+  \draw[own!30,line width=16pt,line cap=round] (6.6,1.3) .. controls (7.8,4.6) and (9.2,4.6) .. (10.4,1.3);
+  \foreach \p in {(6.85,1.85),(7.2,2.75),(7.6,3.3),(8.05,3.65),(8.5,3.85),(9,3.6),(9.4,3.3),(9.75,2.8),(10.1,1.95),(8.3,3.45),(9.2,3.8)}
+    \fill[own] \p circle (0.17cm);
+  \node[caption,align=center,anchor=north,inner sep=0pt] at (8.5,0.85) {embeddings\\$d{=}\textbf{\color{accent}16}$};
+  \draw[flow] (10.8,2.55) -- (13.8,2.55) node[midway,above=3pt,ink,align=center] {label-free\\[-2pt]decoder};
+  % the bending at one anchor
+  \draw[own,line width=6pt] (14.2,1.3) .. controls (15.4,4.6) and (17,4.6) .. (18.2,1.3);
+  \draw[soft,dashed,line width=1.5pt] (15,3.775) -- (17.6,3.775);
+  \fill[bendarrow] (16.2,3.775) circle (0.22cm);
+  \draw[-latex,line width=4pt,bendarrow] (16.2,3.6) -- (16.2,2.3);
+  \node[caption,align=center,anchor=north,inner sep=0pt] at (16.2,0.85) {bending at\\\textbf{\color{accent}512} anchors\\$\times$\,\textbf{\color{accent}2{,}048} neighbours};
+  \draw[flow] (18.55,2.55) -- (20.45,2.55) node[midway,above=3pt,ink,align=center] {probe\\[-2pt]$\times\,t$};
+  % the probe's bend, scaled by t
+  \draw[soft,line width=4pt] (20.8,1.4) -- (26.4,1.4);
+  \draw[own!50,line width=4pt] (20.8,1.4) .. controls (22.8,2.75) and (24.4,2.75) .. (26.4,1.4);
+  \draw[own,line width=6pt] (20.8,1.4) .. controls (22.8,4.1) and (24.4,4.1) .. (26.4,1.4);
+  \node[own,font=\bfseries,anchor=south] at (23.6,3.4) {$t{=}1$ keeps};
+  \node[caption,soft,font=\bfseries,inner sep=0pt] at (23.6,1.0) {$t{=}0$ removes};
+\end{tikzpicture}
+
+}}
+\panelrow
+
+\rowgap
+% ---------------------------------------------------------------- row 2: the figure
+\sbox{\panelA}{\begin{minipage}[t]{\dimexpr\textwidth-2\panelpad-1.5pt\relax}\bodysize\rag
+\heading{3\quad Geometry matters}
+\headgap
+% The intervention, simplified for the poster to the full <w_N, II> (the paper scales only its shape term K_S; Patch and intervention).
+{\centering $\hat y_t=w_T\cdot x+(t/2)\,\langle w_N,\mathrm{II}(u,u)\rangle+c$\par\vspace{0.1cm}
+ \smallsize\color{soft} $w=w_T+w_N$ (tangent + normal); $u$, the step from the anchor along the manifold\par
+ $\mathrm{II}$, the second fundamental form of the manifold near the anchor; $c$, the local intercept, refit for each $t$\par}
+\subgap
+{\centering\includegraphics{figures/poster_fig1.pdf}\par}
+\vspace{0.1cm}
+{\centering\smallsize\color{soft} To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
+\end{minipage}}
+\noindent\panelbox{\panelA}{\dimexpr\ht\panelA+\dp\panelA\relax}\par
+
+
+\rowgap
+% ---------------------------------------------------------------- row 3
+\sbox{\panelA}{\col{\colw}{%
+\heading{4\quad On disagreements}
+\headgap
+{\bfseries\color{accent}Removal wins where curvatures disagree\par}
+\subgap
+\begin{tikzpicture}[x=1.9cm,y=1cm]
+  \path (-5.6cm,-0.8cm) (0cm,4.2cm);   % shared frame: label column 5.6 cm, height as in section 5
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,2.9) {misaligned\\fifth};
+  \fill[accent] (0,2.0) rectangle (5.81,3.8);
+  \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,accent] at (5.9,2.9) {5.81\%};
+  \node[anchor=east,font=\bodysize,align=right] at (-0.2,0.5) {aligned\\fifth};
+  \fill[soft] (0,-0.4) rectangle (2.03,1.4);
+  \node[anchor=west,font=\fontsize{48}{52}\selectfont\bfseries,soft] at (2.12,0.5) {2.03\%};
+  \draw[line width=2pt,soft] (0,-0.6) -- (0,4.0);
+\end{tikzpicture}
+
+\chartgap
+{\bfseries\color{accent}Refitting the bend: gain in local $R^2$}\par
+\subgap
+\begin{tikzpicture}[x=255cm,y=1cm,font=\smallsize]
+  \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 5's second chart
+  % main.tex Table 4, tuned probe, d = 16: gain of the bend correction 0.0059-0.0095 (galaxies, ViT-B) and
+  % 0.044-0.049 (QM9, MoLFormer-XL); curved share of a neighbourhood's held-out variance 0.12-0.15 vs 0.06-0.08,
+  % "about twice as much curvature to read" (Appendix D). Appendix D: 18-22% of the tuned probe's local error
+  % removed for three of the four QM9 labels (8% for the dipole moment).
+  \node[anchor=east,align=right,font=\bodysize] at (-0.2cm,4.9) {galaxies};
+  \fill[soft] (0,4.0) rectangle (0.0059,5.8); \fill[soft!35] (0.0059,4.0) rectangle (0.0095,5.8);
+  \node[anchor=west,soft,font=\bodysize\bfseries] at (0.0100,4.9) {0.0059--0.0095};
+  \node[anchor=east,align=right,font=\bodysize] at (-0.2cm,0.9) {molecules};
+  \fill[own] (0,0.0) rectangle (0.044,1.8); \fill[own!35] (0.044,0.0) rectangle (0.049,1.8);
+  \node[anchor=west,own,font=\bodysize\bfseries] at (0.0495,0.9) {0.044--0.049};
+  \node[white,anchor=west,font=\bodysize\bfseries] at (0.001,0.9) {labels twice as curved};
+  \draw[soft,line width=2pt] (0,-0.6) -- (0,6.4);
+\end{tikzpicture}
+}}%
+\sbox{\panelB}{\col{\colw}{%
+\heading{5\quad For catalogue work}
+\headgap
+{\bfseries\color{accent}Tune the ridge penalty\par}
+\subgap
+\begin{tikzpicture}[x=0.17cm,y=1cm,font=\bodysize]
+  \path (-5.6cm,-0.8cm) (0cm,4.2cm);   % shared frame with section 4's first chart
+  % Geometry-control records: alpha = 100 gives 79-99% (paper Sec. 5), tuned alpha* 93-99% (panel 3).
+  \draw[soft,line width=2pt] (0,-0.6) -- (0,4.0);
+  % Appendix A: alpha* is 0.1 or 0.32 in every cell.
+  \node[anchor=east] at (-0.2cm,2.9) {$\alpha{=}100$};  \node[anchor=east] at (-0.2cm,0.5) {tuned};
+  \fill[soft] (0,2.0) rectangle (79,3.8); \fill[soft!35] (79,2.0) rectangle (99,3.8);
+  \node[white,anchor=east,font=\bodysize\bfseries] at (78,2.9) {keeping wins 79--99\%};
+  \fill[own] (0,-0.4) rectangle (93,1.4); \fill[own!35] (93,-0.4) rectangle (99,1.4);
+  \node[white,anchor=east,font=\bodysize\bfseries] at (92,0.5) {keeping wins 93--99\%};
+\end{tikzpicture}
+
+\chartgap
+% The paper's second rule (Conclusion): read accuracy by neighbourhood rather than globally; faint galaxies as the example.
+{\bfseries\color{accent}Read accuracy by neighbourhood, not globally\par}
+\subgap
+\begin{tikzpicture}[x=26cm,y=1cm,font=\bodysize]
+  \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 4's second chart
+  \node[anchor=west,inner sep=0pt,soft,font=\smallsize] at (-5.6cm,7.3) {local $R^2$ of the probe, brightest vs faintest third of neighbourhoods};
+  % Median local R^2 at alpha=100 per third (review-checks/neighbourhood_thirds_levels.txt); faint minus bright is
+  % Appendix B's drop of 0.13, 0.14, 0.22.
+  \foreach \y/\lab/\b/\f/\d in {5.0/magnitude/0.51/0.38/0.13, 2.5/redshift/0.46/0.32/0.14, 0.0/smooth\\fraction/0.36/0.14/0.22}{
+    \node[anchor=east,align=right] at (-0.2cm,\y) {\lab};
+    \fill[own!35] (0,\y+0.04) rectangle (\b,\y+0.98); \node[anchor=west,own,font=\bodysize\bfseries,inner sep=5pt] at (\b,\y+0.51) {\b};
+    \fill[accent] (0,\y-0.98) rectangle (\f,\y-0.04); \node[anchor=west,accent,font=\bodysize\bfseries,inner sep=5pt] at (\f,\y-0.51) {\f};
+    \node[anchor=east,ink,font=\fontsize{34}{40}\selectfont\bfseries] at (20.8cm,\y) {$-$\d};
+  }
+  \node[anchor=west,font=\smallsize\bfseries,ink,inner sep=0pt] at (0.25cm,5.51) {bright};
+  \node[anchor=west,font=\smallsize\bfseries,white,inner sep=0pt] at (0.25cm,4.49) {faint};
+  \draw[soft,line width=2pt] (0,-1.2) -- (0,6.2);
+\end{tikzpicture}
+
+
+
+
+}}
+\panelrow
+
+\vfill
+% ---------------------------------------------------------------- footer
+{\color{soft}\rule{\textwidth}{1.5pt}}\par\vspace{-0.25cm}
+{\smallsize\color{soft} ML4PS 2026 \hfill \textbf{\color{ink}github.com/alutterb/curvature-mismatch}\par}
+\end{document}
