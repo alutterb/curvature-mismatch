@@ -244,12 +244,13 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \subgap
 \begin{tikzpicture}[x=62cm,y=1cm,font=\bodysize]
   \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 4's second chart
-  \node[anchor=west,inner sep=0pt] at (-5.6cm,7.3) {{\color{soft}e.g.\ faint vs bright third:\quad}{\color{accent}\rule{0.6cm}{0.5cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.6cm}{0.5cm}}\,\textbf{\color{dist}label-noise rise}};
-  % Appendix B, Neighbourhood types: local R^2 lower by 0.13, 0.14, 0.22; label-noise share higher by 0.19, 0.11, 0.18.
-  \foreach \y/\lab/\d/\n in {5.0/magnitude/0.13/0.19, 2.5/redshift/0.14/0.11, 0.0/smooth\\fraction/0.22/0.18}{
+  \node[anchor=west,inner sep=0pt,soft] at (-5.6cm,7.3) {faint vs bright third of neighbourhoods: local $R^2$ drop};
+  % Appendix B, Neighbourhood types, alpha=100: the faintest third's local R^2 is lower by 0.13, 0.14, 0.22
+  % (review-checks/neighbourhood_thirds.txt holds only these differences, not each third's R^2).
+  \foreach \y/\lab/\d in {5.0/magnitude/0.13, 2.5/redshift/0.14, 0.0/smooth\\fraction/0.22}{
     \node[anchor=east,align=right] at (-0.2cm,\y) {\lab};
-    \fill[accent] (0,\y+0.04) rectangle (\d,\y+0.98); \node[anchor=west,accent,font=\bodysize\bfseries,inner sep=5pt] at (\d,\y+0.51) {\d};
-    \fill[dist!60] (0,\y-0.98) rectangle (\n,\y-0.04); \node[anchor=west,dist,font=\bodysize\bfseries,inner sep=5pt] at (\n,\y-0.51) {\n};
+    \fill[accent] (0,\y-0.8) rectangle (\d,\y+0.8);
+    \node[anchor=west,accent,font=\fontsize{34}{40}\selectfont\bfseries,inner sep=8pt] at (\d,\y) {$-$\d};
   }
   \draw[soft,line width=2pt] (0,-1.2) -- (0,6.2);
 \end{tikzpicture}
