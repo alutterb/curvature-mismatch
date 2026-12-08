@@ -57,13 +57,16 @@ for f, _ in FORMS:
     h, _, _ = ax.hist(t, bins=bins, density=True, histtype="step", **STY[f])
     peak[f] = h.max()
 ax.axvline(0.5, color="#444444", lw=2.5, ls=":")
-ax.axvline(1.0, ymax=0.86, color="#444444", lw=2.5)  # stops below the arrow's label
+ax.axvline(1.0, ymax=0.80, color="#444444", lw=2.5)  # stops below the arrow's label
 ax.set_xlim(lo, hi)
 # Say on the plot which side of the dotted line is which.
 ax.annotate("", xy=(1.45, 0.93), xytext=(0.53, 0.93), xycoords=("data", "axes fraction"),
             arrowprops=dict(arrowstyle="-|>", lw=3, color="#1A1A1A", mutation_scale=30))
 ax.text(0.53, 0.97, "keeping beats removing", transform=ax.get_xaxis_transform(), ha="left", va="bottom",
         fontweight="bold")
+# What every percentage on the plot is.
+ax.text(0.56, 0.905, "%: share of anchors with $t^*>$½ (tuned $\\alpha^*$)", transform=ax.get_xaxis_transform(),
+        ha="left", va="top")
 # The mirror image on the other side of the dotted line, where removing wins.
 ax.annotate("", xy=(-0.45, 0.93), xytext=(0.47, 0.93), xycoords=("data", "axes fraction"),
             arrowprops=dict(arrowstyle="-|>", lw=3, color="#1A1A1A", mutation_scale=30))
@@ -78,7 +81,7 @@ ax.set_ylim(0, 1.2 * ax.get_ylim()[1])  # headroom for the arrow
 # Each curve is named on the plot, with its share of anchors where keeping wins and what it shows.
 P = peak["S_model"]
 COL = {"S_model": BLUE, "shuffle": "#A86F00", "rot_tangent": "#A8457E", "rot_normal": "#5A5A5A"}
-NOTE = {"S_model": "beats distant: 92–99%", "shuffle": "", "rot_tangent": "directions matter",
+NOTE = {"S_model": "beats distant at\n92–99% of anchors", "shuffle": "", "rot_tangent": "directions matter",
         "rot_normal": ""}
 for f, x, y, ha in (("S_model", 1.75, 0.86, "left"), ("shuffle", 1.72, 0.62, "left"),
                     ("rot_tangent", -0.80, 1.00, "left"), ("rot_normal", -0.80, 0.78, "left")):
