@@ -239,11 +239,12 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \end{tikzpicture}
 
 \chartgap
-{\bfseries\color{accent}Faint galaxies: lower accuracy, noisier labels\par}
+% The paper's second rule (Conclusion): read accuracy by neighbourhood rather than globally; faint galaxies as the example.
+{\bfseries\color{accent}Read accuracy by neighbourhood, not globally\par}
 \subgap
 \begin{tikzpicture}[x=62cm,y=1cm,font=\bodysize]
   \path (-5.6cm,-1.4cm) (0cm,7.8cm);   % shared frame with section 4's second chart
-  \node[anchor=west,inner sep=0pt] at (-5.6cm,7.3) {{\color{soft}vs the bright third:\quad}{\color{accent}\rule{0.6cm}{0.5cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.6cm}{0.5cm}}\,\textbf{\color{dist}label-noise rise}};
+  \node[anchor=west,inner sep=0pt] at (-5.6cm,7.3) {{\color{soft}e.g.\ faint vs bright third:\quad}{\color{accent}\rule{0.6cm}{0.5cm}}\,\textbf{\color{accent}$R^2$ drop}\quad {\color{dist!60}\rule{0.6cm}{0.5cm}}\,\textbf{\color{dist}label-noise rise}};
   % Appendix B, Neighbourhood types: local R^2 lower by 0.13, 0.14, 0.22; label-noise share higher by 0.19, 0.11, 0.18.
   \foreach \y/\lab/\d/\n in {5.0/magnitude/0.13/0.19, 2.5/redshift/0.14/0.11, 0.0/smooth\\fraction/0.22/0.18}{
     \node[anchor=east,align=right] at (-0.2cm,\y) {\lab};
