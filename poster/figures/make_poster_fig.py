@@ -45,7 +45,7 @@ assert rng == {"S_model": (93, 99), "shuffle": (28, 69), "rot_tangent": (3, 9), 
 # bending lie outside), piled into the end bins as in the paper. Same bin width, 0.1.
 lo, hi = -1.0, 2.5
 bins = np.linspace(lo, hi, 36)
-fig, ax = plt.subplots(figsize=(52 / 2.54, 24.6 / 2.54), layout="constrained")
+fig, ax = plt.subplots(figsize=(52 / 2.54, 22.3 / 2.54), layout="constrained")
 ax.axvspan(0.5, hi, color="#EAF2F9", zorder=0)  # the side where keeping beats removing
 ax.axvspan(lo, 0.5, color="#F4F1EA", zorder=0)  # the side where removing beats keeping, a neutral sand
 peak = {}

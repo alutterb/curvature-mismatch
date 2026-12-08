@@ -21,8 +21,8 @@
 \definecolor{rot}{HTML}{A8457E}      % the figure's purple, darkened for text
 \definecolor{soft}{HTML}{4D4D4D}
 \definecolor{cross}{HTML}{1E9E4A}    % the level-line crossings in panel 1
-\definecolor{gap}{HTML}{F5D5C8}
-\definecolor{bendarrow}{HTML}{F2B705}     % the bending arrow in panel 2      % the probe-label gap in panel 1
+\definecolor{gap}{HTML}{F5D5C8}      % the probe-label gap in panel 1
+\definecolor{bendarrow}{HTML}{F2B705} % the bending arrow in panel 2
 
 \pagestyle{empty}
 % Ragged right, hyphenation kept.
@@ -172,6 +172,10 @@ $^1$EleutherAI SOAR \quad $^2$UniverseTBD \quad $^3$The University of Queensland
 \sbox{\panelA}{\begin{minipage}[t]{\dimexpr\textwidth-2\panelpad-1.5pt\relax}\bodysize\rag
 \heading{3\quad Geometry matters}
 \headgap
+% The intervention as main.tex defines it (Patch and intervention), with K for the probe's bend as in section 1.
+{\centering $\hat y_t=(w_T+w_{\mathrm{rad}})\cdot x+(t/2)\,K(u,u)+c$\par\vspace{0.1cm}
+ \smallsize\color{soft} $t{=}1$ keeps the probe's bend $K$, $t{=}0$ removes it, and $c$ is refit; $t^{*}$ is the $t$ with the lowest local error\par}
+\subgap
 {\centering\includegraphics{figures/poster_fig1.pdf}\par}
 \vspace{0.1cm}
 {\centering\smallsize\color{soft} To account for least squares, we keep the fitted weight and swap only the bending it reads for one of equal size.\par}
