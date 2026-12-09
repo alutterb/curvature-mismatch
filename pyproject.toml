@@ -215,8 +215,6 @@ lines-after-imports = 2
 "src/curvyprobes/cli.py" = ["I", "E402"]
 "src/curvyprobes/runtime.py" = ["I", "E402"]
 "src/curvyprobes/qm9/embed.py" = ["I", "E402"]
-# fpf's probe_facing_columns assigns b = J.shape[0] and never reads it; moved as written
-"src/curvyprobes/probes/probe_facing.py" = ["F841"]
 # rr's main imports `import sklearn, scipy` on one line (rr:417); moved as written
 "src/curvyprobes/experiments/review_robustness.py" = ["E401", "I001"]
 # qm9_prepare's main imports huggingface_hub before rdkit; moved as written

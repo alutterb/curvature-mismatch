@@ -13,7 +13,7 @@ from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold
 
 from curvyprobes.config import prereg_stats
-from curvyprobes.probes.ridge import fit_probe, predict_probe
+from curvyprobes.probes.ridge import finite_rows, fit_probe, predict_probe, scatter_finite
 from curvyprobes.storage.records import read_rows, sha256_file
 
 
@@ -21,19 +21,20 @@ GRID = tuple(float(a) for a in np.logspace(-6, 4, 21))
 
 
 def same_grid(grid: Any) -> bool:
-    """Whether a record's grid is the committed GRID: same length, every entry within 1e-12 relative. numpy's logspace
-    differs by one ULP between machines (the pod wrote 9.999999999999999e-06 where this file computes 1e-05)."""
+    """Whether a record's grid is the committed GRID: same length, every entry within 1e-12 relative. numpy's
+    logspace differs by one ULP between machines (the pod wrote 9.999999999999999e-06 where this file computes
+    1e-05)."""
     try:
         g = np.asarray(grid, dtype=np.float64)
     except TypeError, ValueError:
         return False
-    return g.shape == (len(GRID),) and bool(np.allclose(g, GRID, rtol=1e-12, atol=0.0))
+    return bool(g.shape == (len(GRID),) and np.allclose(g, GRID, rtol=1e-12, atol=0.0))
 
 
 def path_predictions(X_tr: np.ndarray, y_tr: np.ndarray, X_te: np.ndarray, grid: Sequence[float]) -> np.ndarray:
-    """Held-out predictions at every grid alpha, shape (n_te, len(grid)): one sklearn Ridge whose targets are y_tr
-    repeated once per alpha, each column with its own alpha. The cholesky solver forms X^T X once; on the ViT-B
-    embeddings (55,000 x 768) it matched the SVD solver to 1e-12 in every prediction at 1/7 of the time."""
+    """Held-out predictions at every grid alpha, (n_te, len(grid)): one Ridge with y_tr repeated once per alpha.
+    The cholesky solver forms X^T X once; on the ViT-B embeddings (55,000 x 768) it matched the SVD solver to 1e-12 in
+    every prediction at 1/7 of the time."""
     Y = np.repeat(np.asarray(y_tr, dtype=np.float64)[:, None], len(grid), axis=1)
     model = Ridge(alpha=np.asarray(grid, dtype=np.float64), fit_intercept=True, solver="cholesky").fit(X_tr, Y)
     return np.asarray(model.predict(X_te), dtype=np.float64)
@@ -47,104 +48,78 @@ def r2_columns(y: np.ndarray, P: np.ndarray) -> np.ndarray:
 def inner_curve(
     X: np.ndarray, y: np.ndarray, grid: Sequence[float], n_folds: int, seed: int
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Mean held-out R^2 per grid alpha over the inner folds, and its standard error (sd with ddof 1 / sqrt(folds))."""
-    scores = np.array(
-        [
-            r2_columns(y[te], path_predictions(X[tr], y[tr], X[te], grid))
-            for tr, te in KFold(n_splits=n_folds, shuffle=True, random_state=seed).split(X)
-        ]
-    )
-    return scores.mean(0), scores.std(0, ddof=1) / np.sqrt(n_folds)
+    """Mean and standard error over the inner folds of the held-out R^2 at every grid alpha."""
+    folds = KFold(n_splits=n_folds, shuffle=True, random_state=seed).split(X)
+    S = np.array([r2_columns(y[te], path_predictions(X[tr], y[tr], X[te], grid)) for tr, te in folds])
+    return S.mean(0), S.std(0, ddof=1) / np.sqrt(n_folds)
 
 
 def one_se_alpha(mean: np.ndarray, se: np.ndarray, grid: Sequence[float]) -> float:
-    """The largest alpha whose mean is at least the best mean minus the best alpha's standard error (argmax: the
-    smallest alpha wins a tie)."""
+    """The largest alpha whose mean score is within one standard error of the best (first maximum)."""
     best = int(np.argmax(mean))
-    return float(grid[int(np.flatnonzero(mean >= mean[best] - se[best]).max())])
+    return float(grid[int(np.flatnonzero(mean >= mean[best] - se[best])[-1])])
 
 
 def nested_select(
-    X: np.ndarray,
-    y: np.ndarray,
-    grid: Sequence[float] = GRID,
-    n_folds: int = prereg_stats.N_OOF_FOLDS,
-    seed: int = prereg_stats.OOF_FOLD_SEED,
+    X: np.ndarray, y: np.ndarray, grid: Sequence[float] = GRID,
+    n_folds: int = prereg_stats.N_OOF_FOLDS, seed: int = prereg_stats.OOF_FOLD_SEED,
 ) -> Dict[str, Any]:
     """The rule on one label: fold alphas, alpha*, nested OOF predictions and R^2 (also at alpha = 100 and at each
     grid alpha, unnested, for the flatness check), the inner curves and the grid-edge flag. No geometry."""
     grid = tuple(float(a) for a in grid)
-    y = np.asarray(y, dtype=np.float64).ravel()
-    fin = np.isfinite(y)
-    Xf, yf = np.asarray(X, dtype=np.float64)[fin], y[fin]
+    Xf, yf, fin = finite_rows(X, y)
     P_all = np.full((yf.shape[0], len(grid)), np.nan)
     out = np.full(yf.shape[0], np.nan)
     fold_alphas: List[float] = []
-    curves: List[Dict[str, List[float]]] = []
+    inner_curves: List[Dict[str, Any]] = []
     for tr, te in KFold(n_splits=n_folds, shuffle=True, random_state=seed).split(Xf):
         mean, se = inner_curve(Xf[tr], yf[tr], grid, n_folds, seed)
         a = one_se_alpha(mean, se, grid)
         P_all[te] = path_predictions(Xf[tr], yf[tr], Xf[te], grid)
         out[te] = P_all[te, grid.index(a)]
         fold_alphas.append(a)
-        curves.append({"mean": mean.tolist(), "se": se.tolist()})
-    y_hat = np.full(y.shape[0], np.nan)
-    y_hat[fin] = out
+        inner_curves.append({"mean": mean.tolist(), "se": se.tolist()})
     by_alpha = r2_columns(yf, P_all)
+    at_100 = float(by_alpha[grid.index(prereg_stats.ALPHA_RIDGE)]) if prereg_stats.ALPHA_RIDGE in grid else None
     return {
-        "fold_alphas": fold_alphas,
-        "alpha_star": float(np.median(fold_alphas)),
-        "at_grid_edge": any(a in (grid[0], grid[-1]) for a in fold_alphas),
-        "y_hat": y_hat,
-        "oof_r2": float(r2_columns(yf, out[:, None])[0]),
-        "oof_r2_at_100": (
-            float(by_alpha[grid.index(prereg_stats.ALPHA_RIDGE)]) if prereg_stats.ALPHA_RIDGE in grid else None
-        ),
-        "oof_r2_by_alpha": by_alpha.tolist(),
-        "inner_curves": curves,
-        "n_finite": int(fin.sum()),
+        "fold_alphas": fold_alphas, "alpha_star": float(np.median(fold_alphas)),
+        "at_grid_edge": any(a in (grid[0], grid[-1]) for a in fold_alphas), "y_hat": scatter_finite(fin, out),
+        "oof_r2": float(r2_columns(yf, out[:, None])[0]), "oof_r2_at_100": at_100,
+        "oof_r2_by_alpha": by_alpha.tolist(), "inner_curves": inner_curves, "n_finite": int(fin.sum()),
     }
 
 
 def oof_fold_alphas(
-    X: np.ndarray,
-    y: np.ndarray,
-    fold_alphas: Sequence[float],
-    n_folds: int = prereg_stats.N_OOF_FOLDS,
-    seed: int = prereg_stats.OOF_FOLD_SEED,
+    X: np.ndarray, y: np.ndarray, fold_alphas: Sequence[float],
+    n_folds: int = prereg_stats.N_OOF_FOLDS, seed: int = prereg_stats.OOF_FOLD_SEED,
 ) -> np.ndarray:
-    """OOF predictions on the finite rows with outer fold i fitted at fold_alphas[i], through the published fixed-alpha
-    path (fit_probe on a two-entry one-value grid; see oof_ridge_predictions): all 100 reproduces alpha = 100."""
+    """OOF predictions on the finite rows with outer fold i fitted at fold_alphas[i] (the published fixed-alpha path);
+    with every alpha = 100 it equals ridge.oof_predictions_finite(X, y, 100, 5, 20260902) bit for bit."""
     if len(fold_alphas) != n_folds:
         raise ValueError(f"oof_fold_alphas: {len(fold_alphas)} fold alphas for {n_folds} folds")
-    y = np.asarray(y, dtype=np.float64).ravel()
-    fin = np.isfinite(y)
-    Xf, yf = np.asarray(X, dtype=np.float64)[fin], y[fin]
+    Xf, yf, fin = finite_rows(X, y)
     out = np.full(yf.shape[0], np.nan)
-    for a, (tr, te) in zip(fold_alphas, KFold(n_splits=n_folds, shuffle=True, random_state=seed).split(Xf)):
+    for (tr, te), a in zip(KFold(n_splits=n_folds, shuffle=True, random_state=seed).split(Xf), fold_alphas):
         fit = fit_probe(Xf[tr], yf[tr].reshape(-1, 1), (float(a), float(a)), False, True)
         out[te] = np.asarray(predict_probe(fit, Xf[te]), dtype=np.float64).ravel()
-    y_hat = np.full(y.shape[0], np.nan)
-    y_hat[fin] = out
-    return y_hat
+    return scatter_finite(fin, out)
 
 
 def load_table(
-    path: Union[str, Path],
-    labels: Sequence[str],
-    X: np.ndarray,
-    embedding_column: Optional[str],
+    path: Union[str, Path], labels: Sequence[str], X: np.ndarray, embedding_column: Optional[str],
     encoder: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """{label: {"alpha": alpha*, "fold_alphas": [...]}} from a committed alpha-select record, plus "_sha256". Refuses a
-    record made under another grid, fold count or seed, one selected on other embeddings (n, in_dim, embedding column
-    and, when the caller names one, encoder), a missing label, and any fold alpha at the grid edge."""
+    """{label: {"alpha": alpha*, "fold_alphas": [...]}} from a committed alpha-select record, plus "_sha256".
+
+    Refuses a record made under another grid, fold count or seed, one selected on other embeddings (n, in_dim,
+    embedding column and, when the caller names one, encoder), a missing label, and any fold alpha at the grid edge.
+    """
     rows = read_rows(path)
     env = next((r for r in rows if r.get("row") == "environment"), None)
     want = {"grid": list(GRID), "n_folds": prereg_stats.N_OOF_FOLDS, "fold_seed": prereg_stats.OOF_FOLD_SEED}
     if env is None or not same_grid(env.get("grid")) or any(env.get(k) != want[k] for k in ("n_folds", "fold_seed")):
         raise SystemExit(f"{path}: not an alpha-select record under the committed rule {want}")
-    here = {"n": int(X.shape[0]), "in_dim": int(X.shape[1]), "embedding_column": embedding_column}
+    here: Dict[str, Any] = {"n": int(X.shape[0]), "in_dim": int(X.shape[1]), "embedding_column": embedding_column}
     if encoder is not None:
         here["encoder"] = encoder
     other = {k: (env.get(k), v) for k, v in here.items() if env.get(k) != v}
@@ -161,5 +136,4 @@ def load_table(
         lab: {"alpha": float(res[lab]["alpha_star"]), "fold_alphas": [float(a) for a in res[lab]["fold_alphas"]]}
         for lab in labels
     }
-    out["_sha256"] = sha256_file(path)
-    return out
+    return {**out, "_sha256": sha256_file(path)}
