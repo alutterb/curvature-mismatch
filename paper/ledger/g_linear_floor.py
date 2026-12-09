@@ -9,55 +9,58 @@ The shares are recomputed from the held-out errors of the global split in result
 (results/ksplit/ksplit_<label>_arrays.npz) with the run's own `geometry_test`, 1,000 block-bootstrap draws, in the
 slow group `linear_floor_test` (`slow_values`, about 3 minutes); this group reads the same values from the committed record field
 (geometry.tests.K_star_w).
+
 """
 import numpy as np
 from _lib import LABELS, REPO, load_json, rng
+
 from curvyprobes.experiments import linear_floor as lf
 
-FLOOR, KSPLIT = REPO / "results" / "floor", REPO / "results" / "ksplit"
+
+FLOOR = REPO / "results" / "floor"
+KSPLIT = REPO / "results" / "ksplit"
 
 
-def _shares(lab):
+def ci(d, lo, hi):
+    """A value with its interval."""
+    return f"{d:+.6f} [{lo:+.6f}, {hi:+.6f}]"
+
+
+def shares(lab):
     d = load_json(FLOOR / f"floor_{lab}.json")
-    mse = d["global"]["split"]["mse"]
     g = d["global"]["split"]
+    mse = g["mse"]
     r_lin, r_flex = mse[g["best_affine"]], mse[g["best_flex"]]
     r100, rstar = mse["alpha100"], mse["alpha_star"]
     return (r100 - r_lin) / r100, (rstar - r_lin) / rstar, (r_lin - r_flex) / r_lin, d["alpha_star"]
 
 
-def delta_rho(lab):
-    """(Delta rho, lo, hi) of the primary predictor, as linear_floor.run_label computes it."""
-    z, k = np.load(FLOOR / f"floor_{lab}_arrays.npz"), np.load(KSPLIT / f"ksplit_{lab}_arrays.npz")
-    assert np.array_equal(z["anchor_idx"], k["anchor_idx"]) and np.array_equal(z["blocks"], k["blocks"])
-    j = lf.PREDICTORS.index(lf.PRIMARY)
-    base = [z["P0_base"], z["P1_base"]]
-    pred = [z["P0_pred"][:, [j]], z["P1_pred"][:, [j]]]
-    target = [z["side1_G"], z["side0_G"]]  # predictors from part e, the floor target from the other part
-    cfg = lf.Config()
-    gt = lf.geometry_test(base, pred, target, z["blocks"], k["halvings"], cfg.n_boot, cfg.seed + lf.OFFSETS["blocks"])
-    lo, hi = np.nanpercentile(gt["draws"][:, 0], lf.PRIMARY_Q)
-    return float(gt["delta"][0]), float(lo), float(hi)
-
-
 def values():
-    s = {lab: _shares(lab) for lab in LABELS}
-    out = [("lf.affine.100", rng(v[0] for v in s.values())),
-           ("lf.affine.tuned", rng(v[1] for v in s.values())),
-           ("lf.flex.tuned", rng(v[2] for v in s.values())),
-           ("lf.alpha_loo", "; ".join(f"{lab} {v[3]:g}" for lab, v in s.items()))]
-    for lab in lf.PRIMARY_LABELS:
-        t = load_json(FLOOR / f"floor_{lab}.json")["geometry"]["tests"][lf.PRIMARY]
-        out.append((f"lf.delta_rho.{lab}", f"{t['delta_rho']:+.6f} [{t['interval'][0]:+.6f}, {t['interval'][1]:+.6f}]"))
-    out.append(("lf.interval_q", f"{lf.PRIMARY_Q[0]:g}th to {lf.PRIMARY_Q[1]:g}th percentile, "
-                                 f"{lf.Config().n_blocks}-block bootstrap"))
-    return out
+    s = {lab: shares(lab) for lab in LABELS}
+    tests = {lab: load_json(FLOOR / f"floor_{lab}.json")["geometry"]["tests"][lf.PRIMARY] for lab in lf.PRIMARY_LABELS}
+    return [
+        ("lf.affine.100", rng(s[lab][0] for lab in LABELS)),
+        ("lf.affine.tuned", rng(s[lab][1] for lab in LABELS)),
+        ("lf.flex.tuned", rng(s[lab][2] for lab in LABELS)),
+        ("lf.alpha_loo", "; ".join(f"{lab} {s[lab][3]:g}" for lab in LABELS)),
+        *((f"lf.delta_rho.{lab}", ci(t["delta_rho"], *t["interval"])) for lab, t in tests.items()),
+        ("lf.interval_q", f"{lf.PRIMARY_Q[0]:g}th to {lf.PRIMARY_Q[1]:g}th percentile, "
+                          f"{lf.Config().n_blocks}-block bootstrap"),
+    ]
 
 
 def slow_values():
-    """The pre-registered Delta rho recomputed from the arrays (about 3 minutes on a laptop CPU)."""
+    """The pre-registered Delta rho recomputed from the arrays, about 3 minutes on a laptop CPU."""
     out = []
+    j, cfg = lf.PREDICTORS.index(lf.PRIMARY), lf.Config()
     for lab in lf.PRIMARY_LABELS:
-        d, lo, hi = delta_rho(lab)
-        out.append((f"lf.delta_rho.{lab}", f"{d:+.6f} [{lo:+.6f}, {hi:+.6f}]"))
+        z = np.load(FLOOR / f"floor_{lab}_arrays.npz")
+        k = np.load(KSPLIT / f"ksplit_{lab}_arrays.npz")
+        assert np.array_equal(z["anchor_idx"], k["anchor_idx"]) and np.array_equal(z["blocks"], k["blocks"])
+        base = [z["P0_base"], z["P1_base"]]
+        pred = [z["P0_pred"][:, [j]], z["P1_pred"][:, [j]]]
+        target = [z["side1_G"], z["side0_G"]]  # predictors from part e, the floor target from the other part
+        gt = lf.geometry_test(base, pred, target, z["blocks"], k["halvings"], cfg.n_boot, cfg.seed + lf.OFFSETS["blocks"])
+        lo, hi = np.nanpercentile(gt["draws"][:, 0], lf.PRIMARY_Q)
+        out.append((f"lf.delta_rho.{lab}", ci(float(gt["delta"][0]), float(lo), float(hi))))
     return out

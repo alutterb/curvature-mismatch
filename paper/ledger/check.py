@@ -12,14 +12,16 @@ Three checks, each a list of problems (empty when the ledger holds):
 """
 import re
 import sys
+from collections import Counter, defaultdict
+from itertools import takewhile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import scan  # noqa: E402
-import values as V  # noqa: E402
+import scan
+import values
 
-LEDGER = HERE.parent / "LEDGER.md"
+
+LEDGER = Path(__file__).resolve().parents[1] / "LEDGER.md"
+
 KINDS = ("round", "setting", "approx", "claim", "table", "flagged")
 WORD_NUM = {w: i for i, w in enumerate(("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
                                         "ten", "eleven", "twelve"))}
@@ -29,179 +31,138 @@ SETTINGS = re.compile(r"\\alpha\s*=\s*[\d.]+|\b[dknt]\s*=\s*-?[\d{},]+")
 NUM = re.compile(r"(?<![A-Za-z_\d.])[-+−]?\d+(?:\{,\}\d{3}|,\d{3})*(?:\.\d+)?|\b(?:" + "|".join(WORD_NUM) + r")\b", re.IGNORECASE)
 
 
-def _cells(line):
-    """The cells of a Markdown table row; `|` inside backticks does not split."""
-    out, cur, code = [], "", False
-    for ch in line.strip()[1:-1]:
-        if ch == "`":
-            code = not code
-        if ch == "|" and not code:
-            out.append(cur.strip())
-            cur = ""
-        else:
-            cur += ch
-    return out + [cur.strip()]
-
-
-def _table(text, header):
-    """Rows (dicts) of the first Markdown table whose header row starts with `header`."""
-    lines = text.splitlines()
-    i = next(i for i, s in enumerate(lines) if s.startswith(header))
-    keys = _cells(lines[i])
-    rows = []
-    for s in lines[i + 2:]:
-        if not s.startswith("|"):
-            break
-        rows.append(dict(zip(keys, _cells(s))))
-    return rows
-
-
 def _unquote(s):
-    return s[1:-1] if s.startswith("`") and s.endswith("`") else s
-
-
-def load(path=LEDGER):
-    """(items, exclusions) of the ledger."""
-    text = Path(path).read_text()
-    items = []
-    for r in _table(text, "| id | where |"):
-        f, lines = r["where"].split(",")[0].split(":")
-        a, _, b = lines.partition("-")
-        items.append({**r, "file": f, "lines": range(int(a), int(b or a) + 1), "printed": _unquote(r["printed"]),
-                      "value": _unquote(r["value"]), "group": r["command"].split()[-1].strip("`")})
-    excl = [{**r, "regex": re.compile(_unquote(r["pattern"]))} for r in _table(text, "| category | pattern |")]
-    return items, excl
-
-
-def _clean(s):
-    return s.replace("$", "").replace("--", " to ").replace("–", " to ").replace("−", "-")
-
-
-def _number(t):
-    return float(WORD_NUM[t.lower()]) if t.lower() in WORD_NUM else float(re.sub(r"\{,\}|,", "", t))
-
-
-def tokens(s):
-    """(text, number) pairs in order of appearance; the two ends of each 'a to b' range in ascending order, so a range
-    printed high to low pairs with a value printed low to high."""
-    s = _clean(s).replace("\\,", "")
-    ms = list(NUM.finditer(s))
-    out = [(m.group(0), _number(m.group(0))) for m in ms]
-    i = 0
-    while i < len(ms) - 1:
-        if re.fullmatch(r"\s*to\s*", s[ms[i].end():ms[i + 1].start()]):
-            out[i:i + 2] = sorted(out[i:i + 2], key=lambda x: x[1])
-            i += 2
-        else:
-            i += 1
-    return out
+    """s without the backticks around it, if it has them."""
+    return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == "`" else s
 
 
 def numbers(s):
-    """Numbers in a printed LaTeX snippet or a value string, number words as integers."""
     return [n for _, n in tokens(s)]
 
 
-def _decimals(t):
-    t = re.sub(r"\{,\}|,", "", t)
-    return len(t.split(".")[1]) if "." in t else 0
+def _line(file, n):
+    """Line n of a file's text, or "" if it has none."""
+    return dict(scan.text_lines(file)).get(n, "")
 
 
-def _round(v, d):
-    """Half away from zero, as the paper rounds; the value carries six decimals, so ties are real ties."""
-    q = 10 ** d
-    return (1 if v >= 0 else -1) * int(abs(v) * q + 0.5 + 1e-9) / q
+def _cells(row):
+    """The cells of a Markdown table row, split on `|` outside backticks."""
+    cells, cell, quoted = [], "", False
+    for ch in row.strip()[1:-1]:
+        if ch == "`":
+            quoted = not quoted
+        if ch == "|" and not quoted:
+            cells.append(cell.strip())
+            cell = ""
+        else:
+            cell += ch
+    return cells + [cell.strip()]
+
+
+def _table(text, header):
+    """The rows (dicts) of the table whose header line starts with header."""
+    lines = text.splitlines()
+    i = next(i for i, line in enumerate(lines) if line.startswith(header))
+    keys = _cells(lines[i])
+    return [dict(zip(keys, _cells(line))) for line in takewhile(lambda line: line.startswith("|"), lines[i + 2:])]
+
+
+def load(path=LEDGER):
+    text = Path(path).read_text()
+    items = []
+    for row in _table(text, "| id | where |"):
+        file, lines = row["where"].split(",")[0].split(":")
+        a, _, b = lines.partition("-")
+        items.append(row | {"file": file, "lines": range(int(a), int(b or a) + 1), "printed": _unquote(row["printed"]),
+                            "value": _unquote(row["value"]), "group": row["command"].split()[-1].strip("`")})
+    return items, [row | {"regex": re.compile(_unquote(row["pattern"]))} for row in _table(text, "| category | pattern |")]
+
+
+def tokens(s):
+    """The numbers of s as (text, number) pairs, with the two ends of each 'a to b' range in ascending order, so a range
+    printed high to low pairs with a value printed low to high."""
+    s = s.replace("$", "").replace("--", " to ").replace("–", " to ").replace("−", "-").replace(r"\,", "")
+    matches = list(NUM.finditer(s))
+    pairs = [(t, WORD_NUM[t.lower()] if t.lower() in WORD_NUM else float(t.replace("{,}", "").replace(",", "")))
+             for t in (m.group() for m in matches)]
+    i = 0
+    while i < len(pairs) - 1:
+        if re.fullmatch(r"\s*to\s*", s[matches[i].end():matches[i + 1].start()]):
+            pairs[i:i + 2] = sorted(pairs[i:i + 2], key=lambda p: p[1])
+            i += 2
+        else:
+            i += 1
+    return pairs
 
 
 def rounding(printed, value):
-    """Problems with a `round` row: each printed number is a value rounded to the printed precision (percent when the
-    printed text has \\%), pairing them in order of appearance; a single printed number stands for every value."""
-    printed = SETTINGS.sub(" ", EXPONENT.sub(" ", printed))
-    pt, vv = tokens(printed), numbers(value)
-    scale = 100.0 if "%" in printed else 1.0  # \\% in main.tex, a bare % in the figure
+    pt, vv = tokens(SETTINGS.sub(" ", EXPONENT.sub(" ", printed))), numbers(value)
+    scale = 100 if "%" in printed else 1
     if len(pt) == 1 and len(vv) > 1:
         pt = pt * len(vv)
     if len(pt) != len(vv):
         return [f"{len(pt)} numbers printed, {len(vv)} in the value"]
-    bad = []
-    for (t, p), v in zip(pt, (x * scale for x in vv)):
-        if t.lower() in WORD_NUM:
-            ok = p == v
-        else:
-            ok = abs(_round(v, _decimals(t)) - p) < 1e-9 or (p == 0 and abs(v) < 0.5 * 10 ** -_decimals(t))
+    problems = []
+    for (t, p), v in zip(pt, vv):
+        v = v * scale
+        d = len(t.replace("{,}", "").replace(",", "").partition(".")[2])  # decimals printed
+        rounded = (1 if v >= 0 else -1) * int(abs(v) * 10**d + 0.5 + 1e-9) / 10**d  # half away from zero
+        ok = p == v if t.lower() in WORD_NUM else abs(rounded - p) < 1e-9 or (p == 0 and abs(v) < 0.5 * 10**-d)
         if not ok:
-            bad.append(f"printed {t} but the value gives {v:g}")
-    return bad
+            problems.append(f"printed {t} but the value gives {v:g}")
+    return problems
 
 
 def setting(printed, value):
-    """Problems with a `setting` row: each number printed (exponents and indices aside) must appear in the value."""
-    have = numbers(value)
+    vv = numbers(value)
     return [f"printed {p:g} not in the value" for p in numbers(EXPONENT.sub(" ", printed))
-            if not any(abs(p - h) < 1e-9 for h in have)]
+            if not any(abs(p - v) < 1e-9 for v in vv)]
 
 
 def coverage(items, excl):
-    """Tokens of the paper that no row and no exclusion covers."""
-    spans = {}
+    covered = defaultdict(list)  # (file, line) -> spans
     for it in items:
-        lines = dict(scan.text_lines(it["file"]))
         for n in it["lines"]:
-            s = lines.get(n, "")
-            if it["kind"] == "table":
-                spans.setdefault((it["file"], n), []).append((0, len(s)))
-                continue
-            for m in re.finditer(re.escape(it["printed"]), s):
-                spans.setdefault((it["file"], n), []).append(m.span())
+            line = _line(it["file"], n)
+            covered[it["file"], n] += [(0, len(line))] if it["kind"] == "table" else [
+                m.span() for m in re.finditer(re.escape(it["printed"]), line)]
     for f in scan.SOURCES:
-        for n, s in scan.text_lines(f):
-            for ex in excl:
-                spans.setdefault((f, n), []).extend(m.span() for m in ex["regex"].finditer(s))
+        for n, line in scan.text_lines(f):
+            covered[f, n] += [m.span() for ex in excl for m in ex["regex"].finditer(line)]
     return [f"{f}:{n} {t!r}" for f in scan.SOURCES for n, a, b, t in scan.tokens(f)
-            if not any(x <= a and b <= y for x, y in spans.get((f, n), []))]
+            if not any(x <= a and b <= y for x, y in covered[f, n])]
 
 
 def text(items):
-    """Rows whose printed text is not on their line, or whose numbers disagree with their value."""
-    bad = []
+    problems = []
     for it in items:
-        lines = dict(scan.text_lines(it["file"]))
         where = f"{it['id']} ({it['where']})"
         if it["kind"] not in KINDS:
-            bad.append(f"{where}: unknown kind {it['kind']!r}")
-        if it["kind"] == "table":
+            problems.append(f"{where}: unknown kind {it['kind']!r}")
+        elif it["kind"] == "table":
             continue
-        if not any(it["printed"] in lines.get(n, "") for n in it["lines"]):
-            bad.append(f"{where}: printed text not on the line: {it['printed']!r}")
-        elif it["kind"] == "round":
-            bad += [f"{where}: {p}" for p in rounding(it["printed"], it["value"])]
-        elif it["kind"] == "setting":
-            bad += [f"{where}: {p}" for p in setting(it["printed"], it["value"])]
-    return bad
+        elif not any(it["printed"] in _line(it["file"], n) for n in it["lines"]):
+            problems.append(f"{where}: printed text not on the line: {it['printed']!r}")
+        elif it["kind"] in ("round", "setting"):
+            rule = rounding if it["kind"] == "round" else setting
+            problems += [f"{where}: {p}" for p in rule(it["printed"], it["value"])]
+    return problems
 
 
 def tables(items):
-    """Table rows whose value is not the digest of the block in main.tex."""
     import g_tables
-
-    bad = []
-    for it in items:
-        if it["kind"] == "table":
-            _, name = g_tables.BLOCKS[it["value id"].removeprefix("tab.")]
-            digest = g_tables.main_tex_digest(name)
-            if digest not in it["value"]:
-                bad.append(f"{it['id']}: main.tex block digest {digest} is not the ledger's")
-    return bad
+    digests = [(it, g_tables.main_tex_digest(g_tables.BLOCKS[it["value id"].removeprefix("tab.")][1]))
+               for it in items if it["kind"] == "table"]
+    return [f"{it['id']}: main.tex block digest {d} is not the ledger's" for it, d in digests if d not in it["value"]]
 
 
 def drift(items, slow=False):
-    """Rows whose value differs from what their group prints now."""
-    groups = {}
+    printed = {}  # group -> {value id: value}
     for it in items:
-        g = it["group"] if slow or it["group"] not in V.FAST_STAND_IN else V.FAST_STAND_IN[it["group"]]
-        if g not in groups:
-            groups[g] = dict(V.values(g))
-        got = groups[g].get(it["value id"])
+        g = it["group"] if slow else values.FAST_STAND_IN.get(it["group"], it["group"])
+        if g not in printed:
+            printed[g] = dict(values.values(g))
+        got = printed[g].get(it["value id"])
         if got is None:
             yield f"{it['id']}: group {g} prints no {it['value id']}"
         elif got != it["value"]:
@@ -209,33 +170,28 @@ def drift(items, slow=False):
 
 
 def size(items):
-    """The ledger's Size line: rows by kind and by group."""
-    def count(key, order):
-        n = {k: sum(it[key] == k for it in items) for k in order}
-        return ", ".join(f"{k} {v}" for k, v in n.items() if v)
-
-    return (f"{len(items)} rows. By kind: {count('kind', KINDS)}. "
-            f"By group: {count('group', V.GROUPS)}.")
+    kinds, groups = Counter(it["kind"] for it in items), Counter(it["group"] for it in items)
+    by_kind = ", ".join(f"{k} {kinds[k]}" for k in KINDS if kinds[k])
+    by_group = ", ".join(f"{g} {groups[g]}" for g in values.GROUPS if groups[g])
+    return f"{len(items)} rows. By kind: {by_kind}. By group: {by_group}."
 
 
 def listing(items, path=LEDGER):
-    """Flagged rows missing from the Disagreements table (or listed there but not flagged), and a stale Size line."""
     text = Path(path).read_text()
-    listed = {r["id"] for r in _table(text, "| id | printed |")}
+    listed = {row["id"] for row in _table(text, "| id | printed |")}
     flagged = {it["id"] for it in items if it["kind"] == "flagged"}
-    bad = [f"{i}: flagged but not under Disagreements" for i in sorted(flagged - listed)]
-    bad += [f"{i}: under Disagreements but not flagged" for i in sorted(listed - flagged)]
+    problems = [f"{i}: flagged but not under Disagreements" for i in sorted(flagged - listed)]
+    problems += [f"{i}: under Disagreements but not flagged" for i in sorted(listed - flagged)]
     if f"## Size\n\n{size(items)}\n" not in text:
-        bad.append(f"Size line is stale; it should read: {size(items)}")
-    return bad
+        problems.append(f"Size line is stale; it should read: {size(items)}")
+    return problems
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
     items, excl = load()
-    problems = (coverage(items, excl) + text(items) + tables(items) + listing(items)
-                + list(drift(items, slow="--slow" in argv)))
-    print("\n".join(problems) or f"ledger holds: {len(items)} rows, {len(excl)} exclusion patterns")
+    problems = coverage(items, excl) + text(items) + tables(items) + listing(items)
+    problems += drift(items, slow="--slow" in (sys.argv[1:] if argv is None else argv))
+    print("\n".join(problems) if problems else f"ledger holds: {len(items)} rows, {len(excl)} exclusion patterns")
     return 1 if problems else 0
 
 

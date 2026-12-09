@@ -148,8 +148,8 @@ python curvature-experiment/runners/09_physics_normal_scaling_run.py --mode phys
 - `repo_head` in a record is the commit the run started from; some runs used options added in later commits.
 - Every paper table uses `hess_mismatch_dec`, the paper's mismatch `Hess_M y - <w_N, II>`. The records also carry
   `hess_mismatch_emp`, a data-side check no table uses.
-- The `_thin.npz` overlap matrices fed thinned-anchor sign tests that the camera-ready does not print;
-  `paper/generate/counterfactual_gen.py` computes the independent anchor set from them.
+- The `_thin.npz` overlap matrices fed thinned-anchor sign tests that the camera-ready does not print; the independent
+  anchor set is `curvyprobes.stats.min_degree_independent(overlap, 0.05)` (pairwise overlap above 5% of k).
 
 ## Published edits
 

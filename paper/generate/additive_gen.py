@@ -14,66 +14,64 @@ import json
 import sys
 from pathlib import Path
 
-PAPER = Path(__file__).resolve().parents[1]
-SUMMARIES = PAPER.parent / "curvature-experiment" / "results" / "curv-additive" / "summaries"
-ENCODERS = ["vit_base", "dinov3_vitb16", "clip_base", "convnext_base", "vit_large"]
-LABELS = ["mag_r", "photo_z", "smooth_fraction", "stellar_mass"]
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common  # noqa: E402
+
+
+SUMMARIES = common.PAPER.parent / "curvature-experiment" / "results" / "curv-additive" / "summaries"
+ENCODERS = [stem for _, stem in common.ENCODERS]
+LABELS = common.LABELS
 
 
 def load(summaries=SUMMARIES):
     return {e: json.loads((Path(summaries) / f"{e}_nested.json").read_text()) for e in ENCODERS}
 
 
-def _curv(s, enc, label, setting, kind):
-    return s[enc][label][setting]["models"]["curv"][kind]
+def span(xs, k):
+    return f"{min(xs):+.{k}f} to {max(xs):+.{k}f}"
 
 
-def _span(values, digits, percent=False):
-    lo, hi = min(values), max(values)
-    if percent:
-        return f"{100 * lo:.0f} to {100 * hi:.0f}%"
-    return f"{lo:+.{digits}f} to {hi:+.{digits}f}"
+def pct_span(xs):
+    return f"{100 * min(xs):.0f} to {100 * max(xs):.0f}%"
 
 
 def numbers(s):
-    """{name: (formatted value, raw values)} for every number of the paragraph."""
+    def curv(e, lab, setting, kind):
+        return s[e][lab][setting]["models"]["curv"][kind]
+
     cells = [(e, lab) for e in ENCODERS for lab in LABELS]
     vit = [("vit_base", lab) for lab in LABELS]
-    pa100 = [_curv(s, e, lab, "alpha100", "per_anchor") for e, lab in cells]
-    sh100 = [_curv(s, e, lab, "alpha100", "shared") for e, lab in cells]
-    pa_star = [_curv(s, e, lab, "alphastar", "per_anchor") for e, lab in cells]
-    sh_star = [_curv(s, e, lab, "alphastar", "shared") for e, lab in cells]
-    twin = lambda setting, kind: [_curv(s, e, f"null_{lab}", setting, kind)["gain_mean"] for e, lab in cells]  # noqa: E731
+    nums = {}
+
+    gain = [curv(e, lab, "alpha100", "per_anchor")["gain_mean"] for e, lab in cells]
+    nums["alpha100_per_anchor_gain"] = (span(gain, 3), gain)
+    share = [curv(e, lab, "alpha100", "per_anchor")["share_of_tuning_gain"]["mean"] for e, lab in cells]
+    nums["alpha100_share_of_tuning_gain"] = (pct_span(share), share)
+    twin = [curv(e, f"null_{lab}", "alpha100", "per_anchor")["gain_mean"] for e, lab in cells]
+    nums["alpha100_twin_per_anchor_gain"] = (span(twin, 3), twin)
+    minus_twin = [curv(e, lab, "alpha100", "per_anchor")["minus_twin"]["mean"] for e, lab in vit]
+    nums["vitb_alpha100_per_anchor_real_minus_twin"] = (span(minus_twin, 3), minus_twin)
+
+    shared = [curv(e, lab, "alphastar", "shared")["gain_mean"] for e, lab in cells]
+    nums["alphastar_shared_gain"] = (f"at most {max(shared):+.4f}", shared)
+    floor_share = [curv(e, lab, "alphastar", "shared")["floor_share"] for e, lab in vit]
+    nums["vitb_alphastar_shared_floor_share"] = (f"at most {100 * max(floor_share):.2f}% of the floor", floor_share)
+    twin_shared = [curv(e, f"null_{lab}", "alphastar", "shared")["gain_mean"] for e, lab in cells]
+    nums["alphastar_twin_shared_gain"] = (f"at most {max(twin_shared):+.5f}", twin_shared)
+    star_gain = [curv(e, lab, "alphastar", "per_anchor")["gain_mean"] for e, lab in cells]
+    nums["alphastar_per_anchor_gain"] = (span(star_gain, 4), star_gain)
+    gamma_negative = [1.0 - curv(e, lab, "alphastar", "per_anchor")["gamma_pos"] for e, lab in cells]
+    nums["alphastar_per_anchor_gamma_negative"] = (pct_span(gamma_negative), gamma_negative)
     lin_s = [s[e][lab]["alphastar"]["models"]["lin_S"]["per_anchor"]["gain_mean"] for e, lab in cells]
-    out = {
-        "alpha100_per_anchor_gain": [c["gain_mean"] for c in pa100],
-        "alpha100_share_of_tuning_gain": [c["share_of_tuning_gain"]["mean"] for c in pa100],
-        "alpha100_twin_per_anchor_gain": twin("alpha100", "per_anchor"),
-        "vitb_alpha100_per_anchor_real_minus_twin": [_curv(s, e, lab, "alpha100", "per_anchor")["minus_twin"]["mean"] for e, lab in vit],
-        "alphastar_shared_gain": [c["gain_mean"] for c in sh_star],
-        "vitb_alphastar_shared_floor_share": [_curv(s, e, lab, "alphastar", "shared")["floor_share"] for e, lab in vit],
-        "alphastar_twin_shared_gain": twin("alphastar", "shared"),
-        "alphastar_per_anchor_gain": [c["gain_mean"] for c in pa_star],
-        "alphastar_per_anchor_gamma_negative": [1.0 - c["gamma_pos"] for c in pa_star],
-        "alphastar_lin_S_over_curv": [a / c["gain_mean"] for a, c in zip(lin_s, pa_star)],
-    }
-    fmt = {
-        "alpha100_per_anchor_gain": _span(out["alpha100_per_anchor_gain"], 3),
-        "alpha100_share_of_tuning_gain": _span(out["alpha100_share_of_tuning_gain"], 0, percent=True),
-        "alpha100_twin_per_anchor_gain": _span(out["alpha100_twin_per_anchor_gain"], 3),
-        "vitb_alpha100_per_anchor_real_minus_twin": _span(out["vitb_alpha100_per_anchor_real_minus_twin"], 3),
-        "alphastar_shared_gain": f"at most {max(out['alphastar_shared_gain']):+.4f}",
-        "vitb_alphastar_shared_floor_share": f"at most {100 * max(out['vitb_alphastar_shared_floor_share']):.2f}% of the floor",
-        "alphastar_twin_shared_gain": f"at most {max(out['alphastar_twin_shared_gain']):+.5f}",
-        "alphastar_per_anchor_gain": _span(out["alphastar_per_anchor_gain"], 4),
-        "alphastar_per_anchor_gamma_negative": _span(out["alphastar_per_anchor_gamma_negative"], 0, percent=True),
-        "alphastar_lin_S_over_curv": f"{min(out['alphastar_lin_S_over_curv']):.0f} to {max(out['alphastar_lin_S_over_curv']):.0f} times",
-    }
-    above = sum(c["minus_twin"]["ci"][0] > 0 for c in sh100)
-    below = sum(c["minus_twin"]["ci"][1] < 0 for c in sh100)
-    fmt["alpha100_shared_labels_above_twin"] = f"{above} of 20 cells above the twin, {below} below"
-    out["alpha100_shared_labels_above_twin"] = [above, below]
-    return {k: (fmt[k], out[k]) for k in fmt}
+    ratio = [a / b for a, b in zip(lin_s, star_gain)]
+    nums["alphastar_lin_S_over_curv"] = (f"{min(ratio):.0f} to {max(ratio):.0f} times", ratio)
+
+    ci = [curv(e, lab, "alpha100", "shared")["minus_twin"]["ci"] for e, lab in cells]
+    above = sum(c[0] > 0 for c in ci)
+    below = sum(c[1] < 0 for c in ci)
+    nums["alpha100_shared_labels_above_twin"] = (f"{above} of 20 cells above the twin, {below} below", [above, below])
+    return nums
 
 
 def markdown(nums):
@@ -81,9 +79,9 @@ def markdown(nums):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--summaries", default=str(SUMMARIES))
-    args = p.parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--summaries", default=str(SUMMARIES))
+    args = parser.parse_args(argv)
     print("\n".join(markdown(numbers(load(args.summaries)))))
 
 

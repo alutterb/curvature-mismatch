@@ -9,9 +9,7 @@ is the fast group that reads the same ids from the committed outputs) minutes.
 """
 import importlib
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 GROUPS = ("settings", "section2", "intervention", "figure1", "misalign", "noise_floor", "review", "bend", "qm9",
           "linear_floor", "limitations", "tables", "linear_floor_test")
@@ -20,15 +18,15 @@ FAST_STAND_IN = {"linear_floor_test": "linear_floor"}  # the stand-in's module a
 
 def values(group):
     if group in FAST_STAND_IN:
-        return getattr(importlib.import_module(f"g_{FAST_STAND_IN[group]}"), "slow_values")()
+        return importlib.import_module("g_linear_floor").slow_values()
     return importlib.import_module(f"g_{group}").values()
 
 
 def main(argv=None):
-    names = (argv if argv is not None else sys.argv[1:]) or [g for g in GROUPS if g not in FAST_STAND_IN]
+    names = (sys.argv[1:] if argv is None else argv) or [g for g in GROUPS if g not in FAST_STAND_IN]
+    if unknown := [name for name in names if name not in GROUPS]:
+        raise SystemExit(f"unknown group {unknown[0]!r}; groups: {', '.join(GROUPS)}")
     for name in names:
-        if name not in GROUPS:
-            raise SystemExit(f"unknown group {name!r}; groups: {', '.join(GROUPS)}")
         for key, value in values(name):
             print(f"{key}\t{value}")
 
