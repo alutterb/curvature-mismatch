@@ -16,10 +16,6 @@ from curvyprobes.models.autoencoder import mlp_stack
 PHI_SEED = 20261106
 
 
-def _r2(y: np.ndarray, p: np.ndarray) -> float:
-    return 1.0 - float(((y - p) ** 2).sum() / max(((y - y.mean()) ** 2).sum(), 1e-300))
-
-
 def phi_cfg(
     seed: int = PHI_SEED,
     hidden: Sequence[int] = (256, 256),
@@ -47,42 +43,50 @@ def phi_cfg(
     }
 
 
+def _r2(y: np.ndarray, p: np.ndarray) -> float:
+    return 1.0 - float(((y - p) ** 2).sum() / max(((y - y.mean()) ** 2).sum(), 1e-300))
+
+
 def train_smooth_predictor(X: np.ndarray, y: np.ndarray, **kw: Any) -> Dict[str, Any]:
-    """Returns phi at every row of X (NaN rows of y included), the train and held-out R^2 on the label's scale, the
-    held-out row indices, the epochs run and the best epoch, and the configuration. Deterministic on CPU for a fixed seed and thread count."""
-    t0 = time.monotonic()
+    """Fit phi on the finite labels of `y` and evaluate it at every row of `X` (NaN-label rows included).
+    Deterministic on CPU for a fixed seed and thread count."""
     cfg = phi_cfg(**kw)
-    seed, hidden, lr, batch_size, max_epochs, patience, holdout = (
-        cfg[k] for k in ("seed", "hidden", "lr", "batch_size", "max_epochs", "patience", "holdout")
-    )
-    weight_decay = cfg["weight_decay"]
+    seed = cfg["seed"]
+    batch_size = cfg["batch_size"]
+    t0 = time.monotonic()
+
     y = np.asarray(y, dtype=np.float64)
     fin = np.flatnonzero(np.isfinite(y))
-    rng = np.random.default_rng(seed)
-    perm = rng.permutation(fin)
-    n_hold = max(1, int(round(holdout * perm.size)))
+    perm = np.random.default_rng(seed).permutation(fin)
+    n_hold = max(1, int(round(cfg["holdout"] * perm.size)))
     hold, train = perm[:n_hold], perm[n_hold:]
+
+    # standardised inputs, z-scored target, both with train-row statistics
     mu, sd = X[train].mean(axis=0), X[train].std(axis=0)
     sd = np.where(sd > 1e-8, sd, 1.0)
-    y_mu, y_sd = float(y[train].mean()), float(y[train].std()) or 1.0
+    y_mu = float(y[train].mean())
+    y_sd = float(y[train].std()) or 1.0
     Xs = torch.as_tensor((X - mu) / sd, dtype=torch.float32)
     ys = torch.as_tensor((y - y_mu) / y_sd, dtype=torch.float32)
     tr_idx = torch.as_tensor(train, dtype=torch.long)
     ho_idx = torch.as_tensor(hold, dtype=torch.long)
-    torch.manual_seed(seed)
-    model = mlp_stack(X.shape[1], hidden, 1, "silu")
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    gen = torch.Generator().manual_seed(seed)
-    best_mse, best_state, best_epoch, since_best, epochs = float("inf"), copy.deepcopy(model.state_dict()), 0, 0, 0
 
-    X_ho, y_ho = Xs[ho_idx], ys[ho_idx]
+    torch.manual_seed(seed)
+    model = mlp_stack(X.shape[1], cfg["hidden"], 1, "silu")
+    opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
+    gen = torch.Generator().manual_seed(seed)
 
     def holdout_mse() -> float:
         model.eval()
         with torch.no_grad():
-            return float(((model(X_ho).squeeze(-1) - y_ho) ** 2).mean())
+            return float(((model(Xs[ho_idx]).squeeze(-1) - ys[ho_idx]) ** 2).mean())
 
-    for epoch in range(1, max_epochs + 1):
+    best_mse = float("inf")
+    best_state = copy.deepcopy(model.state_dict())
+    best_epoch = 0
+    since_best = 0
+    epochs = 0
+    for epoch in range(1, cfg["max_epochs"] + 1):
         model.train()
         order = tr_idx[torch.randperm(tr_idx.numel(), generator=gen)]
         for s in range(0, order.numel(), batch_size):
@@ -94,11 +98,15 @@ def train_smooth_predictor(X: np.ndarray, y: np.ndarray, **kw: Any) -> Dict[str,
         epochs = epoch
         mse = holdout_mse()
         if mse < best_mse:
-            best_mse, best_state, best_epoch, since_best = mse, copy.deepcopy(model.state_dict()), epoch, 0
+            best_mse = mse
+            best_state = copy.deepcopy(model.state_dict())
+            best_epoch = epoch
+            since_best = 0
         else:
             since_best += 1
-            if since_best >= patience:
+            if since_best >= cfg["patience"]:
                 break
+
     model.load_state_dict(best_state)
     model.eval()
     with torch.no_grad():

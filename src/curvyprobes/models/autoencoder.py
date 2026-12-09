@@ -1,4 +1,4 @@
-"""The plain autoencoder and its training protocol: pu_manifold/cae.py verbatim (spec 5.4 models/autoencoder.py)."""
+"""The plain autoencoder and its training protocol: pu_manifold/cae.py (spec 5.4 models/autoencoder.py)."""
 
 import time
 from typing import Any, Callable, Dict, List, Optional, Sequence, cast
@@ -9,11 +9,11 @@ from torch import nn
 
 
 def activation_module(name: str) -> nn.Module:
-    """C2-smooth activation module for the pre-registered ``ACTIVATION``. Supports
-    "silu", "tanh", "softplus", plus "relu" reachable only for the CAE-06 ReLU control
-    fit; ReLU's second derivative is identically zero almost everywhere, incompatible
-    with Phase 3's Jacobian/Hessian curvature computation, so it must never be a model
-    constructor's default."""
+    """A fresh activation module by name (silu, tanh, softplus, relu).
+
+    ReLU is reachable only for the CAE-06 ReLU control fit: its second derivative is zero almost everywhere,
+    incompatible with the Jacobian/Hessian curvature computation, so it must never be a model constructor's default.
+    """
     key = name.lower()
     if key == "silu":
         return nn.SiLU()
@@ -33,8 +33,11 @@ def mlp_stack(
     activation: str = "silu",
     out_activation: Optional[nn.Module] = None,
 ) -> nn.Sequential:
-    """``nn.Sequential`` of ``nn.Linear`` layers separated by ``activation``, ending in
-    ``Linear(*, out_dim)`` optionally followed by ``out_activation``."""
+    """Linear/activation pairs for each hidden width, then the output Linear (and `out_activation` if given).
+
+    The Linears are built in order, each drawing weight then bias from torch's global generator; the stored weights
+    and their `state_dict` keys (`encoder.0.weight`, ...) depend on this order.
+    """
     layers: List[nn.Module] = []
     prev = in_dim
     for width in hidden:
@@ -48,19 +51,14 @@ def mlp_stack(
 
 
 def reconstruction_stats(x: torch.Tensor, y: torch.Tensor) -> Dict[str, Any]:
-    """eq. 19 plus the CAE-03 per-output-dimension distribution. Returns a dict of native
-    floats: ``mse_per_dim`` (mean squared error divided by the ambient dimension),
-    ``mse_total``, ``mean_norm`` (mean unsquared L2 reconstruction norm), the
-    per-dimension MSE summary (``dim_mse_mean``, ``dim_mse_median``, ``dim_mse_p95``,
-    ``dim_mse_max``), plus the full per-dimension array under ``dim_mse``."""
+    """Reconstruction error of `y` against `x` (eq. 19) plus the CAE-03 per-output-dimension distribution."""
     diff = (x.detach() - y.detach()).cpu().numpy().astype(np.float64)
-    out_dim = diff.shape[1]
+    m = diff.shape[1]
     sq = diff**2
-    row_sq_sum = sq.sum(axis=1)  # ||x - y||^2 per row, shape (n,)
-    dim_mse = sq.mean(axis=0)  # per-dimension MSE across rows, shape (m,)
-
+    row_sq_sum = sq.sum(axis=1)
+    dim_mse = sq.mean(axis=0)
     return {
-        "mse_per_dim": float(row_sq_sum.mean() / out_dim),
+        "mse_per_dim": float(row_sq_sum.mean() / m),
         "mse_total": float(row_sq_sum.mean()),
         "mean_norm": float(np.sqrt(row_sq_sum).mean()),
         "dim_mse_mean": float(dim_mse.mean()),
@@ -72,24 +70,19 @@ def reconstruction_stats(x: torch.Tensor, y: torch.Tensor) -> Dict[str, Any]:
 
 
 class PlainAutoEncoder(nn.Module):
-    """The paper's own eq. 22 deterministic autoencoder reference architecture, the
-    CAE-03 plain single-chart control. Three hidden layers of ``HIDDEN_WIDTH`` each side
-    of a single bottleneck, no chart predictor, no cross-entropy term: precisely the
-    question CAE-03 asks is whether the atlas bought anything over one chart at matched
-    capacity, and building this as the paper's own stated architecture (not an invented
-    control) is what keeps that comparison defensible."""
+    """The paper's own eq. 22 deterministic autoencoder reference architecture, the CAE-03 plain single-chart control:
+    three hidden layers of HIDDEN_WIDTH each side of a single bottleneck, no chart predictor, no cross-entropy term.
+    Building it as the paper's own stated architecture, not an invented control, is what keeps the comparison
+    defensible.
+    """
 
     def __init__(
-        self,
-        in_dim: int,
-        latent_dim: int,
-        hidden: Sequence[int] = (250, 250, 250),
-        activation: str = "silu",
-    ):
+        self, in_dim: int, latent_dim: int, hidden: Sequence[int] = (250, 250, 250), activation: str = "silu"
+    ) -> None:
         super().__init__()
         self.latent_dim = latent_dim
-        self.encoder = mlp_stack(in_dim, hidden, latent_dim, activation, out_activation=None)
-        self.decoder = mlp_stack(latent_dim, hidden, in_dim, activation, out_activation=None)
+        self.encoder = mlp_stack(in_dim, hidden, latent_dim, activation)
+        self.decoder = mlp_stack(latent_dim, hidden, in_dim, activation)
 
     def encode(self, x: torch.Tensor) -> torch.Tensor:
         return cast(torch.Tensor, self.encoder(x))
@@ -110,30 +103,27 @@ def _train_decoder_protocol(
     targets: torch.Tensor,
     cfg: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Shared training-loop body for :func:`train_plain_ae` and :func:`train_mlp_decoder`:
-    the identical protocol as :func:`train_cae`'s main loop (same optimizer, learning
-    rate, weight decay, batch size, three-way stopping rule, seeding discipline, and
-    returned fit-artifact shape) but with no pre-training stage, no chart predictor, no
-    cross-entropy term, and no Lipschitz penalty, because a single-chart / fixed-coordinate
-    model has no chart-encoder family for the penalty to range over."""
+    """Fit `forward_fn(inputs) ~ targets` by minibatch AdamW on the summed squared error.
+
+    The identical protocol as `train_cae`'s main loop (same optimizer, learning rate, weight decay, batch size,
+    three-way stopping rule, seeding discipline and returned fit-artifact shape) but with no pre-training stage, no
+    chart predictor, no cross-entropy term and no Lipschitz penalty, because a single-chart / fixed-coordinate model
+    has no chart-encoder family for the penalty to range over.
+    """
     seed = cfg.get("seed", 0)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-
     n = inputs.shape[0]
     batch_size = cfg["batch"]
     max_epochs = cfg["max_epochs"]
-
-    effective_cfg: Dict[str, Any] = dict(cfg)
+    effective_cfg = dict(cfg)
     effective_cfg.setdefault("seed", seed)
     effective_cfg.setdefault("early_stop_min_delta", 0.0)
     effective_cfg.setdefault("early_stop_patience", max_epochs + 1)
     effective_cfg.setdefault("wallclock_ceiling_s", float("inf"))
-
-    early_stop_min_delta = effective_cfg["early_stop_min_delta"]
-    early_stop_patience = effective_cfg["early_stop_patience"]
-    wallclock_ceiling_s = effective_cfg["wallclock_ceiling_s"]
-
+    min_delta = effective_cfg["early_stop_min_delta"]
+    patience = effective_cfg["early_stop_patience"]
+    ceiling = effective_cfg["wallclock_ceiling_s"]
     optimizer = torch.optim.AdamW(parameters, lr=cfg["lr"], weight_decay=cfg["weight_decay"])
 
     history: List[Dict[str, Any]] = []
@@ -143,10 +133,7 @@ def _train_decoder_protocol(
     epochs_run = 0
     best_loss = float("inf")
     plateau_count = 0
-
     for epoch in range(max_epochs):
-        # rng.permutation is numpy, unaffected by device; only the resulting index
-        # tensor is moved, so the minibatch shuffle sequence itself is untouched.
         perm = torch.from_numpy(rng.permutation(n)).to(inputs.device)
         epoch_recon = 0.0
         n_batches = 0
@@ -161,51 +148,39 @@ def _train_decoder_protocol(
             optimizer.step()
             epoch_recon += recon.item()
             n_batches += 1
-
         epoch_mean = epoch_recon / n_batches
         history.append({"epoch": epoch, "stage": "main", "recon": epoch_mean, "xent": 0.0, "total": epoch_mean})
         epochs_run = epoch + 1
-
-        if time.monotonic() - start > wallclock_ceiling_s:
+        if time.monotonic() - start > ceiling:
             wallclock_truncated = True
             break
-
-        if epoch_mean < best_loss * (1 - early_stop_min_delta):
+        if epoch_mean < best_loss * (1 - min_delta):
             best_loss = epoch_mean
             plateau_count = 0
         else:
             plateau_count += 1
-            if plateau_count >= early_stop_patience:
+            if plateau_count >= patience:
                 early_stopped = True
                 break
-
-    wallclock_s = time.monotonic() - start
-
     return {
         "history": history,
         "epochs_run": epochs_run,
-        "wallclock_s": wallclock_s,
+        "wallclock_s": time.monotonic() - start,
         "wallclock_truncated": wallclock_truncated,
         "early_stopped": early_stopped,
         "cfg": effective_cfg,
     }
 
 
-def train_plain_ae(model: "PlainAutoEncoder", x_train: torch.Tensor, cfg: Dict[str, Any]) -> Dict[str, Any]:
-    """Trains the CAE-03 plain single-chart control under the identical protocol as
-    :func:`train_cae`'s main loop (see :func:`_train_decoder_protocol`), returning a fit
-    artifact of the identical shape. The differences from ``train_cae`` (no
-    pre-training, no chart predictor, no cross-entropy term, no Lipschitz penalty) are
-    recorded explicitly in the returned ``cfg["protocol_difference"]`` rather than left
-    implicit."""
+def train_plain_ae(model: PlainAutoEncoder, x_train: torch.Tensor, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """Train `model` to reconstruct `x_train` with `_train_decoder_protocol`; the caller's `cfg` is not mutated."""
 
-    def forward_fn(xb: torch.Tensor) -> torch.Tensor:
+    def reconstruct(xb: torch.Tensor) -> torch.Tensor:
         return cast(torch.Tensor, model(xb)["y"])
 
-    fit = _train_decoder_protocol(forward_fn, model.parameters(), x_train, x_train, cfg)
+    fit = _train_decoder_protocol(reconstruct, model.parameters(), x_train, x_train, cfg)
     fit["cfg"]["protocol_difference"] = (
-        "no pre-training stage, no chart predictor, no cross-entropy term, no Lipschitz "
-        "penalty -- a single-chart model has no chart-encoder family for the penalty to "
-        "range over"
+        "no pre-training stage, no chart predictor, no cross-entropy term, no Lipschitz penalty -- a single-chart "
+        "model has no chart-encoder family for the penalty to range over"
     )
     return fit
