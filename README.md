@@ -1,7 +1,7 @@
 # Curvature Mismatch and Local Errors in Galaxy Property Estimation
 
 Code, records, replication notebooks and LaTeX source for the paper of the same name (Machine Learning and the
-Physical Sciences workshop at NeurIPS 2026). Repository: <https://github.com/alutterb/galaxy-curvature>.
+Physical Sciences workshop at NeurIPS 2026). Repository: <https://github.com/alutterb/curvature-mismatch>.
 
 Restricted to a curved embedding manifold, a linear probe `y = w.x` bends: its intrinsic Hessian is `<w_N, II>`, the
 manifold's second fundamental form contracted with the normal part of `w`. The paper estimates `II` from a decoder and

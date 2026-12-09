@@ -42,7 +42,7 @@ STREAM_DRAWS, STREAM_PARTNER, STREAM_SYN, STREAM_NULL = 11, 12, 13, 14
 
 def geometry_from_arrays(J: np.ndarray, Hess: np.ndarray, image: np.ndarray) -> Dict[str, np.ndarray]:
     """curvyprobes.geometry.decoder.geometry_from_arrays, copied: that module imports torch at the top, and loading
-    torch's shared objects from the pod's Ceph-backed venv is heavy I/O this numpy-only run does not need. A unit test
+    torch's shared objects from a network-mounted venv is heavy I/O this numpy-only run does not need. A unit test
     asserts the two return identical arrays."""
     J = J.astype(np.float64)
     Hess = Hess.astype(np.float64)

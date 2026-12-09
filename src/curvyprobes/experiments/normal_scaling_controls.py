@@ -50,7 +50,7 @@ GEOMETRIES = ("S_model", "shuffle", "rot_normal", "rot_tangent")
 VARIANTS = ("S",) + GEOMETRIES + tuple(f"placebo:{g}" for g in GEOMETRIES) + ("oof:S", "oof:S_model")
 
 
-THIN_THRESHOLD = 0.05  # pairwise neighbourhood overlap, as paper/generate/counterfactual_gen.py
+THIN_THRESHOLD = 0.05  # pairwise neighbourhood overlap (fraction of k) above which two anchors are not independent
 
 
 # The shuffle partners draw from default_rng([seed, STREAM]) and label i from default_rng([seed, STREAM, i]). numpy's
