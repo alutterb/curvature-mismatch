@@ -9,6 +9,9 @@ is the fast group that reads the same ids from the committed outputs) minutes.
 """
 import importlib
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 GROUPS = ("settings", "section2", "intervention", "figure1", "misalign", "noise_floor", "review", "bend", "qm9",

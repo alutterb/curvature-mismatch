@@ -16,8 +16,9 @@ from collections import Counter, defaultdict
 from itertools import takewhile
 from pathlib import Path
 
-import scan
-import values
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scan  # noqa: E402
+import values  # noqa: E402
 
 
 LEDGER = Path(__file__).resolve().parents[1] / "LEDGER.md"
@@ -97,7 +98,7 @@ def tokens(s):
 
 def rounding(printed, value):
     pt, vv = tokens(SETTINGS.sub(" ", EXPONENT.sub(" ", printed))), numbers(value)
-    scale = 100 if "%" in printed else 1
+    scale = 100 if "%" in re.sub(r"[\^_]\{[^}]*\}", "", printed) else 1
     if len(pt) == 1 and len(vv) > 1:
         pt = pt * len(vv)
     if len(pt) != len(vv):

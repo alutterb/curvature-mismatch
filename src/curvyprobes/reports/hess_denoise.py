@@ -57,7 +57,7 @@ def load(paths: List[Path]) -> List[Dict[str, Any]]:
     """One entry per (encoder, probe, label): the denoise row with its run's environment and result rows attached."""
     out: List[Dict[str, Any]] = []
     for path in paths:
-        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows = [json.loads(line) for line in Path(path).read_text().splitlines()]
         env = next(r for r in rows if r["row"] == "environment")
         col = env.get("embedding_column") or PHYSICS_COLUMN
         enc = col.removesuffix("_galaxies")
@@ -127,8 +127,8 @@ def norms_row(r: Dict[str, Any]) -> str:
 
 
 def partials_row(r: Dict[str, Any]) -> str:
-    cells = (partial_of(r, section, key) for section, key in PARTIAL_COLUMNS)
-    return row_name(r) + "| " + " | ".join(part(MISSING if p is None else p) for p in cells) + " |"
+    cells = (partial_of(r, s, k) if s == "plain" or k in partials(r, s) else MISSING for s, k in PARTIAL_COLUMNS)
+    return row_name(r) + "| " + " | ".join(part(cast(Dict[str, Any], p)) for p in cells) + " |"
 
 
 def summary_rows(rows: List[Dict[str, Any]]) -> List[str]:

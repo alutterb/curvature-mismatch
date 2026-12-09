@@ -161,7 +161,7 @@ def apply(op: Operator, F: np.ndarray, block: Literal["hess", "grad"] = "hess") 
 
 def stacked(field: np.ndarray) -> np.ndarray:
     """(b, m, t) -> (b*m, t), anchor-major."""
-    return field.reshape(-1, field.shape[2])
+    return field.reshape(field.shape[0] * field.shape[1], field.shape[2])
 
 
 def ball_columns(op: Operator, S_new: Any) -> Iterator[tuple[int, np.ndarray]]:
@@ -258,6 +258,7 @@ def noise_energy(P2: np.ndarray, pi: np.ndarray, n_A: int, resid: np.ndarray) ->
 
 def kernel_matrix(op: Operator, X_new: np.ndarray, S_new: Any) -> sp.csr_matrix:
     """(n, b*m) sparse K with <C, k(x)> = K @ C.ravel() at the rows of X_new."""
+    X_new = np.asarray(X_new, dtype=np.float64)
     b, m = op.G2.shape[:2]
     blocks = [(a, cols, op.phi(a, X_new[cols]) @ op.G2[a].T) for a, cols in ball_columns(op, S_new)]
     return block_matrix(blocks, X_new.shape[0], b, m)

@@ -37,14 +37,14 @@ def fit_probe(
     if Y_train.ndim != 2:
         raise ValueError(f"fit_probe: Y_train must be two-dimensional, got shape {Y_train.shape}.")
     if X_train.shape[0] != Y_train.shape[0]:
-        raise ValueError(f"fit_probe: X_train has {X_train.shape[0]} rows but Y_train has {Y_train.shape[0]}")
+        raise ValueError(f"fit_probe: X_train has {X_train.shape[0]} rows but Y_train has {Y_train.shape[0]} rows.")
     if not np.all(np.isfinite(X_train)):
         raise ValueError("fit_probe: X_train contains a non-finite value.")
     if not np.all(np.isfinite(Y_train)):
         raise ValueError("fit_probe: Y_train contains a non-finite value.")
     grid = tuple(float(a) for a in alpha_grid)
     if not grid:
-        raise ValueError("fit_probe: the alpha grid is empty")
+        raise ValueError("fit_probe: alpha_grid must be non-empty.")
     estimator = RidgeCV(alphas=grid, alpha_per_target=alpha_per_target, fit_intercept=fit_intercept)
     return {"estimator": estimator.fit(X_train, Y_train)}
 

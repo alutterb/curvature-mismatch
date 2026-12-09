@@ -32,7 +32,7 @@ def load_rows(paths: List[Path]) -> List[Dict[str, Any]]:
     """Result rows of the records, one per KEY (the later row wins), sorted by the key's strings."""
     rows: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
     for path in paths:
-        for line in path.read_text().splitlines():
+        for line in Path(path).read_text().splitlines():
             r = json.loads(line)
             if r.get("row") == "result":
                 rows[tuple(r[k] for k in KEY)] = r

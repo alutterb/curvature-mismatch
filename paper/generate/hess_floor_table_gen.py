@@ -9,10 +9,12 @@ product <H_A, H_B>; marks as in tab:xenc; the label Hessian's split-half cosine 
 both probes).
 """
 import os
+import sys
 from pathlib import Path
 
-import common
-from common import ENCODERS, LAB_TEX, LABELS, PAPER, by_d_label, claim, cmid, pair_header, rows, splice, split_path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common  # noqa: E402
+from common import ENCODERS, LAB_TEX, LABELS, PAPER, by_d_label, claim, cmid, pair_header, rows, splice, split_path  # noqa: E402
 
 
 DENOISE = Path(os.environ.get("HESS_DENOISE_DIR")
@@ -30,7 +32,7 @@ CAPTION = (r"\caption{Association with local $R^2$ once the noise floor is remov
 
 
 def cell(v):
-    if v.get("undefined"):
+    if v.get("undefined") or v["partial"] is None:
         return "--"
     marks = ("*" if v["p"] is None or v["p"] > 0.05 else "") + (r"\dagger" if v["boot"].get("excludes_zero") else "")
     sup = f"^{{{marks}}}" if marks else ""

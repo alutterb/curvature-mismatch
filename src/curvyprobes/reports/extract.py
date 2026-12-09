@@ -50,7 +50,8 @@ def global_r2(rows: List[Dict[str, Any]]) -> Dict[str, float]:
 
 def var_explained(rows: List[Dict[str, Any]]) -> Optional[float]:
     """var_explained of the first fit row, else None."""
-    return next((r["var_explained"] for r in rows if r.get("row") == "fit"), None)
+    vals = [r["var_explained"] for r in rows if r.get("row") == "fit"]
+    return vals[0] if vals else None
 
 
 def devices(rows: List[Dict[str, Any]]) -> List[str]:

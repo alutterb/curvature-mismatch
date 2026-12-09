@@ -31,7 +31,7 @@ def load(paths: List[Path]) -> Dict[str, Any]:
     guard: List[Dict[str, Any]] = []
     results: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
     for path in paths:
-        for line in path.read_text().splitlines():
+        for line in Path(path).read_text().splitlines():
             r = json.loads(line)
             if r["row"] == "environment":
                 env.append(r)
@@ -62,7 +62,7 @@ def _encs(rows: List[Dict[str, Any]]) -> List[str]:
 def _folds(v: Optional[Sequence[float]]) -> str:
     if not v:
         return "--"
-    return f"{v[0]:.3g} x{len(v)}" if all(a == v[0] for a in v) else "/".join(f"{a:.3g}" for a in v)
+    return f"{v[0]:.3g} x{len(v)}" if len(set(v)) == 1 else "/".join(f"{a:.3g}" for a in v)
 
 
 def _guard_line(g: Dict[str, Any]) -> str:

@@ -300,8 +300,8 @@ def curv_fit(Gb: np.ndarray, rb: np.ndarray, sb: np.ndarray, train: np.ndarray, 
         allowed &= e[0] + grid > 0
         with np.errstate(divide="ignore", invalid="ignore"):
             z = ((r - rf) @ V)[:, None, :] / (e[None, None, :] + grid[None, :, None])
-            v = z @ V.T
-            fold_loss = sf[:, None] - 2.0 * np.einsum("kld,kd->kl", v, rf) + np.einsum("kld,kld->kl", v @ Gf, v)
+        v = z @ V.T
+        fold_loss = sf[:, None] - 2.0 * np.einsum("kld,kd->kl", v, rf) + np.einsum("kld,kld->kl", v @ Gf, v)
         loss = loss + fold_loss
     e, V = np.linalg.eigh(G)
     allowed &= e[0] + grid > 0

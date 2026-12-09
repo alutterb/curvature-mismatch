@@ -7,8 +7,13 @@ paper to its command.
 
     python paper/generate/paper_numbers.py     # about 2 s
 """
+import sys
+from pathlib import Path
+
 import numpy as np
-from common import ALPHA_STAR, ENCODERS, LABELS, PAPER, RECORDS, rows
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import ALPHA_STAR, ENCODERS, LABELS, PAPER, RECORDS, rows  # noqa: E402
 
 
 RUNS = ("vit_base_d16", "vit_base_d20", "dinov3_vitb16_d16", "clip_base_d16", "convnext_base_d16", "vit_large_d16")

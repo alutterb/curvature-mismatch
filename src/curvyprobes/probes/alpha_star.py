@@ -57,7 +57,7 @@ def inner_curve(
 def one_se_alpha(mean: np.ndarray, se: np.ndarray, grid: Sequence[float]) -> float:
     """The largest alpha whose mean score is within one standard error of the best (first maximum)."""
     best = int(np.argmax(mean))
-    return float(grid[int(np.flatnonzero(mean >= mean[best] - se[best])[-1])])
+    return float(np.asarray(grid)[mean >= mean[best] - se[best]].max())
 
 
 def nested_select(

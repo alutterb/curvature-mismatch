@@ -4,8 +4,12 @@ The block is the "Penalties and encoders" paragraph and Table tab:xenc: the mism
 five encoders at alpha = 100 and alpha*, the mismatch marked with its 32-block bootstrap interval and counted per
 label against the claim bar.
 """
-import common
-from common import ENCODERS, LAB_TEX, LABELS, by_d_label, claim, cmid, pair_header, part, rows, splice, split_path, word
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common  # noqa: E402
+from common import ENCODERS, LAB_TEX, LABELS, by_d_label, claim, cmid, pair_header, part, rows, splice, split_path, word  # noqa: E402
 
 
 DEC, ALIGN, SPHERE = "hess_mismatch_dec", "align_cos_tan", "pf_rad"

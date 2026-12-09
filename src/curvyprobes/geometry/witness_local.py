@@ -68,6 +68,7 @@ def coverage(op: Operator, S_new: Any) -> np.ndarray:
 def fq_matrix(op: Operator, Gamma: np.ndarray, X_new: np.ndarray, S_new: Any) -> sp.csr_matrix:
     """(n, b*m) K_Q with f_Q = K_Q @ c^q.ravel(): row i holds w_a(x_i) / n_cov(x_i) in block a for every eligible ball a
     holding x_i; a row in no ball is empty (score 0)."""
+    X_new = np.asarray(X_new, dtype=np.float64)
     _, m, _ = _dims(op)
     ncov = coverage(op, S_new)
     blocks = [(a, cols, row_weights(op, Gamma, a, X_new[cols]) / ncov[cols][:, None])
@@ -78,8 +79,9 @@ def fq_matrix(op: Operator, Gamma: np.ndarray, X_new: np.ndarray, S_new: Any) ->
 def local_scores(op: Operator, Gamma: np.ndarray, coefs: np.ndarray, X_new: np.ndarray,
                  S_new: Any) -> dict[str, np.ndarray]:
     """f_Q, f_L, f_aff = f_L - f_Q and the coverage at the rows of X_new, from one target's coefs (b, p)."""
+    X_new = np.asarray(X_new, dtype=np.float64)
     d, _, _ = _dims(op)
-    fq, fl = np.zeros(X_new.shape[0]), np.zeros(X_new.shape[0])
+    fq, fl =np.zeros(X_new.shape[0]), np.zeros(X_new.shape[0])
     for a, cols in ball_columns(op, S_new):
         fq[cols] += row_weights(op, Gamma, a, X_new[cols]) @ coefs[a, 1 + d:]
         fl[cols] += op.phi(a, X_new[cols]) @ coefs[a]
@@ -109,6 +111,7 @@ def field_from_coef(op: Operator, cq: np.ndarray) -> np.ndarray:
 def ball_designs(op: Operator, X_new: np.ndarray, S_new: Any) -> list[tuple[np.ndarray, np.ndarray] | None]:
     """(cols, phi_a(X_new[cols])) per eligible anchor with a nonempty ball, None otherwise; built once so repeated local
     fits on new rows do not rebuild phi_a."""
+    X_new = np.asarray(X_new, dtype=np.float64)
     out: list[tuple[np.ndarray, np.ndarray] | None] = [None] * op.Q.shape[0]
     for a, cols in ball_columns(op, S_new):
         out[a] = (cols, op.phi(a, X_new[cols]))

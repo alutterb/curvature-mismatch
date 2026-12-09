@@ -68,7 +68,7 @@ def analytic_hessians(J: np.ndarray, Hess: np.ndarray, vectors: np.ndarray) -> n
 def decoder_basis(J: np.ndarray, Hess: np.ndarray) -> np.ndarray:
     """(b, D, m): II's coordinate components in the orthonormal frame (the Hessians of the coordinate labels x_j)."""
     return np.concatenate([sym_flatten(_ii_on(J[a:a + CHUNK], Hess[a:a + CHUNK])["II_on"])
-                           for a in range(0, J.shape[0], CHUNK)])
+                           for a in range(0, max(J.shape[0], 1), CHUNK)])
 
 
 def local_fit(X: np.ndarray, anchor_idx: np.ndarray, neigh: np.ndarray, Q: np.ndarray, T: np.ndarray,
